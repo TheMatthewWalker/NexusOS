@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../lib/weather.mjs" as Weather
+import "../lib/shortcuts.mjs" as Shortcuts
 
 // Settings, Desktop: how windows behave, and the desktop's effects.
 Column {
@@ -83,7 +84,45 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "Keyboard shortcuts"; highlighted: page.host.highlight === "shortcuts"
-        detail: "Super+Space Nexus · Super+Return terminal · Super+E files · Super+I Settings · Super+Q close · " +
-                "Super+M maximise · Super+F fullscreen · Super+1–5 workspaces · Super+L lock"
+        detail: "Super+Return terminal · Super+E files · Super+Q close · Super+M maximise · Super+F fullscreen · " +
+                "Super+1–5 workspaces · Super+L lock. The ones below can be changed: choose Change, then press the new keys."
+    }
+    // Changing one: the next key press with Super, Ctrl or Alt becomes it; Esc cancels.
+    readonly property var keyActions: Shortcuts.current(page.desktop.shortcuts)
+    property string capturing: ""
+    property string keyNote: ""
+    Repeater {
+        model: page.keyActions
+        delegate: SettingRow {
+            required property var modelData
+            theme: page.theme; label: modelData.label
+            detail: page.capturing === modelData.name ? (page.keyNote || "Press the new keys now (Esc to cancel)…")
+                                                      : Shortcuts.label(modelData) + (modelData.changed ? " (changed)" : "")
+            Row {
+                spacing: 8
+                Button { visible: modelData.changed && page.capturing === ""; theme: page.theme; label: "Reset"
+                         onClicked: page.desktop.setShortcut(modelData.name, null) }
+                Button { theme: page.theme; label: page.capturing === modelData.name ? "Cancel" : "Change"
+                         enabled: page.capturing === "" || page.capturing === modelData.name
+                         onClicked: { page.keyNote = ""; page.capturing = page.capturing === modelData.name ? "" : modelData.name;
+                                      if (page.capturing) keyCatcher.forceActiveFocus() } }
+            }
+        }
+    }
+    Item {
+        id: keyCatcher
+        width: 1; height: 1
+        focus: page.capturing !== ""
+        Keys.onPressed: event => {
+            if (!page.capturing) return;
+            event.accepted = true;
+            if (event.key === Qt.Key_Escape) { page.capturing = ""; page.keyNote = ""; return }
+            const c = Shortcuts.fromEvent(event.key, event.modifiers);
+            if (!c) return;   // a modifier on its own, or no Super/Ctrl/Alt yet
+            const problem = Shortcuts.clash(page.capturing, c, page.keyActions);
+            if (problem) { page.keyNote = problem + " Try other keys, or Esc."; return }
+            page.desktop.setShortcut(page.capturing, c);
+            page.capturing = ""; page.keyNote = "";
+        }
     }
 }

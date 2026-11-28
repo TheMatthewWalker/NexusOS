@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isGame, activeGame, gigabytes, toastText } from "./game.mjs";
+import * as G from "./game.mjs";
 
 test("Steam, Proton, gamescope, Wine and launchers count as games", () => {
   for (const id of ["steam_app_1091500", "gamescope", "Cyberpunk2077.exe", "net.lutris.Lutris", "lutris",
@@ -45,4 +46,12 @@ test("the toast states only what Core confirmed and measured", () => {
   assert.equal(gigabytes(-1), "");
   assert.equal(gigabytes(NaN), "");
   assert.equal(gigabytes(512 * 1024 ** 2), "0.5 GB");
+});
+
+test("the Xbox Wireless Adapter is found by its USB ids", () => {
+  assert.equal(G.hasXboxDongle("1d6b:0002\n045e:02fe\n"), true);
+  assert.equal(G.hasXboxDongle("045e:091e"), true);
+  assert.equal(G.hasXboxDongle("045e:0b12\n046d:c52b\n"), false);   // an Xbox controller by cable, a Logitech receiver
+  assert.equal(G.hasXboxDongle(""), false);
+  assert.deepEqual(G.XBOX_DONGLE_PLAN.changes, [{ option: "nexusos.gaming.xboxDongle.enable", enabled: true }]);
 });

@@ -1,4 +1,6 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Settings, Sound: output and input volume, mute, and which device plays.
@@ -21,6 +23,17 @@ Column {
     readonly property bool hasOut: !!(sink && sink.audio)
     readonly property bool hasIn: !!(source && source.audio)
     function deviceName(n) { return n ? (n.description || n.nickname || n.name || "Unknown device") : "" }
+    // Which output an app plays to, as Windows' "App volume and device preferences": WirePlumber
+    // moves a stream when its target.object metadata names a device ("" puts it back on the default).
+    readonly property string pwMetadata: (Quickshell.env("NEXUS_PW_PLAY") || "pw-play").replace(/pw-play$/, "pw-metadata")
+    property var appOutputs: ({})       // stream id -> chosen device name, for this page's choices
+    Process { id: mover }
+    function sendTo(stream, deviceName) {
+        const o = Object.assign({}, appOutputs); o[stream.id] = deviceName; appOutputs = o;
+        mover.command = deviceName ? [pwMetadata, String(stream.id), "target.object", deviceName]
+                                   : [pwMetadata, "-d", String(stream.id), "target.object"];
+        mover.running = true;
+    }
 
     PageHeader { theme: page.theme; title: "Sound"; summary: "What you hear and what your microphone picks up." }
 
@@ -39,7 +52,7 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "Apps"; highlighted: page.host.highlight === "apps"
-        detail: page.playing.length === 0 ? "Apps playing sound appear here, each with its own volume." : "Each app's own volume."
+        detail: page.playing.length === 0 ? "Apps playing sound appear here, each with its own volume." : page.outputs.length > 1 ? "Each app's own volume, and where it plays." : "Each app's own volume."
     }
     Repeater {
         model: page.playing
@@ -55,6 +68,11 @@ Column {
                 Switch { theme: page.theme; name: page.appName(modelData) + " sound on"; anchors.verticalCenter: parent.verticalCenter
                          checked: !!modelData.audio && !modelData.audio.muted
                          onToggled: if (modelData.audio) modelData.audio.muted = !modelData.audio.muted }
+                Choice { theme: page.theme; name: page.appName(modelData) + " plays on"; anchors.verticalCenter: parent.verticalCenter
+                         visible: page.outputs.length > 1
+                         current: page.appOutputs[modelData.id] || ""
+                         options: [{ value: "", label: "Default" }].concat(page.outputs.map(o => ({ value: o.name, label: page.deviceName(o) })))
+                         onChose: v => page.sendTo(modelData, v) }
             }
         }
     }

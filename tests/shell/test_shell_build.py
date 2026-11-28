@@ -971,6 +971,7 @@ class ShellBuild(unittest.TestCase):
         # Weather only once a place is chosen; curl never runs without one.
         self.assertIn("if (!url) { weather = null; return }", bar)
         self.run_node_test("weather.test.mjs")
+        self.run_node_test("shortcuts.test.mjs")
 
     def test_task_manager_tray_media_privacy_clipboard_and_emoji(self):
         tasks = (self.out / "Tasks.qml").read_text()

@@ -67,6 +67,8 @@ Windows float like on Windows or macOS; you can switch to tiled windows in Setti
 
 Click the date and time in the top bar for a month calendar, with week numbers; the arrows (or the Left and Right keys) go a month either way, and Esc closes it. To see the weather there too, choose a town in Settings, Desktop, Weather in the calendar: it comes from Open-Meteo, which is told only the place's rough position. [Open Weather in the calendar](settings:desktop/weather)
 
+To change the keys that open Nexus, Settings, Apps, Search, All windows, Code or Images, go to Settings, Desktop, Keyboard shortcuts, choose Change beside one and press the new keys (with Super, Ctrl or Alt). Keys the desktop already uses are refused, and Reset puts one back. [Open Keyboard shortcuts](settings:desktop/shortcuts)
+
 ## Windows programs and games
 
 NexusOS does not run Windows programs by itself, but most have a version or an equivalent here. Open a `.exe` or `.msi` you downloaded and NexusOS says what it is and offers the app to use instead (Spotify's installer offers Spotify; Photoshop offers GIMP). For anything else, Bottles runs many Windows programs with Wine.
@@ -111,6 +113,8 @@ Turn Bluetooth on and pair devices in Settings, Bluetooth. Passwords you save in
 
 If your disk is encrypted and Secure Boot is on, **Unlock the disk by itself** in Settings, Accounts lets the computer's TPM chip unlock the disk when NexusOS starts, as Windows' BitLocker does, so you type your password only once, to log in. Your password still unlocks the disk too, and is asked for at start-up if anything about the start-up changes (Secure Boot turned off, another system started, or a firmware update): that is the TPM keeping the disk shut to anything but NexusOS. Keep your password, then, and turn this off before handing the computer on. [Open Unlock the disk by itself](settings:accounts/tpm)
 
+Xbox controllers pair over Bluetooth like any other device. If you use Microsoft's **Xbox Wireless Adapter** (the USB dongle) instead, plug it in and Settings, Bluetooth offers to turn it on (through Guardian, which downloads Microsoft's firmware for it). [Open Xbox Wireless Adapter](settings:bluetooth/xboxdongle)
+
 ## Screens, sound and power
 
 Settings, Sound has the volume, the output device and the microphone, and **each app's own volume** while it plays, as Windows' volume mixer. Settings, Display has brightness, night light and the scale (bigger text and windows). With **more than one screen**, each one can go left, right, above or below the main one, show the same picture, or be off, with its own resolution and scale. A change goes back by itself after 15 seconds unless you press Keep, so a screen that shows nothing never leaves you stuck. [Open Display](settings:display/screens)
@@ -122,6 +126,8 @@ Settings, Power sets when the screen turns off, when the computer sleeps (on bat
 On a convertible laptop or tablet, the screen, touch and pen turn with the computer. **Rotate the screen** in Settings, Display locks it. An **on-screen keyboard** is in Settings, Accessibility. [Open Rotate the screen](settings:display/rotation)
 
 **Hibernate** (Settings, Power, through Guardian) saves everything to the disk and turns the computer off, so nothing is lost if the battery runs out; the next start asks for the disk's password as usual and carries on where you were. It needs as much free disk space as the computer has memory. [Open Hibernate](settings:power/hibernate)
+
+With more than one speaker or headset, Settings, Sound can send each app to its own: music to the speakers and a call to the headset, for example. Each app playing sound has a choice of device beside its volume.
 
 ## Seeing, hearing and using it more easily
 

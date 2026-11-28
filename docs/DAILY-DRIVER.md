@@ -130,7 +130,7 @@ the owner agrees it is ready.**
 |---|---|---|---|
 | Steam with Proton (most Windows games) | P1 | 🟡 | Flathub Steam in the Gaming bundle; native `programs.steam` has 32-bit graphics and udev for controllers |
 | Epic, GOG (Heroic), other launchers (Lutris) | P2 | 🟡 | Flathub |
-| Game controllers (Xbox, PlayStation, Switch), wireless dongles | P1 | 🟡 | Steam's controller rules and Xbox over Bluetooth (0.4); the Xbox wireless dongle (xone) needs unfree firmware |
+| Game controllers (Xbox, PlayStation, Switch), wireless dongles | P1 | 🟡 | Steam's controller rules and Xbox over Bluetooth (0.4); the Xbox Wireless Adapter (xone, Microsoft's firmware) through Guardian from Settings, Bluetooth (0.14); check with real controllers |
 | Game mode (performance, notifications quiet) | P2 | ✅ | Shell game mode |
 | GameMode / gamescope / MangoHud | P3 | 🟡 | GameMode (0.4) |
 | VRR / FreeSync / G-Sync, HDR | P3 | 🟡 | Variable refresh rate in Settings, Display: off, full-screen games (default) or always (0.10); HDR is early |

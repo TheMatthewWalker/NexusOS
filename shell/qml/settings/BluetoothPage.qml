@@ -1,5 +1,8 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import Quickshell.Bluetooth
+import "../lib/game.mjs" as G
 
 // Settings, Bluetooth: the adapter on or off, paired devices, and pairing a
 // new one. Looking for devices runs only while this page is open.
@@ -63,4 +66,23 @@ Column {
     Text { visible: page.on; text: page.nearby.length ? "Nearby devices" : "Looking for nearby devices…"
            color: page.theme.inkSecondary; font.pixelSize: 12; font.weight: 600; topPadding: 6 }
     Repeater { model: page.on ? page.nearby.slice(0, 10) : []; delegate: DeviceRow { required property var modelData; device: modelData } }
+
+    // The Xbox Wireless Adapter: controllers and headsets without Bluetooth (xone, through Guardian).
+    property bool dongle: false
+    property bool dongleOn: false
+    Process {
+        running: true
+        command: ["sh", "-c", "for d in /sys/bus/usb/devices/*; do [ -r \"$d/idVendor\" ] && echo \"$(cat \"$d/idVendor\"):$(cat \"$d/idProduct\")\"; done; true"]
+        stdout: StdioCollector { onStreamFinished: page.dongle = G.hasXboxDongle(text) }
+    }
+    Process { running: true; command: ["sh", "-c", "modinfo xone_dongle >/dev/null 2>&1"]
+              onExited: (code) => page.dongleOn = code === 0 }
+    SettingRow {
+        visible: page.dongle || page.dongleOn
+        theme: page.theme; label: "Xbox Wireless Adapter"; highlighted: page.host.highlight === "xboxdongle"
+        detail: page.dongleOn
+            ? "On: press the button on the adapter, then hold the pair button on the controller until its light flashes fast."
+            : "The adapter pairs Xbox controllers and headsets without Bluetooth. It needs Microsoft's own firmware, which is downloaded when you turn it on. (Xbox controllers also work over Bluetooth with nothing to install.)"
+        Button { visible: !page.dongleOn; theme: page.theme; label: "Turn on…"; onClicked: page.host.proposeSystem(G.XBOX_DONGLE_PLAN) }
+    }
 }

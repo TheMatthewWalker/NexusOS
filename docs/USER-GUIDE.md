@@ -111,6 +111,8 @@ Turn Bluetooth on and pair devices in Settings, Bluetooth. Passwords you save in
 
 If your disk is encrypted and Secure Boot is on, **Unlock the disk by itself** in Settings, Accounts lets the computer's TPM chip unlock the disk when NexusOS starts, as Windows' BitLocker does, so you type your password only once, to log in. Your password still unlocks the disk too, and is asked for at start-up if anything about the start-up changes (Secure Boot turned off, another system started, or a firmware update): that is the TPM keeping the disk shut to anything but NexusOS. Keep your password, then, and turn this off before handing the computer on. [Open Unlock the disk by itself](settings:accounts/tpm)
 
+Xbox controllers pair over Bluetooth like any other device. If you use Microsoft's **Xbox Wireless Adapter** (the USB dongle) instead, plug it in and Settings, Bluetooth offers to turn it on (through Guardian, which downloads Microsoft's firmware for it). [Open Xbox Wireless Adapter](settings:bluetooth/xboxdongle)
+
 ## Screens, sound and power
 
 Settings, Sound has the volume, the output device and the microphone, and **each app's own volume** while it plays, as Windows' volume mixer. Settings, Display has brightness, night light and the scale (bigger text and windows). With **more than one screen**, each one can go left, right, above or below the main one, show the same picture, or be off, with its own resolution and scale. A change goes back by itself after 15 seconds unless you press Keep, so a screen that shows nothing never leaves you stuck. [Open Display](settings:display/screens)

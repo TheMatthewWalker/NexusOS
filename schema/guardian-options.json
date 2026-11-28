@@ -72,6 +72,11 @@
       "risk": "review",
       "summary": "A guest account with no password, wiped at each log out"
     },
+    "nexusos.gaming.xboxDongle.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "The Xbox Wireless Adapter for controllers and headsets (Microsoft's firmware)"
+    },
     "nexusos.hardware.broadcomWifi.enable": {
       "type": "bool",
       "risk": "elevated",

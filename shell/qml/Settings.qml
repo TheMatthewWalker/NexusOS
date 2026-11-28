@@ -128,6 +128,7 @@ NexusWindow {
         ["network", "wifi", "Wi-Fi", "wifi wireless internet network password connect hotspot"],
         ["network", "wired", "Wired connection", "ethernet cable lan wired"],
         ["network", "advanced", "VPN and work networks", "vpn eduroam enterprise certificate nmtui proxy"],
+        ["bluetooth", "xboxdongle", "Xbox Wireless Adapter", "xbox wireless adapter dongle controller gamepad headset usb xone"],
         ["bluetooth", "bluetooth", "Bluetooth", "bluetooth headphones earbuds mouse keyboard pair speaker"],
         ["sound", "volume", "Volume", "volume sound audio speaker loud quiet mute"],
         ["sound", "apps", "Each app's volume", "app volume mixer per app volume quieter louder music game browser"],

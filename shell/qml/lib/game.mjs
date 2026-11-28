@@ -66,3 +66,17 @@ export function toastText(unloaded, freedBytes) {
   const amount = gigabytes(freedBytes);
   return "Game mode: AI paused, GPU free" + (amount ? ` (${amount} returned)` : "");
 }
+
+// The Xbox Wireless Adapter (USB 045e:02e6, 02fe, 02f9, 091e): from
+// "vendor:product" lines (sysfs idVendor/idProduct pairs), whether one is plugged in.
+const XBOX_DONGLES = ["02e6", "02fe", "02f9", "091e"];
+export function hasXboxDongle(text) {
+  return String(text || "").split("\n").some(l => {
+    const [v, p] = l.trim().toLowerCase().split(":");
+    return v === "045e" && XBOX_DONGLES.includes(p);
+  });
+}
+export const XBOX_DONGLE_PLAN = {
+  description: "Use the Xbox Wireless Adapter for controllers and headsets",
+  changes: [{ option: "nexusos.gaming.xboxDongle.enable", enabled: true }]
+};

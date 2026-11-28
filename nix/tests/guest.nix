@@ -15,7 +15,9 @@ pkgs.testers.runNixOSTest {
 
   testScript = ''
     machine.wait_for_unit("multi-user.target")
-    machine.succeed("systemctl is-active nexus-guest-reset.service || systemctl status nexus-guest-reset.service | grep -q 'status=0'")
+    # The start-up reset ran, and succeeded (a oneshot: inactive afterwards).
+    machine.succeed("test \"$(systemctl show -P Result nexus-guest-reset.service)\" = success")
+    machine.succeed("test \"$(systemctl show -P ExecMainStartTimestampMonotonic nexus-guest-reset.service)\" != 0")
 
     # No password for the guest; alice still needs hers.
     machine.succeed("printf '\\n' | pamtester greetd guest authenticate")

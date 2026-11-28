@@ -67,6 +67,8 @@ Windows float like on Windows or macOS; you can switch to tiled windows in Setti
 
 Click the date and time in the top bar for a month calendar, with week numbers; the arrows (or the Left and Right keys) go a month either way, and Esc closes it. To see the weather there too, choose a town in Settings, Desktop, Weather in the calendar: it comes from Open-Meteo, which is told only the place's rough position. [Open Weather in the calendar](settings:desktop/weather)
 
+To change the keys that open Nexus, Settings, Apps, Search, All windows, Code or Images, go to Settings, Desktop, Keyboard shortcuts, choose Change beside one and press the new keys (with Super, Ctrl or Alt). Keys the desktop already uses are refused, and Reset puts one back. [Open Keyboard shortcuts](settings:desktop/shortcuts)
+
 ## Windows programs and games
 
 NexusOS does not run Windows programs by itself, but most have a version or an equivalent here. Open a `.exe` or `.msi` you downloaded and NexusOS says what it is and offers the app to use instead (Spotify's installer offers Spotify; Photoshop offers GIMP). For anything else, Bottles runs many Windows programs with Wine.

@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import "lib/region.mjs" as R
 import "lib/displays.mjs" as Mon
 import "lib/access.mjs" as Access
+import "lib/shortcuts.mjs" as Shortcuts
 
 // The person's desktop choices from Settings, kept in
 // ~/.config/nexusos/desktop.json and applied to Hyprland at run time with
@@ -53,6 +54,20 @@ Item {
     property alias vrr: store.vrr
     property alias tabletScreen: store.tabletScreen
     property alias weatherPlace: store.weatherPlace
+    property alias shortcuts: store.shortcuts
+    // Changeable keyboard shortcuts (lib/shortcuts.mjs): to = { mods, key }, or null for the default.
+    function setShortcut(name, to) {
+        const now = Shortcuts.current(store.shortcuts).find(a => a.name === name);
+        const def = Shortcuts.ACTIONS.find(a => a.name === name);
+        if (!now || !def) return;
+        const target = to || def;
+        let saved = {};
+        try { saved = JSON.parse(store.shortcuts || "{}") || {} } catch (e) {}
+        if (to) saved[name] = { mods: to.mods, key: to.key }; else delete saved[name];
+        store.shortcuts = JSON.stringify(saved);
+        file.writeAdapter();
+        run(["--batch", Shortcuts.rebind(name, now, target).join(" ; ")]);
+    }
     // Super+Plus / Super+Minus: the next magnifier level.
     function zoomBy(direction) { set("zoom", Access.zoomStep(store.zoom, direction)) }
     property var monitors: []            // the screens connected now (hyprctl monitors all -j), for Settings, Display
@@ -155,6 +170,8 @@ Item {
             property string tabletScreen: ""
             // Weather in the calendar: "" (off) or JSON { name, latitude, longitude } (lib/weather.mjs).
             property string weatherPlace: ""
+            // Changed keyboard shortcuts: JSON { name: { mods, key } } (lib/shortcuts.mjs); "{}" for the defaults.
+            property string shortcuts: "{}"
         }
     }
 
@@ -235,6 +252,8 @@ Item {
         applied = true;
         run(["--batch", (store.windows === "floating" ? [floatRules] : []).concat(keywords()).join(" ; ")]);
         if (store.cursorSize !== 24) run(["setcursor", "Adwaita", String(store.cursorSize)]);
+        const keys = Shortcuts.allRebinds(Shortcuts.current(store.shortcuts));
+        if (keys.length) run(["--batch", keys.join(" ; ")]);
         applyTheme();
         readMonitors();
     }

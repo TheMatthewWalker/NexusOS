@@ -194,6 +194,7 @@ NexusWindow {
         ["accessibility", "reader", "Screen reader", "screen reader orca blind accessibility read aloud"],
         ["accessibility", "pointer", "Pointer size", "pointer cursor mouse size bigger"],
         ["accessibility", "motion", "Less motion", "reduce motion animations dizzy accessibility"],
+        ["accessibility", "keyrepeat", "Key repeat", "key repeat delay rate held keys typing twice slow keys tremor"],
         ["accessibility", "sticky", "Sticky keys", "sticky keys one at a time modifier shift ctrl alt accessibility motor"],
         ["accessibility", "osk", "On-screen keyboard", "on-screen keyboard osk virtual keyboard touch screen tablet type"],
         ["accessibility", "captions", "Live captions", "live captions subtitles deaf hard of hearing transcribe speech text audio video call"],
@@ -277,7 +278,8 @@ NexusWindow {
         function close(): void { win.visible = false }
         function state(): string {
             return JSON.stringify({ visible: win.visible, page: win.page, group: win.expandedGroup,
-                                    orbit: win.orbitItems.map(o => o.page ? o.page.id : "group:" + o.group.key) })
+                                    orbit: win.orbitItems.map(o => o.page ? o.page.id : "group:" + o.group.key),
+                                    language: I18n.language, translated: I18n.t("Volume") })
         }
         // Opens a group as its planet would (for tests and previews).
         function openGroup(key: string): void { win.openGroup(key) }

@@ -216,7 +216,7 @@ the owner agrees it is ready.**
 | Screen reader | P1 | ✅ | Orca, Super+Alt+S |
 | Text size, high contrast, larger pointer | P1 | ✅ | |
 | Magnifier (zoom) | P1 | ✅ | Super+Plus/Minus as on Windows, Settings, or ask Nexus (0.4) |
-| Sticky keys, slow keys, bounce keys | P2 | 🟡 | Sticky keys through Guardian from Settings, Accessibility (keyd one-shot modifiers, 0.15); slow and bounce keys still ⬜ |
+| Sticky keys, slow keys, bounce keys | P2 | 🟡 | Sticky keys through Guardian from Settings, Accessibility (keyd one-shot modifiers, 0.15); key repeat slower or off (0.16); slow and bounce keys still ⬜ |
 | Colour filters for colour blindness | P3 | ✅ | Greyscale, inverted, protanopia, deuteranopia, tritanopia (0.4) |
 | Live captions for any audio (local speech recognition) | P2 | ✅ | Live Captions (Flathub, on device, English) from Settings, Accessibility (0.9) |
 | Voice control | P2 | ✅ | |
@@ -226,7 +226,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Language, formats, time zone, keyboard layouts | P1 | ✅ | |
-| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | Framework and three languages started |
+| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: Settings' navigation, every page's title and summary and every fixed label, button and choice (the shared components translate themselves, 0.16); longer explanations, Nexus's windows and more languages still to come |
 | Chinese, Japanese, Korean input (fcitx5) | P2 | ✅ | On for those languages, or chosen in Settings, Language (0.5) |
 | Right-to-left languages (Arabic, Hebrew) in the shell | P3 | ⬜ | |
 | Nexus answers in the person's language | P2 | 🟡 | Follows the language you write in |

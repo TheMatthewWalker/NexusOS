@@ -155,4 +155,16 @@ Column {
                               : "Press Shift, Ctrl, Alt or Super one at a time instead of holding them together, as Windows' Sticky Keys."
         Button { theme: page.theme; label: page.stickyOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(Access.stickyPlan(!page.stickyOn)) }
     }
+
+    // Holding a key down: a longer wait before it repeats helps unsteady hands, and repeating can be turned off.
+    SettingRow {
+        theme: page.theme; label: "Key repeat"; highlighted: page.host.highlight === "keyrepeat"
+        detail: page.desktop.repeatRate === 0 ? "Off: holding a key types it once."
+              : "A held key repeats after " + (page.desktop.repeatDelay / 1000).toFixed(1) + " s, " + page.desktop.repeatRate + " times a second."
+        Choice { theme: page.theme; name: "Key repeat"
+                 current: page.desktop.repeatRate === 0 ? "off" : page.desktop.repeatDelay >= 1000 ? "slow" : "normal"
+                 options: [{ value: "normal", label: "Normal" }, { value: "slow", label: "Slow" }, { value: "off", label: "Off" }]
+                 onChose: v => { page.desktop.set("repeatRate", v === "off" ? 0 : v === "slow" ? 10 : 25);
+                                 page.desktop.set("repeatDelay", v === "slow" ? 1200 : 600) } }
+    }
 }

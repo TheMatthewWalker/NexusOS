@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 
 // A text button. primary fills it with the accent; danger outlines it in the
 // error colour (for Shut down, Forget, Clear history).
@@ -22,13 +23,13 @@ Rectangle {
     Text {
         id: text
         anchors.centerIn: parent
-        text: btn.label
+        text: I18n.t(btn.label)
         color: btn.danger && !btn.primary ? btn.theme.error : btn.theme.ink
         font.pixelSize: 13; font.weight: 500
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: btn.clicked() }
     Accessible.role: Accessible.Button
-    Accessible.name: btn.label
+    Accessible.name: I18n.t(btn.label)
     Accessible.onPressAction: btn.clicked()
 }

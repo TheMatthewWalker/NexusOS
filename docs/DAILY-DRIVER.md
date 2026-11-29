@@ -58,7 +58,7 @@ the owner agrees it is ready.**
 | Emoji and symbol picker (Super+. on Windows) | P2 | ✅ | Super+. (0.3) |
 | Windows-like shortcuts: Super+D show desktop, Super+E files, Ctrl+Shift+Esc task manager, Super+arrows snap | P1 | ✅ | (0.2, 0.3) |
 | Keyboard shortcuts page (see and change them) | P2 | ✅ | Listed in Settings, Help and Desktop; the shell's own (Nexus, Settings, Apps, Search, All windows, Code, Images) changed in Settings, Desktop, with clashes refused (0.14) |
-| Light and dark mode, followed by GTK, Qt and Flatpak apps | P1 | 🟡 | GTK 3/4, libadwaita and Qt dark by default, GTK light or dark in Settings (0.4), Qt follows it through QGnomePlatform (0.10); check Flatpak GTK 3 apps |
+| Light and dark mode, followed by GTK, Qt and Flatpak apps | P1 | ✅ | GTK 3/4, libadwaita and Qt dark by default, GTK light or dark in Settings (0.4), Qt follows it through QGnomePlatform (0.10); Flatpak GTK 3 apps through Flathub's adw-gtk3 themes, installed with Flathub (0.19); libadwaita Flatpak apps follow the settings portal |
 | Fonts: good defaults, Microsoft-compatible metrics (Carlito, Caladea, Liberation), emoji, CJK | P1 | ✅ | (0.2) |
 | Icon theme, cursor theme, sound theme consistent | P2 | ✅ | Adwaita icons and pointer everywhere (GTK, Qt, XWayland, Hyprland), the pointer size in Settings followed by apps, the freedesktop sound theme for event sounds (0.15) |
 | Wallpapers and a picker | P3 | ✅ | Settings, Desktop: six backgrounds drawn by Nexus and your Pictures folder, fill, fit or centre; Images' Use as wallpaper (0.18) |

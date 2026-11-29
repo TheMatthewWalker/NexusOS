@@ -209,6 +209,7 @@ NexusWindow {
         ["accessibility", "voice", "Voice control", "voice speech talk microphone dictate push to talk"],
         ["accessibility", "spoken", "Spoken replies", "read aloud speak text to speech voice replies"],
         ["health", "", "Health", "health report problems disk smart updates check status"],
+        ["health", "logs", "Errors since the computer started", "logs log journal errors event viewer crash what went wrong system messages"],
         ["backups", "backups", "Backups", "backup back up copy files drive usb external disk restic time machine schedule daily"],
         ["backups", "backupdrive", "Backup drive", "backup drive usb external disk change another drive password"],
         ["backups", "restore", "Restore files", "restore recover deleted lost file get back earlier version backup"],

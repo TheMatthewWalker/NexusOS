@@ -396,5 +396,6 @@
   "Domain, such as corp.example.com": "Dominio, como corp.example.com",
   "Slow keys": "Teclas lentas",
   "Bounce keys": "Teclas de rebote",
-  "Block adult websites": "Bloquear sitios web para adultos"
+  "Block adult websites": "Bloquear sitios web para adultos",
+  "Errors since the computer started": "Errores desde que se encendió"
 }

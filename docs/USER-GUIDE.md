@@ -202,6 +202,7 @@ Everything Nexus does stays on this computer unless you choose otherwise. Settin
 ## When something goes wrong
 
 - **Fix it**: Settings, Health checks the computer (disk, updates, network, sound, battery) and each problem has a Fix it button. You can also tell Nexus what is wrong. [Open Health](settings:health/)
+- **What went wrong**: Settings, Health also lists the errors apps and the system reported since the computer started, as Windows' Event Viewer does, with a repeated one shown once. **Ask Nexus** explains one; **Copy** gives the list to someone helping you. [Open the errors](settings:health/logs)
 - **An app stopped**: turn on **Crash notices** in Settings, Feedback to be told when an app crashes.
 - **Tell the NexusOS project**: Settings, Feedback writes a report of the problem or idea. You see all of it first; sending opens it on GitHub, where you can still change it. Nothing is sent by itself. [Open Feedback](settings:feedback/report)
 - **The computer does not start properly after an update**: restart, hold **Space** as it starts, and choose an earlier version in the start-up menu.

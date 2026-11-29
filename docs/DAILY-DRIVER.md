@@ -156,7 +156,7 @@ the owner agrees it is ready.**
 | Startup apps (what runs at login) | P2 | ✅ | Settings, Default apps (0.4) |
 | Disk and partition tools | P2 | ✅ | GNOME Disks |
 | System information, health check | P1 | ✅ | About, Health |
-| Logs, for when something goes wrong | P3 | 🟡 | Nexus reads the journal |
+| Logs, for when something goes wrong | P3 | ✅ | Nexus reads the journal; Settings, Health lists the errors since start-up, grouped, to copy or ask Nexus about (0.19) |
 | Storage cleanup | P1 | ✅ | Settings, Storage |
 | Date, time, time zone | P1 | ✅ | |
 | Users and passwords | P1 | ✅ | |

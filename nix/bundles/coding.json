@@ -29,6 +29,21 @@
       "flathub": "org.sqlitebrowser.sqlitebrowser",
       "name": "DB Browser for SQLite",
       "detail": "Look inside databases"
+    },
+    {
+      "flathub": "io.podman_desktop.PodmanDesktop",
+      "name": "Podman Desktop",
+      "detail": "Containers and images in a window, as Docker Desktop"
+    },
+    {
+      "flathub": "io.dbeaver.DBeaverCommunity",
+      "name": "DBeaver",
+      "detail": "Connect to PostgreSQL, MySQL and other databases"
+    },
+    {
+      "flathub": "com.usebruno.Bruno",
+      "name": "Bruno",
+      "detail": "Try web APIs, as Postman"
     }
   ],
   "system": [

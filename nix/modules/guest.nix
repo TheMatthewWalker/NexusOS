@@ -37,11 +37,12 @@ in
     security.pam.services.greetd.allowNullPassword = true;
     security.pam.services.hyprlock.allowNullPassword = true;
     environment.etc."nexus/greeter.env".text = lib.mkAfter "NEXUS_GREETER_GUEST=1\n";
-    # When the guest's last session ends, their user manager stops: wipe then, as root ("+").
-    environment.etc."systemd/system/user@${toString uid}.service.d/nexus-guest.conf".text = ''
-      [Service]
-      ExecStopPost=+${reset}
-    '';
+    # When the guest's last session ends, their user manager stops: wipe then,
+    # as root ("+"). A drop-in for this one instance of user@.service.
+    systemd.services."user@${toString uid}" = {
+      overrideStrategy = "asDropin";
+      serviceConfig.ExecStopPost = [ "+${reset}" ];
+    };
     systemd.services.nexus-guest-reset = {
       description = "Start the guest account afresh";
       wantedBy = [ "multi-user.target" ];

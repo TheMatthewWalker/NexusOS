@@ -190,6 +190,27 @@
           inherit pkgs;
           desktopModule = self.nixosModules.desktop;
         };
+        # Every NexusOS feature a person can turn on through Guardian, all on at
+        # once: the system builds (evaluating is not enough: a file in the wrong
+        # place under /etc only fails when the system is built).
+        optional-features = (self.nixosConfigurations.nexus-reference.extendModules {
+          modules = [{
+            nexusos.secureBoot.enable = true;
+            nexusos.developer.virtualMachines.enable = true;
+            nexusos.power.chargeLimit.enable = true;
+            nexusos.sharing.enable = true;
+            nexusos.fingerprint.enable = true;
+            nexusos.malwareScan.enable = true;
+            nexusos.hibernate.enable = true;
+            nexusos.guest.enable = true;
+            nexusos.gaming.xboxDongle.enable = true;
+            nexusos.hardware.broadcomWifi.enable = true;
+          }];
+        }).config.system.build.toplevel;
+        guest = import ./nix/tests/guest.nix {
+          inherit pkgs;
+          guestModule = ./nix/modules/guest.nix;
+        };
         hibernate = import ./nix/tests/hibernate.nix {
           inherit pkgs;
           hibernateModule = ./nix/modules/hibernate.nix;

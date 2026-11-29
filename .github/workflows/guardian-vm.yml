@@ -56,6 +56,8 @@ jobs:
         run: |
           nix build .#nexus-guardian --no-update-lock-file --print-build-logs
           nix build .#nexus-core --no-update-lock-file --print-build-logs
+      - name: Every option Guardian can turn on, all on at once, builds
+        run: nix build .#checks.x86_64-linux.optional-features --no-update-lock-file --print-build-logs --no-link
       - name: Guardian broker as a hardened root service (VM)
         run: nix build .#checks.x86_64-linux.guardian-broker --no-update-lock-file --print-build-logs
       - name: Per-user Core with the broker, crash recovery (VM)

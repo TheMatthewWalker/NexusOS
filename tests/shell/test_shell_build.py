@@ -994,6 +994,7 @@ class ShellBuild(unittest.TestCase):
         self.assertIn("if (!url) { weather = null; return }", bar)
         self.run_node_test("weather.test.mjs")
         self.run_node_test("wallpaper.test.mjs")
+        self.run_node_test("logs.test.mjs")
         self.run_node_test("shortcuts.test.mjs")
 
     def test_task_manager_tray_media_privacy_clipboard_and_emoji(self):

@@ -110,6 +110,11 @@
       "elevatedWhen": true,
       "summary": "Join a company or school directory (Active Directory) from Settings, Accounts",
       "riskNote": "Lets the directory's people log in to this computer with their work or school name and password, once Settings, Accounts has joined it with an IT administrator's password. The directory then decides who may log in here. Turn it on only for a computer your company or school looks after."
+    },
+    "nexusos.chromium.widevine.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Netflix and Spotify in Chromium: Google's Widevine module, downloaded onto this computer"
     }
   },
   "packages": {

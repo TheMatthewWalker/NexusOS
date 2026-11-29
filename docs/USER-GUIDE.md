@@ -61,7 +61,7 @@ Windows float like on Windows or macOS; you can switch to tiled windows in Setti
 
 **Web apps**: Apps, Web apps turns a website into an app with its own window, in All apps and Alt+Tab: Outlook, Teams, Microsoft 365, Google Docs, WhatsApp and others are suggested, or type any address. You stay signed in, as in Chromium. You can also ask Nexus: "make Outlook an app".
 
-**Netflix, Disney+ and Spotify** play in Firefox straight away. Netflix sends Linux computers at most 720p, whichever browser is used; that is Netflix's choice, not NexusOS's.
+**Netflix, Disney+ and Spotify** play in Firefox straight away. For Chromium, turn on **Netflix and Spotify in Chromium** in Settings, Default apps: it downloads Google's Widevine module onto the computer, which is not open source and may not be passed on, so it cannot come with NexusOS. [Open it](settings:defaults/widevine) Netflix sends Linux computers at most 720p, whichever browser is used; that is Netflix's choice, not NexusOS's.
 
 **Default apps** decide which app opens web links, email, folders, music, videos, pictures, text files and PDFs. [Open Default apps](settings:defaults/defaults)
 
@@ -185,7 +185,7 @@ Secure Boot makes the computer start only software signed with trusted keys. Nex
 
 ## For developers
 
-Settings, Developer has your SSH keys (create one and copy it for GitHub, GitLab or a server; the keyring keeps it unlocked while you are logged in). In a project folder, `nexus-dev init python` (or node, rust, go, java, dotnet, c) sets the project up: its tools are there whenever you are in the folder. `docker` and `docker compose` work, on Podman, without anything running as root. `pip install --user`, `pipx install` and `npm install -g` install into your home folder, as on other systems. `git` over HTTPS signs in to GitHub, GitLab or Azure DevOps in the browser once, as on Windows, and keeps the sign-in in your keyring. Security keys (YubiKey and other FIDO2 keys) work in browsers. Arduino, ESP32 and other boards can be programmed straight away, and virtual machines can be turned on there too. [Open Developer](settings:developer/ssh)
+Settings, Developer has your SSH keys (create one and copy it for GitHub, GitLab or a server; the keyring keeps it unlocked while you are logged in). In a project folder, `nexus-dev init` sets the project up: it looks at the project's files (package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml, a .csproj, CMakeLists.txt…) and brings every language's tools, and they are there whenever you are in the folder. `nexus-dev init python` (or node, rust, go, java, dotnet, c) chooses one yourself. `docker` and `docker compose` work, on Podman, without anything running as root. `pip install --user`, `pipx install` and `npm install -g` install into your home folder, as on other systems. `git` over HTTPS signs in to GitHub, GitLab or Azure DevOps in the browser once, as on Windows, and keeps the sign-in in your keyring. Security keys (YubiKey and other FIDO2 keys) work in browsers. Arduino, ESP32 and other boards can be programmed straight away, and virtual machines can be turned on there too. [Open Developer](settings:developer/ssh)
 
 The manuals are on the computer, with no internet needed: `man ls`, `man 3 printf` for the C library, `man 1p cd` for POSIX, and `man -k word` (or `apropos word`) to search them all.
 
@@ -202,6 +202,7 @@ Everything Nexus does stays on this computer unless you choose otherwise. Settin
 ## When something goes wrong
 
 - **Fix it**: Settings, Health checks the computer (disk, updates, network, sound, battery) and each problem has a Fix it button. You can also tell Nexus what is wrong. [Open Health](settings:health/)
+- **What went wrong**: Settings, Health also lists the errors apps and the system reported since the computer started, as Windows' Event Viewer does, with a repeated one shown once. **Ask Nexus** explains one; **Copy** gives the list to someone helping you. [Open the errors](settings:health/logs)
 - **An app stopped**: turn on **Crash notices** in Settings, Feedback to be told when an app crashes.
 - **Tell the NexusOS project**: Settings, Feedback writes a report of the problem or idea. You see all of it first; sending opens it on GitHub, where you can still change it. Nothing is sent by itself. [Open Feedback](settings:feedback/report)
 - **The computer does not start properly after an update**: restart, hold **Space** as it starts, and choose an earlier version in the start-up menu.

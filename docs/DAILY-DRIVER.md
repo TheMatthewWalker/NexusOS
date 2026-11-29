@@ -58,7 +58,7 @@ the owner agrees it is ready.**
 | Emoji and symbol picker (Super+. on Windows) | P2 | ✅ | Super+. (0.3) |
 | Windows-like shortcuts: Super+D show desktop, Super+E files, Ctrl+Shift+Esc task manager, Super+arrows snap | P1 | ✅ | (0.2, 0.3) |
 | Keyboard shortcuts page (see and change them) | P2 | ✅ | Listed in Settings, Help and Desktop; the shell's own (Nexus, Settings, Apps, Search, All windows, Code, Images) changed in Settings, Desktop, with clashes refused (0.14) |
-| Light and dark mode, followed by GTK, Qt and Flatpak apps | P1 | 🟡 | GTK 3/4, libadwaita and Qt dark by default, GTK light or dark in Settings (0.4), Qt follows it through QGnomePlatform (0.10); check Flatpak GTK 3 apps |
+| Light and dark mode, followed by GTK, Qt and Flatpak apps | P1 | ✅ | GTK 3/4, libadwaita and Qt dark by default, GTK light or dark in Settings (0.4), Qt follows it through QGnomePlatform (0.10); Flatpak GTK 3 apps through Flathub's adw-gtk3 themes, installed with Flathub (0.19); libadwaita Flatpak apps follow the settings portal |
 | Fonts: good defaults, Microsoft-compatible metrics (Carlito, Caladea, Liberation), emoji, CJK | P1 | ✅ | (0.2) |
 | Icon theme, cursor theme, sound theme consistent | P2 | ✅ | Adwaita icons and pointer everywhere (GTK, Qt, XWayland, Hyprland), the pointer size in Settings followed by apps, the freedesktop sound theme for event sounds (0.15) |
 | Wallpapers and a picker | P3 | ✅ | Settings, Desktop: six backgrounds drawn by Nexus and your Pictures folder, fill, fit or centre; Images' Use as wallpaper (0.18) |
@@ -88,7 +88,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Browsers (Firefox, Chromium) | P1 | ✅ | |
-| DRM video (Netflix, Spotify web): Widevine | P1 | 🟡 | Firefox allows it by policy, no prompt (0.5); Netflix itself limits Linux to 720p; Chromium has none |
+| DRM video (Netflix, Spotify web): Widevine | P1 | ✅ | Firefox allows it by policy, no prompt (0.5); Chromium through Guardian from Settings, Default apps, downloaded onto the computer since it may not be passed on (0.19); Netflix itself limits Linux to 720p |
 | Password keyring (Secret Service) for browsers and apps | P1 | ✅ | gnome-keyring unlocked at login, follows password changes, Seahorse (0.2) |
 | Email, calendar and contacts (Thunderbird), with Microsoft 365 and Google | P1 | ✅ | Thunderbird preinstalled, opens mail links; signs in itself (0.4) |
 | Online accounts (sign in to Google, Microsoft once for mail, calendar, files) | P2 | 🟡 | Mail and calendar sign in in Thunderbird, files in Cloud drives; one sign-in for both is later |
@@ -156,7 +156,7 @@ the owner agrees it is ready.**
 | Startup apps (what runs at login) | P2 | ✅ | Settings, Default apps (0.4) |
 | Disk and partition tools | P2 | ✅ | GNOME Disks |
 | System information, health check | P1 | ✅ | About, Health |
-| Logs, for when something goes wrong | P3 | 🟡 | Nexus reads the journal |
+| Logs, for when something goes wrong | P3 | ✅ | Nexus reads the journal; Settings, Health lists the errors since start-up, grouped, to copy or ask Nexus about (0.19) |
 | Storage cleanup | P1 | ✅ | Settings, Storage |
 | Date, time, time zone | P1 | ✅ | |
 | Users and passwords | P1 | ✅ | |
@@ -197,7 +197,7 @@ the owner agrees it is ready.**
 | Terminal, editor (VSCodium), git | P1 | ✅ | (0.2) |
 | SSH: keys, agent, connect to servers; SSH server off by default | P1 | ✅ | Settings, Developer; keyring agent (0.3) |
 | Docker-compatible containers, `docker` and `docker compose` commands | P1 | ✅ | On rootless Podman, socket and DOCKER_HOST per person (0.2, 0.3) |
-| Language toolchains in a project (Python, Node, Rust, Go, Java, .NET, C/C++) | P1 | 🟡 | `nexus-dev init` and direnv (0.3); Nexus setting a project up to add |
+| Language toolchains in a project (Python, Node, Rust, Go, Java, .NET, C/C++) | P1 | 🟡 | `nexus-dev init` and direnv (0.3); with no language it reads the project's files and sets up every language they use (0.19) |
 | Python and Node global tools that work like elsewhere (pip, npm -g) | P1 | 🟡 | pip --user, pipx and npm -g into ~/.local (0.4); wheels needing system libraries are best in `nexus-dev init python` |
 | Run downloaded Linux programs (nix-ld) | P1 | ✅ | (0.2) |
 | JetBrains IDEs, Android Studio | P2 | 🟡 | Flathub; adb and fastboot installed (0.3) |

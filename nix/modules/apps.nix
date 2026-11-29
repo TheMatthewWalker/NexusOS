@@ -91,7 +91,15 @@ in
         wants = [ "network-online.target" ];
         path = [ pkgs.flatpak ];
         serviceConfig = { Type = "oneshot"; Restart = "on-failure"; RestartSec = 120; };
-        script = "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo";
+        # Then the GTK 3 theme Flatpak apps need to look like the rest in
+        # light and dark (they read gtk-theme, adw-gtk3 or adw-gtk3-dark,
+        # through the settings portal; without these they are always light).
+        script = ''
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          for theme in org.gtk.Gtk3theme.adw-gtk3 org.gtk.Gtk3theme.adw-gtk3-dark; do
+            flatpak info --system "$theme" >/dev/null 2>&1 || flatpak install --system --noninteractive -y flathub "$theme"
+          done
+        '';
       };
       # Security updates for Flathub apps, every day once online: the
       # person's own apps (Apps installs with --user) and any for everyone.

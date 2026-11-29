@@ -396,5 +396,7 @@
   "Domain, such as corp.example.com": "Domaine, par exemple corp.example.com",
   "Slow keys": "Touches lentes",
   "Bounce keys": "Touches rebond",
-  "Block adult websites": "Bloquer les sites pour adultes"
+  "Block adult websites": "Bloquer les sites pour adultes",
+  "Errors since the computer started": "Erreurs depuis le démarrage",
+  "Netflix and Spotify in Chromium": "Netflix et Spotify dans Chromium"
 }

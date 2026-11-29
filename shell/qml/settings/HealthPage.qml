@@ -1,4 +1,7 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../lib/logs.mjs" as Logs
 
 // Settings, Health (feature 14, Health report card): how the system is, from
 // Core's read-only probes, with the real figures; each problem links to Fix it.
@@ -60,6 +63,47 @@ Column {
                 Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: modelData.text
                        color: page.theme.inkSecondary; font.pixelSize: 12 }
             }
+        }
+    }
+
+    // Recent errors from the journal since the computer started (journalctl -p err), grouped.
+    property var errors: []
+    property bool errorsRead: false
+    Process {
+        id: journal
+        running: true
+        command: ["journalctl", "-b", "-p", "err", "-o", "json", "--no-pager", "-n", "500"]
+        stdout: StdioCollector { onStreamFinished: { page.errors = Logs.parse(text, 20); page.errorsRead = true } }
+    }
+    SettingRow {
+        theme: page.theme; label: "Errors since the computer started"; highlighted: page.host.highlight === "logs"
+        detail: !page.errorsRead ? "Reading the system log…"
+              : page.errors.length === 0 ? "None: nothing has reported an error since the computer started."
+              : "What apps and the system reported, newest first. Many are harmless; ask Nexus if one worries you."
+        Row {
+            spacing: 8
+            Button { theme: page.theme; label: "Read again"; onClicked: { page.errorsRead = false; journal.running = true } }
+            Button { theme: page.theme; visible: page.errors.length > 0; label: "Copy"
+                     onClicked: Quickshell.execDetached(["wl-copy", "--", Logs.summary(page.errors)]) }
+        }
+    }
+    Repeater {
+        model: page.errors
+        delegate: Rectangle {
+            required property var modelData
+            width: page.width; height: errText.implicitHeight + 20; radius: 10; color: page.theme.chip
+            Column {
+                id: errText
+                x: 16; y: 10; width: parent.width - askErr.width - 44; spacing: 2
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.ink; font.pixelSize: 13; font.weight: 500
+                       text: modelData.who + (modelData.count > 1 ? " · " + modelData.count + "×" : "") +
+                             (modelData.at ? " · " + Qt.formatDateTime(new Date(modelData.at), "HH:mm") : "") }
+                Text { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText
+                       text: modelData.message; color: page.theme.inkSecondary; font.pixelSize: 12 }
+            }
+            Button { id: askErr; theme: page.theme; label: "Ask Nexus"
+                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                     onClicked: page.host.askNexus("What does this error mean, and does it need fixing? " + modelData.who + ": " + modelData.message) }
         }
     }
 }

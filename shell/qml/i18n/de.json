@@ -564,5 +564,8 @@
   "Add {0}": "{0} hinzufügen",
   "Delete {0}": "{0} löschen",
   "Version {0}": "Version {0}",
-  "Version {0} · running now": "Version {0} · läuft jetzt"
+  "Version {0} · running now": "Version {0} · läuft jetzt",
+  "Empty old items from the trash": "Alte Elemente aus dem Papierkorb entfernen",
+  "On: each day, what has been in the trash for more than 30 days is removed for good.": "An: Jeden Tag wird endgültig entfernt, was seit mehr als 30 Tagen im Papierkorb liegt.",
+  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Jeden Tag entfernen, was seit mehr als 30 Tagen im Papierkorb liegt, wie die Speicheroptimierung von Windows."
 }

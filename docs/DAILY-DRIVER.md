@@ -72,7 +72,7 @@ the owner agrees it is ready.**
 
 | Item | P | Status | Notes |
 |---|---|---|---|
-| File manager with thumbnails, drives, trash | P1 | ✅ | Thunar |
+| File manager with thumbnails, drives, trash | P1 | ✅ | Thunar; old trash emptied by itself after 30 days if you choose, as Storage Sense (0.23) |
 | USB drives open by themselves; NTFS and exFAT | P1 | ✅ | NTFS and exFAT support (0.2); check on hardware |
 | BitLocker drives (read Windows encrypted drives) | P2 | ✅ | Bring my stuff over unlocks BitLocker and LUKS drives with the password or recovery key, read-only (0.9) |
 | Network shares: Windows (SMB) and NAS; browse and connect | P1 | ✅ | Settings, Network: type \\\\server\\share or browse (0.3) |

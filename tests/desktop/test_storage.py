@@ -73,5 +73,45 @@ class Storage(unittest.TestCase):
         self.assertNotIn("error", r)
 
 
+class TidyTrash(unittest.TestCase):
+    """Storage Sense: what went in the trash more than 30 days ago goes; newer, or undated, stays."""
+    def setUp(self):
+        self.trash = Path(tempfile.mkdtemp())
+        (self.trash / "files").mkdir()
+        (self.trash / "info").mkdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.trash)
+
+    def put(self, name, when, folder=False):
+        target = self.trash / "files" / name
+        if folder:
+            target.mkdir()
+            (target / "inside").write_bytes(b"x" * 8192)
+        else:
+            target.write_bytes(b"x" * 8192)
+        stamp = f"DeletionDate={when}\n" if when else ""
+        (self.trash / "info" / (name + ".trashinfo")).write_text(f"[Trash Info]\nPath=/home/a/{name}\n{stamp}")
+
+    def test_only_old_items_go(self):
+        import datetime
+        now = datetime.datetime(2026, 11, 29, 12, 0).timestamp()
+        self.put("old.txt", "2026-10-01T09:00:00")
+        self.put("old folder", "2026-10-20T09:00:00", folder=True)
+        self.put("recent.txt", "2026-11-20T09:00:00")
+        self.put("undated.txt", None)
+        r = S.tidy_trash(30, now, self.trash)
+        self.assertEqual(r["removed"], 2)
+        self.assertGreater(r["freedBytes"], 0)
+        left = sorted(p.name for p in (self.trash / "files").iterdir())
+        self.assertEqual(left, ["recent.txt", "undated.txt"])
+        self.assertFalse((self.trash / "info" / "old.txt.trashinfo").exists())
+        self.assertIn("2 items older than 30 days", r["message"])
+        self.assertEqual(S.tidy_trash(30, now, self.trash)["removed"], 0)
+
+    def test_a_missing_trash_is_fine(self):
+        self.assertEqual(S.tidy_trash(30, 0, self.trash / "none")["removed"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

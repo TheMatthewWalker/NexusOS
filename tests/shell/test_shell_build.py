@@ -950,7 +950,7 @@ class ShellBuild(unittest.TestCase):
         self.assertIn('setter.command = ["nexus-default-apps", "set", category, app]', apps)
         module = (ROOT / "nix/modules/storage.nix").read_text()
         self.assertIn("org.nexusos.storage.clean", module)
-        self.assertIn("report|empty-trash|clear-cache)", module)      # the person's command never cleans the system
+        self.assertIn("report|empty-trash|clear-cache|tidy-trash)", module)      # the person's command never cleans the system
         self.assertIn("../modules/storage.nix", (ROOT / "nix/profiles/nexusos.nix").read_text())
         self.run_node_test("storage.test.mjs")
 

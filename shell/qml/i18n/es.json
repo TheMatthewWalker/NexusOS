@@ -295,5 +295,8 @@
   "Choose which folders Nexus may search. Nothing outside them is read, and the index never leaves this computer.": "Elige qué carpetas puede buscar Nexus. No se lee nada fuera de ellas y el índice nunca sale de este equipo.",
   "What you hear and what your microphone picks up.": "Lo que oyes y lo que capta tu micrófono.",
   "Everything that changed, newest first. Personal settings and app installs and removals can be undone; your files are never touched here.": "Todo lo que cambió, lo más reciente primero. Los ajustes personales y las instalaciones y eliminaciones de aplicaciones se pueden deshacer; tus archivos nunca se tocan aquí.",
-  "Keep NexusOS and your computer's firmware up to date.": "Mantén al día NexusOS y el firmware de tu equipo."
+  "Keep NexusOS and your computer's firmware up to date.": "Mantén al día NexusOS y el firmware de tu equipo.",
+  "Key repeat": "Repetición de teclas",
+  "Normal": "Normal",
+  "Slow": "Lenta"
 }

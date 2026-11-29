@@ -194,6 +194,7 @@ NexusWindow {
         ["accessibility", "reader", "Screen reader", "screen reader orca blind accessibility read aloud"],
         ["accessibility", "pointer", "Pointer size", "pointer cursor mouse size bigger"],
         ["accessibility", "motion", "Less motion", "reduce motion animations dizzy accessibility"],
+        ["accessibility", "keyrepeat", "Key repeat", "key repeat delay rate held keys typing twice slow keys tremor"],
         ["accessibility", "sticky", "Sticky keys", "sticky keys one at a time modifier shift ctrl alt accessibility motor"],
         ["accessibility", "osk", "On-screen keyboard", "on-screen keyboard osk virtual keyboard touch screen tablet type"],
         ["accessibility", "captions", "Live captions", "live captions subtitles deaf hard of hearing transcribe speech text audio video call"],

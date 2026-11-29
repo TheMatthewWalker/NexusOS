@@ -55,6 +55,8 @@ Item {
     property alias tabletScreen: store.tabletScreen
     property alias weatherPlace: store.weatherPlace
     property alias shortcuts: store.shortcuts
+    property alias repeatDelay: store.repeatDelay
+    property alias repeatRate: store.repeatRate
     // Changeable keyboard shortcuts (lib/shortcuts.mjs): to = { mods, key }, or null for the default.
     function setShortcut(name, to) {
         const now = Shortcuts.current(store.shortcuts).find(a => a.name === name);
@@ -103,6 +105,8 @@ Item {
         case "zoom": return value > 1 ? "Magnifier " + Math.round(value * 100) + "%" : "Magnifier off";
         case "colourFilter": return "Colour filter: " + Access.filterLabel(value);
         case "weatherPlace": { let p = null; try { p = JSON.parse(value || "null") } catch (e) {} return p ? "Weather for " + p.name : "Weather off" }
+        case "repeatDelay": return "Key repeat starts after " + value + " ms";
+        case "repeatRate": return value > 0 ? "Keys repeat " + value + " times a second" : "Keys do not repeat";
         case "tabletScreen": return "Pen tablet: " + (value ? value : "all screens");
         case "vrr": return "Variable refresh rate: " + ({ off: "off", fullscreen: "in full-screen games and videos", always: "always" })[value];
         case "leftHanded": return "Left-handed mouse " + (value ? "on" : "off");
@@ -172,6 +176,9 @@ Item {
             property string weatherPlace: ""
             // Changed keyboard shortcuts: JSON { name: { mods, key } } (lib/shortcuts.mjs); "{}" for the defaults.
             property string shortcuts: "{}"
+            // Holding a key: how long before it repeats (ms), and how fast (per second; 0 never repeats).
+            property int repeatDelay: 600
+            property int repeatRate: 25
         }
     }
 
@@ -206,6 +213,8 @@ Item {
                "keyword input:natural_scroll " + store.mouseNaturalScroll,
                "keyword cursor:zoom_factor " + Math.min(4, Math.max(1, store.zoom)),
                "keyword input:tablet:output " + (/^[A-Za-z0-9-]+$/.test(store.tabletScreen) ? store.tabletScreen : "[[EMPTY]]"),
+               "keyword input:repeat_delay " + Math.min(2000, Math.max(150, store.repeatDelay)),
+               "keyword input:repeat_rate " + Math.min(60, Math.max(0, store.repeatRate)),
                "keyword misc:vrr " + (store.vrr === "off" ? 0 : store.vrr === "always" ? 1 : 2),
                "keyword decoration:screen_shader " + Access.shader(store.colourFilter, Quickshell.shellDir));
         const kb = R.keyboard(baseLayout, store.keyboardLayouts);

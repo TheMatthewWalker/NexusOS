@@ -62,6 +62,7 @@ the owner agrees it is ready.**
 | Fonts: good defaults, Microsoft-compatible metrics (Carlito, Caladea, Liberation), emoji, CJK | P1 | ✅ | (0.2) |
 | Icon theme, cursor theme, sound theme consistent | P2 | ✅ | Adwaita icons and pointer everywhere (GTK, Qt, XWayland, Hyprland), the pointer size in Settings followed by apps, the freedesktop sound theme for event sounds (0.15) |
 | Wallpapers and a picker | P3 | ✅ | Settings, Desktop: six backgrounds drawn by Nexus and your Pictures folder, fill, fit or centre; Images' Use as wallpaper (0.18) |
+| Sharp apps on a scaled screen (Electron, X11) | P1 | ✅ | Electron and Chromium apps run natively on Wayland (NIXOS_OZONE_WL); older X11 apps scaled or sharp in Settings, Display, with Xft.dpi for those that can draw larger (0.20) |
 | Notifications and Do not disturb | P1 | ✅ | |
 | Lock screen, login screen | P1 | ✅ | |
 | Night light | P2 | ✅ | |
@@ -229,7 +230,7 @@ the owner agrees it is ready.**
 | Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: all of Settings' titles, labels, buttons and choices (0.16), and the fixed text of Apps, Bring my stuff over, Code, Images, Welcome, Fix it, Search, the task manager, Guardian's windows, the clipboard, emoji and the calendar (0.17); longer explanations built from live values, and more languages, still to come |
 | Chinese, Japanese, Korean input (fcitx5) | P2 | ✅ | On for those languages, or chosen in Settings, Language (0.5) |
 | Right-to-left languages (Arabic, Hebrew) in the shell | P3 | ⬜ | |
-| Nexus answers in the person's language | P2 | 🟡 | Follows the language you write in |
+| Nexus answers in the person's language | P2 | ✅ | Follows the language you write in; otherwise the computer's language from Settings, Language, which Nexus is told with every question (0.20) |
 
 ## 15. Work and school computers
 

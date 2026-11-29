@@ -58,6 +58,7 @@ Item {
     property alias repeatDelay: store.repeatDelay
     property alias repeatRate: store.repeatRate
     property alias wallpaper: store.wallpaper
+    property alias olderApps: store.olderApps
     property alias wallpaperFit: store.wallpaperFit
     // Changeable keyboard shortcuts (lib/shortcuts.mjs): to = { mods, key }, or null for the default.
     function setShortcut(name, to) {
@@ -109,6 +110,7 @@ Item {
         case "weatherPlace": { let p = null; try { p = JSON.parse(value || "null") } catch (e) {} return p ? "Weather for " + p.name : "Weather off" }
         case "repeatDelay": return "Key repeat starts after " + value + " ms";
         case "repeatRate": return value > 0 ? "Keys repeat " + value + " times a second" : "Keys do not repeat";
+        case "olderApps": return "Older apps " + (value === "sharp" ? "sharp" : "scaled");
         case "wallpaper": return "Wallpaper: " + (value === "auto" ? "your picture" : value);
         case "wallpaperFit": return "Wallpaper " + ({ crop: "fills the screen", fit: "fits the screen", centre: "centred" })[value];
         case "tabletScreen": return "Pen tablet: " + (value ? value : "all screens");
@@ -155,8 +157,9 @@ Item {
         else if (key === "keyboardLayouts" && !value) run(["keyword", "input:kb_layout", baseLayout]);
         else if (key === "monitorLayout") readMonitors();
         else if (key === "wallpaper" || key === "wallpaperFit") {}       // Wallpaper.qml follows the store
+        else if (key === "olderApps") { apply(); applyXft() }
         else if (key === "appTheme" || key === "cursorSize") { applyTheme(); if (key === "cursorSize") apply() }
-        else { apply(); if (key === "scale") readMonitors() }
+        else { apply(); if (key === "scale") { readMonitors(); if (store.olderApps === "sharp") applyXft() } }
     }
 
     FileView {
@@ -210,6 +213,9 @@ Item {
             // The background: "auto" (a chosen picture, else the stars) or a built-in (lib/wallpaper.mjs).
             property string wallpaper: "auto"
             property string wallpaperFit: "crop"     // "crop", "fit" or "centre"
+            // X11 apps on a scaled screen: "scaled" (Hyprland stretches them: right size, a little blurry)
+            // or "sharp" (their own pixels; Xft.dpi tells those that can to draw larger).
+            property string olderApps: "scaled"
         }
     }
 
@@ -247,6 +253,8 @@ Item {
                "keyword input:repeat_delay " + Math.min(2000, Math.max(150, store.repeatDelay)),
                "keyword input:repeat_rate " + Math.min(60, Math.max(0, store.repeatRate)),
                "keyword misc:vrr " + (store.vrr === "off" ? 0 : store.vrr === "always" ? 1 : 2),
+               // Older (X11) apps on a scaled screen: drawn at the screen's own pixels (sharp), or stretched (blurry).
+               "keyword xwayland:force_zero_scaling " + (store.olderApps === "sharp" ? "true" : "false"),
                "keyword decoration:screen_shader " + Access.shader(store.colourFilter, Quickshell.shellDir));
         const kb = R.keyboard(baseLayout, store.keyboardLayouts);
         if (kb) k.push("keyword input:kb_layout " + kb.layout, "keyword input:kb_options " + kb.options);
@@ -286,12 +294,22 @@ Item {
     Timer { id: monitorAgain; interval: 600; onTriggered: desktop.readMonitors() }
     Connections { target: Quickshell; function onScreensChanged() { monitorAgain.restart() } }
 
+    // Xft.dpi for X11 apps that read it (Qt, GTK, Java, many games): larger text when drawn sharp.
+    Process { id: xft; stdinEnabled: true; property string dpi: "96"
+              onStarted: { write("Xft.dpi: " + dpi + "\n"); stdinEnabled = false } onExited: stdinEnabled = true }
+    function applyXft() {
+        if (xft.running) return;
+        xft.dpi = String(store.olderApps === "sharp" ? Math.round(96 * Math.max(1, store.scale)) : 96);
+        xft.command = ["xrdb", "-merge"];
+        xft.running = true;
+    }
     property bool applied: false
     function applyAll() {
         if (applied) return;
         applied = true;
         applyManaged();
         run(["--batch", (store.windows === "floating" ? [floatRules] : []).concat(keywords()).join(" ; ")]);
+        if (store.olderApps === "sharp") applyXft();
         if (store.cursorSize !== 24) run(["setcursor", "Adwaita", String(store.cursorSize)]);
         const keys = Shortcuts.allRebinds(Shortcuts.current(store.shortcuts));
         if (keys.length) run(["--batch", keys.join(" ; ")]);

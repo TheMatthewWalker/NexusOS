@@ -80,7 +80,14 @@ in
                                      pkgs.ripgrep pkgs.fd pkgs.jq pkgs.yq-go pkgs.bat pkgs.fzf pkgs.btop pkgs.tree
                                      pkgs.tmux pkgs.lazygit pkgs.gh pkgs.glab pkgs.delta pkgs.eza pkgs.zoxide
                                      pkgs.shellcheck pkgs.httpie pkgs.wget pkgs.unzip pkgs.mkcert
-                                     pkgs.comma indexUpdate pkgs.mise ];
+                                     pkgs.comma indexUpdate pkgs.mise pkgs.chezmoi ];
+
+      # A prompt that shows the git branch and changes, the project's language
+      # version and how long the last command took (Starship), in bash, and in
+      # zsh and fish for those who switch with `chsh -s $(which zsh)` or fish.
+      programs.starship = { enable = lib.mkDefault true; settings = { add_newline = false; command_timeout = 400; }; };
+      programs.zsh = { enable = lib.mkDefault true; autosuggestions.enable = true; syntaxHighlighting.enable = true; };
+      programs.fish.enable = lib.mkDefault true;
 
       # mise, for projects that pin their tools with .tool-versions, .nvmrc,
       # .python-version or mise.toml (`mise install`); its downloads run

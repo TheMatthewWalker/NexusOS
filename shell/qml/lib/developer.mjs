@@ -83,3 +83,21 @@ export function tailscaleStatus(text) {
     return { state: "", name: "", address: "" };
   }
 }
+
+// `podman ps -a --format json`: your containers, newest first.
+export function containers(text) {
+  let list = [];
+  try { list = JSON.parse(text || "[]") } catch (e) { return [] }
+  if (!Array.isArray(list)) return [];
+  return list.map(c => {
+    const names = Array.isArray(c.Names) ? c.Names : [c.Names];
+    const ports = (Array.isArray(c.Ports) ? c.Ports : []).filter(p => p && p.host_port)
+      .map(p => (p.host_ip && p.host_ip !== "0.0.0.0" ? p.host_ip + ":" : "") + p.host_port + "→" + p.container_port);
+    return { id: String(c.Id || "").slice(0, 12), name: String(names[0] || ""), image: String(c.Image || ""),
+             running: String(c.State || "").toLowerCase() === "running", status: String(c.Status || c.State || ""),
+             ports, created: Number(c.Created || 0) };
+  }).filter(c => /^[0-9a-f]{12}$/.test(c.id)).sort((a, b) => b.created - a.created);
+}
+export function containerText(c) {
+  return c.image + " · " + c.status + (c.ports.length ? " · " + c.ports.join(", ") : "");
+}

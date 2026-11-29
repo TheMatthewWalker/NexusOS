@@ -580,5 +580,7 @@
   "Tailscale": "Tailscale",
   "Reach your own computers and development servers from anywhere, as if on the same network (WireGuard).": "Llega a tus propios equipos y servidores de desarrollo desde cualquier sitio, como si estuvieran en la misma red (WireGuard).",
   "Added. Sign in with your Tailscale account to connect; it connects by itself after that.": "Añadido. Inicia sesión con tu cuenta de Tailscale para conectarte; después se conecta solo.",
-  "Sign in…": "Iniciar sesión…"
+  "Sign in…": "Iniciar sesión…",
+  "Start": "Iniciar",
+  "Logs": "Registros"
 }

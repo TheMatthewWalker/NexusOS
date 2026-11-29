@@ -217,6 +217,9 @@ the owner agrees it is ready.**
 | Machine learning projects (PyTorch, Jupyter, GPU) | P2 | ✅ | `nexus-dev init ml`, picked by itself for notebooks or a requirements.txt with torch; CUDA wheels find the NVIDIA driver (0.25) |
 | Version managers projects expect (.tool-versions, .nvmrc) | P2 | ✅ | mise, activated in bash (0.25) |
 | Reach your own machines from anywhere (Tailscale) | P3 | ✅ | Through Guardian, signed in from Settings, Developer (0.25) |
+| A git-aware prompt; zsh and fish | P2 | ✅ | Starship in bash, zsh (with suggestions and highlighting) and fish (0.25) |
+| Containers listed, started, stopped, with logs | P2 | ✅ | Settings, Developer (0.25) |
+| Dotfiles to and from git | P3 | ✅ | chezmoi (0.25) |
 
 ## 13. Accessibility
 

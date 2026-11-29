@@ -123,6 +123,35 @@ Column {
                      onClicked: tsDown.running = true }
         }
     }
+    // Your containers (podman, as you): start, stop, follow the logs in a terminal.
+    property var containers: []
+    Process { id: ctrRead; command: ["podman", "ps", "-a", "--format", "json"]
+              stdout: StdioCollector { onStreamFinished: page.containers = D.containers(text) } }
+    Timer { running: page.visible; repeat: true; interval: 5000; triggeredOnStart: true; onTriggered: if (!ctrRead.running) ctrRead.running = true }
+    Process { id: ctrAct; onExited: ctrRead.running = true }
+    Repeater {
+        model: page.containers
+        delegate: Rectangle {
+            required property var modelData
+            width: page.width; height: 52; radius: 10; color: page.theme.chip
+            Column {
+                x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - ctrButtons.width - 40; spacing: 2
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.ink; font.pixelSize: 13
+                       text: (modelData.running ? "● " : "○ ") + modelData.name }
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.inkSecondary; font.pixelSize: 11
+                       text: D.containerText(modelData) }
+            }
+            Row {
+                id: ctrButtons
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                Button { theme: page.theme; label: modelData.running ? "Stop" : "Start"; enabled: !ctrAct.running
+                         onClicked: { ctrAct.command = ["podman", modelData.running ? "stop" : "start", modelData.id]; ctrAct.running = true } }
+                Button { theme: page.theme; label: "Logs"
+                         onClicked: Quickshell.execDetached(["kitty", "--title", "Logs: " + modelData.name, "podman", "logs", "-f", modelData.id]) }
+            }
+        }
+    }
     property bool lowPortsOn: false
     Process { running: true; command: ["cat", "/proc/sys/net/ipv4/ip_unprivileged_port_start"]
               stdout: StdioCollector { onStreamFinished: page.lowPortsOn = D.lowPortsOn(text) } }

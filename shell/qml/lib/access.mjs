@@ -23,3 +23,9 @@ export function shader(filter, shellDir) {
   return filters.some(f => f.value === filter && f.value !== "none") ? shellDir + "/filters/" + filter + ".frag" : "[[EMPTY]]";
 }
 export function filterLabel(filter) { const f = filters.find(x => x.value === filter); return f ? f.label : "None" }
+
+// Sticky keys (nix/modules/sticky-keys.nix): a Guardian change, on or off.
+export function stickyPlan(on) {
+  return { description: on ? "Turn on sticky keys (press Shift, Ctrl, Alt or Super one at a time)" : "Turn off sticky keys",
+           changes: [{ option: "nexusos.accessibility.stickyKeys.enable", enabled: !!on }] };
+}

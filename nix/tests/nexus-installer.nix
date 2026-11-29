@@ -185,6 +185,9 @@ pkgs.testers.runNixOSTest {
         target.succeed("grep -q 'Theme=nexusos' /etc/plymouth/plymouthd.conf")
         # The login screen's greeter account is a system user: Core must not run for it.
         target.fail("journalctl -b --no-pager | grep -q 'nexus-core.*Unhandled exception'")
+        # No unit ordering cycles: systemd breaks one by dropping a job, which
+        # once silently left Guardian's keys unmade (nexus-update-check.path).
+        target.fail("journalctl -b --no-pager | grep -qE 'Found ordering cycle|deleted to break ordering cycle'")
 
     with subtest("the model from the image is handed to Ollama, with no download"):
         target.wait_until_succeeds("journalctl -b -u nexus-model-pull | grep -q 'Moved the model from the installer'", timeout=600)

@@ -77,6 +77,11 @@
       "risk": "review",
       "summary": "The Xbox Wireless Adapter for controllers and headsets (Microsoft's firmware)"
     },
+    "nexusos.accessibility.stickyKeys.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Sticky keys: press Shift, Ctrl, Alt or Super one at a time"
+    },
     "nexusos.hardware.broadcomWifi.enable": {
       "type": "bool",
       "risk": "elevated",

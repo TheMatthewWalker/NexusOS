@@ -17,3 +17,8 @@ test("only known filters become a shader path", () => {
   assert.equal(A.shader("../../etc/x", "/s"), "[[EMPTY]]");
   assert.equal(A.filterLabel("invert"), "Inverted");
 });
+
+test("sticky keys are a Guardian change, on or off", () => {
+  assert.deepEqual(A.stickyPlan(true).changes, [{ option: "nexusos.accessibility.stickyKeys.enable", enabled: true }]);
+  assert.deepEqual(A.stickyPlan(false).changes, [{ option: "nexusos.accessibility.stickyKeys.enable", enabled: false }]);
+});

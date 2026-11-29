@@ -123,7 +123,7 @@ Item {
         if (key === "windows") applyWindows(wasTiling);
         else if (key === "keyboardLayouts" && !value) run(["keyword", "input:kb_layout", baseLayout]);
         else if (key === "monitorLayout") readMonitors();
-        else if (key === "appTheme") applyTheme();
+        else if (key === "appTheme" || key === "cursorSize") { applyTheme(); if (key === "cursorSize") apply() }
         else { apply(); if (key === "scale") readMonitors() }
     }
 
@@ -263,9 +263,12 @@ Item {
     Process { id: themer }
     function applyTheme() {
         const light = store.appTheme === "light";
+        // The pointer's size too, so GTK and Qt apps match the desktop's (Settings, Accessibility).
         themer.command = ["sh", "-c", "dconf write /org/gnome/desktop/interface/color-scheme \"$1\" && " +
-                          "dconf write /org/gnome/desktop/interface/gtk-theme \"$2\"", "sh",
-                          light ? "'prefer-light'" : "'prefer-dark'", light ? "'adw-gtk3'" : "'adw-gtk3-dark'"];
+                          "dconf write /org/gnome/desktop/interface/gtk-theme \"$2\" && " +
+                          "dconf write /org/gnome/desktop/interface/cursor-size \"$3\"", "sh",
+                          light ? "'prefer-light'" : "'prefer-dark'", light ? "'adw-gtk3'" : "'adw-gtk3-dark'",
+                          String(Math.max(16, Math.min(96, Math.round(store.cursorSize))))];
         themer.running = true;
     }
 

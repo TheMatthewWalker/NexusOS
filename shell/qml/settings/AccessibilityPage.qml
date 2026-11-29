@@ -145,4 +145,14 @@ Column {
                                  : "A keyboard on the screen, for a touchscreen or for typing with the mouse."
         Switch { theme: page.theme; name: "On-screen keyboard"; checked: keyboard.running; onToggled: keyboard.running = !keyboard.running }
     }
+
+    // Sticky keys: keyd's one-shot modifiers, a system change through Guardian.
+    property bool stickyOn: false
+    Process { running: true; command: ["test", "-e", "/etc/keyd/default.conf"]; onExited: (code) => page.stickyOn = code === 0 }
+    SettingRow {
+        theme: page.theme; label: "Sticky keys"; highlighted: page.host.highlight === "sticky"
+        detail: page.stickyOn ? "On: press Shift, Ctrl, Alt or Super, let go, then the next key, as if held together. Held as usual, they work as usual."
+                              : "Press Shift, Ctrl, Alt or Super one at a time instead of holding them together, as Windows' Sticky Keys."
+        Button { theme: page.theme; label: page.stickyOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(Access.stickyPlan(!page.stickyOn)) }
+    }
 }

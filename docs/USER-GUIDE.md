@@ -135,6 +135,8 @@ Settings, Accessibility has bigger text, high contrast, a bigger pointer, less m
 
 **Live captions** in Settings, Accessibility installs Live Captions, which shows captions for anything you hear (a video, a call) as Windows' Live captions does. The speech is turned into text on this computer; it understands English. [Open Live captions](settings:accessibility/captions)
 
+**Sticky keys** (Settings, Accessibility, through Guardian) let you press Shift, Ctrl, Alt or Super, let go, and then the next key, instead of holding them together: Ctrl, then C, copies. [Open Sticky keys](settings:accessibility/sticky)
+
 ## Notifications
 
 App notifications appear at the top right and stay in the **notification centre** (the bell in the top bar) until you clear them. **Do not disturb** keeps them quiet: urgent ones still show. You can also ask Nexus to turn it on, or make an automation do it (for example, while a presentation is open). [Open Desktop](settings:desktop/donotdisturb)

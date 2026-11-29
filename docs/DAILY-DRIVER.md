@@ -60,7 +60,7 @@ the owner agrees it is ready.**
 | Keyboard shortcuts page (see and change them) | P2 | ✅ | Listed in Settings, Help and Desktop; the shell's own (Nexus, Settings, Apps, Search, All windows, Code, Images) changed in Settings, Desktop, with clashes refused (0.14) |
 | Light and dark mode, followed by GTK, Qt and Flatpak apps | P1 | 🟡 | GTK 3/4, libadwaita and Qt dark by default, GTK light or dark in Settings (0.4), Qt follows it through QGnomePlatform (0.10); check Flatpak GTK 3 apps |
 | Fonts: good defaults, Microsoft-compatible metrics (Carlito, Caladea, Liberation), emoji, CJK | P1 | ✅ | (0.2) |
-| Icon theme, cursor theme, sound theme consistent | P2 | 🟡 | |
+| Icon theme, cursor theme, sound theme consistent | P2 | ✅ | Adwaita icons and pointer everywhere (GTK, Qt, XWayland, Hyprland), the pointer size in Settings followed by apps, the freedesktop sound theme for event sounds (0.15) |
 | Wallpapers and a picker | P3 | 🟡 | |
 | Notifications and Do not disturb | P1 | ✅ | |
 | Lock screen, login screen | P1 | ✅ | |
@@ -108,7 +108,7 @@ the owner agrees it is ready.**
 | Microsoft Office documents look right (fonts, templates) | P1 | 🟡 | Metric-compatible fonts (0.2), which fontconfig substitutes for Calibri, Cambria, Arial…; check real documents |
 | Microsoft 365 / Google Docs in the browser, as apps | P1 | ✅ | Suggested in Apps, Web apps (0.4) |
 | PDF: read, fill forms, sign, annotate, merge | P1 | ✅ | Papers reads and fills forms; PDF Arranger merges and splits; Xournal++ annotates and signs (0.4) |
-| Notes, to-do, calendar apps | P2 | 🟡 | Calendar and tasks in Thunderbird; notes apps on Flathub |
+| Notes, to-do, calendar apps | P2 | ✅ | Calendar and tasks in Thunderbird; Errands (to-do) and Iotas (notes) in the Office bundle (0.15) |
 | Text recognition (OCR) for scans and screenshots | P3 | ✅ | Super+Shift+T copies the text in an area, on this computer (0.6) |
 | Spell checking in many languages | P2 | ✅ | hunspell dictionaries for the installer's languages, in LibreOffice and Firefox (0.4) |
 
@@ -177,7 +177,7 @@ the owner agrees it is ready.**
 | Camera, microphone and screen-sharing in use: indicators | P1 | ✅ | Top bar, with the app's name (0.3) |
 | App permissions (Flatpak: files, camera, location) | P2 | ✅ | Settings, Privacy: internet, files, devices, camera, background (0.4); location later |
 | Passkeys and security keys (FIDO2, YubiKey) | P2 | 🟡 | libfido2's udev rules (0.4); check with a real key |
-| Password manager | P2 | 🟡 | Browsers; Bitwarden/KeePassXC on Flathub |
+| Password manager | P2 | ✅ | Browsers' own; Bitwarden and KeePassXC in the Browsing bundle (0.15) |
 | Malware scanning of downloads (optional) | P3 | ✅ | Settings, Privacy through Guardian: ClamAV on demand for Downloads or a folder, definitions by freshclam; nothing deleted (0.12) |
 
 ## 11. Software and updates
@@ -216,7 +216,7 @@ the owner agrees it is ready.**
 | Screen reader | P1 | ✅ | Orca, Super+Alt+S |
 | Text size, high contrast, larger pointer | P1 | ✅ | |
 | Magnifier (zoom) | P1 | ✅ | Super+Plus/Minus as on Windows, Settings, or ask Nexus (0.4) |
-| Sticky keys, slow keys, bounce keys | P2 | ⬜ | Hyprland has no AccessX; needs a compositor feature or an input filter |
+| Sticky keys, slow keys, bounce keys | P2 | 🟡 | Sticky keys through Guardian from Settings, Accessibility (keyd one-shot modifiers, 0.15); slow and bounce keys still ⬜ |
 | Colour filters for colour blindness | P3 | ✅ | Greyscale, inverted, protanopia, deuteranopia, tritanopia (0.4) |
 | Live captions for any audio (local speech recognition) | P2 | ✅ | Live Captions (Flathub, on device, English) from Settings, Accessibility (0.9) |
 | Voice control | P2 | ✅ | |

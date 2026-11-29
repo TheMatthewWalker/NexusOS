@@ -14,7 +14,9 @@
     "basic",
     "simple",
     "news",
-    "streaming"
+    "streaming",
+    "passwords",
+    "password manager"
   ],
   "apps": [
     {
@@ -26,6 +28,11 @@
       "flathub": "com.spotify.Client",
       "name": "Spotify",
       "detail": "Music and podcasts"
+    },
+    {
+      "flathub": "org.keepassxc.KeePassXC",
+      "name": "KeePassXC",
+      "detail": "Passwords in a file you keep, with no account"
     }
   ],
   "system": [],

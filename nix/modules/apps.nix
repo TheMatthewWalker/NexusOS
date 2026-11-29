@@ -65,10 +65,16 @@ in
         papers                # PDF
         file-roller           # archives
         gnome-disk-utility
+        libimobiledevice      # iPhone and iPad (with usbmuxd, below)
+        ifuse
       ];
       # Thumbnails and mounted drives in the file manager.
       services.gvfs.enable = lib.mkDefault true;
       services.tumbler.enable = lib.mkDefault true;
+      # Phones over USB in Files: Android (MTP, through gvfs) and iPhone and
+      # iPad (usbmuxd and gvfs's afc; ifuse and idevicepair for the terminal).
+      # An iPhone asks "Trust this computer?" the first time.
+      services.usbmuxd.enable = lib.mkDefault true;
       services.nexus-desktop.apps = lib.mkDefault {
         terminal = "kitty"; files = "thunar"; browser = "firefox";
       };

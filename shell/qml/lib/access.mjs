@@ -24,6 +24,19 @@ export function shader(filter, shellDir) {
 }
 export function filterLabel(filter) { const f = filters.find(x => x.value === filter); return f ? f.label : "None" }
 
+// Slow keys and bounce keys (nix/modules/filter-keys.nix): Guardian changes, on or off.
+export function filterPlan(which, on) {
+  const what = which === "slow" ? "slow keys (a key counts once held a moment)" : "bounce keys (ignore a key pressed twice quickly)";
+  return { description: (on ? "Turn on " : "Turn off ") + what,
+           changes: [{ option: "nexusos.accessibility." + (which === "slow" ? "slowKeys" : "bounceKeys") + ".enable", enabled: !!on }] };
+}
+
+// The filter's unit file ("--slow 500 --bounce 0"): what is on, in ms (0 off).
+export function filterState(text) {
+  const slow = /--slow (\d+)/.exec(String(text || "")), bounce = /--bounce (\d+)/.exec(String(text || ""));
+  return { slow: slow ? Number(slow[1]) : 0, bounce: bounce ? Number(bounce[1]) : 0 };
+}
+
 // Sticky keys (nix/modules/sticky-keys.nix): a Guardian change, on or off.
 export function stickyPlan(on) {
   return { description: on ? "Turn on sticky keys (press Shift, Ctrl, Alt or Super one at a time)" : "Turn off sticky keys",

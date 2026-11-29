@@ -72,6 +72,11 @@
       "risk": "review",
       "summary": "A guest account with no password, wiped at each log out"
     },
+    "nexusos.familySafe.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Block adult and malware websites for everyone on this computer (1.1.1.1 for Families)"
+    },
     "nexusos.gaming.xboxDongle.enable": {
       "type": "bool",
       "risk": "review",
@@ -82,18 +87,46 @@
       "risk": "review",
       "summary": "Sticky keys: press Shift, Ctrl, Alt or Super one at a time"
     },
+    "nexusos.accessibility.slowKeys.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Slow keys: a key counts only once it has been held a moment"
+    },
+    "nexusos.accessibility.bounceKeys.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Bounce keys: ignore the same key pressed again straight after"
+    },
     "nexusos.hardware.broadcomWifi.enable": {
       "type": "bool",
       "risk": "elevated",
       "elevatedWhen": true,
       "summary": "Broadcom's own Wi-Fi driver, for chips Linux has no driver for",
       "riskNote": "Broadcom's driver is closed and no longer maintained, and has known flaws that someone nearby could use to take over the computer over Wi-Fi (CVE-2019-9501, CVE-2019-9502). Use it only until you can add a supported USB or M.2 Wi-Fi card, and keep it off where you do not trust the networks around you."
+    },
+    "nexusos.directory.enable": {
+      "type": "bool",
+      "risk": "elevated",
+      "elevatedWhen": true,
+      "summary": "Join a company or school directory (Active Directory) from Settings, Accounts",
+      "riskNote": "Lets the directory's people log in to this computer with their work or school name and password, once Settings, Accounts has joined it with an IT administrator's password. The directory then decides who may log in here. Turn it on only for a computer your company or school looks after."
     }
   },
   "packages": {
     "summary": "Install a package from the system's pinned nixpkgs into environment.systemPackages",
     "risk": "review",
     "attrPattern": "[A-Za-z_][A-Za-z0-9_-]{0,63}(\\.[A-Za-z_][A-Za-z0-9_-]{0,63}){0,3}",
-    "reservedWords": ["assert", "else", "if", "in", "inherit", "let", "or", "rec", "then", "with"]
+    "reservedWords": [
+      "assert",
+      "else",
+      "if",
+      "in",
+      "inherit",
+      "let",
+      "or",
+      "rec",
+      "then",
+      "with"
+    ]
   }
 }

@@ -25,6 +25,8 @@ Nexus runs on this computer: what you ask stays here unless you choose a cloud m
 
 Press **Super+A** for Apps: what is installed, and thousands more from Flathub, installed for you with one click and no password. Open windows orbit a small launcher; **Super+Tab** shows them all at once.
 
+**Wallpaper**: Settings, Desktop has backgrounds drawn by Nexus (Stars, Aurora, Dusk and others) and the pictures in your Pictures folder; choose one, and whether a picture fills the screen, fits inside it or sits in the middle. In Images, **Use as wallpaper** works for any picture. [Open Wallpaper](settings:desktop/wallpaper)
+
 | Keys | What they do |
 | --- | --- |
 | Super+Space | Nexus |
@@ -73,7 +75,7 @@ To change the keys that open Nexus, Settings, Apps, Search, All windows, Code or
 
 NexusOS does not run Windows programs by itself, but most have a version or an equivalent here. Open a `.exe` or `.msi` you downloaded and NexusOS says what it is and offers the app to use instead (Spotify's installer offers Spotify; Photoshop offers GIMP). For anything else, Bottles runs many Windows programs with Wine.
 
-For games, get Steam (most Windows games work through its Proton), and Heroic for Epic and GOG games, from Apps or Welcome. Xbox, PlayStation and Switch controllers work by cable and Bluetooth. A few online games refuse Linux because of their anti-cheat (Valorant, Fortnite, Call of Duty and others): ask Nexus "will Valorant work?", and opening such a game's installer says so before anything is installed.
+For games, get Steam (most Windows games work through its Proton), and Heroic for Epic and GOG games, from Apps or Welcome. Xbox, PlayStation and Switch controllers work by cable and Bluetooth. GameMode, gamescope and MangoHud are installed: in a Steam game's Properties, Launch options, `mangohud %command%` shows the frame rate and temperatures over the game, and `gamescope -f -- %command%` runs it in its own small compositor, which can upscale it or hold it to a steady frame rate. A few online games refuse Linux because of their anti-cheat (Valorant, Fortnite, Call of Duty and others): ask Nexus "will Valorant work?", and opening such a game's installer says so before anything is installed.
 
 **Windows in a window**: for programs that need Windows (Office's desktop apps, Adobe, work tools), turn on virtual machines in Settings, Developer, then open **Windows (in a window)** from Apps. It asks for Windows' installation file (an ISO, from Microsoft's website) and you need a Windows licence; Windows then runs in a window beside your apps. Games with anti-cheat refuse virtual machines: for those, Windows beside NexusOS is the answer.
 
@@ -95,7 +97,7 @@ If the old drive is encrypted with BitLocker, Bring my stuff over asks for its p
 
 ## Wi-Fi, Bluetooth and printers
 
-Choose a Wi-Fi network from the top bar or Settings, Network. The **firewall** is on: other computers on the network cannot reach this one, except for what Settings, Network lists (your phone with KDE Connect, finding printers); turning on sharing or remote login opens only what they need. **Share folders from this computer** (also in Settings, Network) lets other computers on your network, Windows ones included, open folders you choose and copy from them, but not change them. Turning sharing on is a system change Guardian checks first. **Mobile hotspot** there shares this computer's internet with a phone or another computer over Wi-Fi, and shows the name and password to connect with. Bluetooth devices pair in Settings, Bluetooth.
+Choose a Wi-Fi network from the top bar or Settings, Network. The **firewall** is on: other computers on the network cannot reach this one, except for what Settings, Network lists (your phone with KDE Connect, finding printers); turning on sharing or remote login opens only what they need. **Share folders from this computer** (also in Settings, Network) lets other computers on your network, Windows ones included, open folders you choose and copy from them, but not change them. Turning sharing on is a system change Guardian checks first. **Mobile hotspot** there shares this computer's internet with a phone or another computer over Wi-Fi, and shows the name and password to connect with. Bluetooth devices pair in Settings, Bluetooth. A phone plugged in by USB shows in Files: on Android, choose "File transfer" on the phone; an iPhone or iPad asks "Trust this computer?" first.
 
 Printers and scanners on your network, or plugged in with USB, **appear by themselves** within a minute of switching them on. Settings, Printers shows them, sets the default and prints a test page; **Scan a document** opens the scanner app. [Open Printers](settings:printers/printers)
 
@@ -137,6 +139,8 @@ Settings, Accessibility has bigger text, high contrast, a bigger pointer, less m
 
 **Sticky keys** (Settings, Accessibility, through Guardian) let you press Shift, Ctrl, Alt or Super, let go, and then the next key, instead of holding them together: Ctrl, then C, copies. [Open Sticky keys](settings:accessibility/sticky)
 
+**Slow keys** make a key count only once it has been held for half a second, so brushing the wrong key types nothing; **bounce keys** ignore a key pressed again straight after letting it go, for hands that tremble. Both are in Settings, Accessibility, through Guardian, as Windows' Filter Keys. [Open Slow keys](settings:accessibility/slowkeys)
+
 ## Notifications
 
 App notifications appear at the top right and stay in the **notification centre** (the bell in the top bar) until you clear them. **Do not disturb** keeps them quiet: urgent ones still show. You can also ask Nexus to turn it on, or make an automation do it (for example, while a presentation is open). [Open Desktop](settings:desktop/donotdisturb)
@@ -146,6 +150,8 @@ App notifications appear at the top right and stay in the **notification centre*
 Settings, Accounts changes your password. If the disk is encrypted, the disk's password changes with it, so you only ever have one. You can add accounts for other people (an administrator's password is asked) and remove them, keeping or removing their files. [Open Accounts](settings:accounts/password)
 
 For a child's account (a standard one, not an administrator), **Screen time…** beside it sets the hours it can be used, such as 07:00 to 20:00, and how many minutes a day, as Windows' Family Safety does. Outside those hours, or once the day's minutes are used, the child cannot log in; if they are already using the computer they get 5 minutes' warning and are then signed out, so they should save their work. Time counts while they are signed in, locked or not. Only an administrator can change it. [Open accounts for other people](settings:accounts/accounts)
+
+**Block adult websites** (Settings, Accounts, through Guardian) stops adult and harmful sites opening for everyone on the computer, in every browser and on every network, by looking names up through Cloudflare's 1.1.1.1 for Families; Google and YouTube in Chromium are kept to their safe modes too. Only an administrator can turn it off. It is a filter, not a guarantee: a VPN can go round it. [Open Block adult websites](settings:accounts/familysafe)
 
 For someone just borrowing the computer, turn on the **Guest account** in Settings, Accounts (through Guardian). The login screen then offers "Use as Guest", with no password. A guest cannot see your files or change the system, and everything they do (files, browsing, sign-ins) is wiped when they log out. [Open Guest account](settings:accounts/guest)
 
@@ -181,6 +187,8 @@ Secure Boot makes the computer start only software signed with trusted keys. Nex
 
 Settings, Developer has your SSH keys (create one and copy it for GitHub, GitLab or a server; the keyring keeps it unlocked while you are logged in). In a project folder, `nexus-dev init python` (or node, rust, go, java, dotnet, c) sets the project up: its tools are there whenever you are in the folder. `docker` and `docker compose` work, on Podman, without anything running as root. `pip install --user`, `pipx install` and `npm install -g` install into your home folder, as on other systems. `git` over HTTPS signs in to GitHub, GitLab or Azure DevOps in the browser once, as on Windows, and keeps the sign-in in your keyring. Security keys (YubiKey and other FIDO2 keys) work in browsers. Arduino, ESP32 and other boards can be programmed straight away, and virtual machines can be turned on there too. [Open Developer](settings:developer/ssh)
 
+The manuals are on the computer, with no internet needed: `man ls`, `man 3 printf` for the C library, `man 1p cd` for POSIX, and `man -k word` (or `apropos word`) to search them all.
+
 `nexus-dev init cloud` sets a folder up with kubectl, Helm, k9s, the AWS, Azure and Google Cloud command lines and OpenTofu. `nexus-dev db postgres` (or `mysql`, `redis`) starts a database for development that only this computer can reach, prints how to connect (the password is `dev`) and keeps its data between starts; `nexus-dev db postgres stop` stops it.
 
 ## Privacy
@@ -209,6 +217,8 @@ Settings, About, **Start fresh** puts your desktop, language and Nexus settings 
 ## For schools and companies
 
 Whoever looks after a group of NexusOS computers can fix some desktop settings for everyone in the system's configuration, for example `nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };` in `/etc/nixos/local.nix`. Those settings are applied at every login, and Settings says "This setting is set by your organisation" instead of changing them.
+
+**Joining a directory**: a computer a company or school looks after can join its Active Directory (or Samba acting as one), as a Windows computer joins a domain. In Settings, Accounts, **Work or school directory**, turn it on (through Guardian, which asks an administrator), then **Join…** with the domain's name, such as corp.example.com, and an IT administrator's name and password; the computer must be on the work or school network or its VPN. Then the directory's people log in as name@corp.example.com under "Someone else" on the login screen. Their home folder is made the first time, and once they have logged in here they can again with no network. **Leave…** takes the computer out of the directory again and keeps their home folders. Microsoft Entra ID (Azure AD) on its own, without an Active Directory, cannot be joined yet. [Open Work or school directory](settings:accounts/directory)
 
 ## Where to learn more
 

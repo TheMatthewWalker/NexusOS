@@ -20,6 +20,7 @@ NexusWindow {
     property var theme
     property var bridge
     property var desktop
+    property var wallpaper: null    // Wallpaper.qml, for Settings, Desktop
     property var voice           // Voice.qml and Describe.qml, for the Accessibility page
     property var describer
     property bool reduced: false
@@ -161,6 +162,7 @@ NexusWindow {
         ["power", "session", "Lock, log out, restart, shut down", "lock log out logout restart reboot shut down shutdown power off sleep"],
         ["desktop", "windows", "Floating or tiled windows", "windows floating tiling tiled tile layout"],
         ["desktop", "apptheme", "Apps light or dark", "dark mode light mode theme appearance colours apps night"],
+        ["desktop", "wallpaper", "Wallpaper", "wallpaper background desktop picture photo image stars fit fill"],
         ["desktop", "blur", "Blur", "blur glass transparency effects"],
         ["desktop", "animations", "Animations", "animations motion effects reduce"],
         ["desktop", "shortcuts", "Keyboard shortcuts", "keyboard shortcuts keys hotkeys super"],
@@ -170,7 +172,9 @@ NexusWindow {
         ["accounts", "accounts", "Accounts for other people", "accounts users people family add remove administrator user"],
         ["accounts", "accounts", "Screen time for children", "parental controls screen time child children kids family safety limit hours bedtime"],
         ["accounts", "clouddrives", "Cloud drives", "cloud onedrive one drive google drive dropbox nextcloud sync online files"],
+        ["accounts", "familysafe", "Block adult websites", "block adult websites parental controls family safe filter children kids porn dns safesearch"],
         ["accounts", "guest", "Guest account", "guest account visitor borrow no password temporary wiped login"],
+        ["accounts", "directory", "Work or school directory", "active directory domain join company school work office ad entra sssd kerberos login network account"],
         ["accounts", "tpm", "Unlock the disk by itself", "tpm bitlocker disk unlock start-up startup encryption password automatic"],
         ["accounts", "fingerprint", "Fingerprint", "fingerprint reader windows hello unlock biometric touch"],
         ["desktop", "weather", "Weather in the calendar", "weather forecast temperature rain calendar clock city place"],
@@ -197,6 +201,8 @@ NexusWindow {
         ["accessibility", "motion", "Less motion", "reduce motion animations dizzy accessibility"],
         ["accessibility", "keyrepeat", "Key repeat", "key repeat delay rate held keys typing twice slow keys tremor"],
         ["accessibility", "sticky", "Sticky keys", "sticky keys one at a time modifier shift ctrl alt accessibility motor"],
+        ["accessibility", "slowkeys", "Slow keys", "slow keys filter keys hold accidental presses tremor accessibility motor"],
+        ["accessibility", "bouncekeys", "Bounce keys", "bounce keys filter keys double presses twice repeated tremor accessibility motor"],
         ["accessibility", "osk", "On-screen keyboard", "on-screen keyboard osk virtual keyboard touch screen tablet type"],
         ["accessibility", "captions", "Live captions", "live captions subtitles deaf hard of hearing transcribe speech text audio video call"],
         ["accessibility", "describe", "Describe this", "describe screen picture image vision blind what is on screen"],

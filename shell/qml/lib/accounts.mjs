@@ -49,7 +49,8 @@ export function refusal(code) {
 export function working(operation) {
   return ({ password: "Changing your password…", disk: "Changing the disk's password…",
             add: "Adding the account…", remove: "Removing the account…",
-            tpm: "Setting up the TPM…", limits: "Setting screen time…" })[operation] || "Working…";
+            tpm: "Setting up the TPM…", limits: "Setting screen time…",
+            directory: "Talking to the directory…" })[operation] || "Working…";
 }
 
 // Cloud drives (nexus-cloud): the folder's name, as the script checks it.
@@ -102,4 +103,32 @@ export function limitsProblem(from, to, minutes) {
 export function guestPlan(on) {
   return { description: on ? "Add a guest account, wiped at each log out" : "Remove the guest account",
            changes: [{ option: "nexusos.guest.enable", enabled: !!on }] };
+}
+
+// Joining a company or school directory (nix/modules/directory.nix): turned on through Guardian.
+export function directoryPlan(on) {
+  return { description: on ? "Let this computer join a company or school directory" : "Stop joining a company or school directory",
+           changes: [{ option: "nexusos.directory.enable", enabled: !!on }] };
+}
+
+// A domain as nexus-directory checks it: corp.example.com.
+export function domainOk(domain) {
+  const d = String(domain || "").trim().toLowerCase().replace(/\.$/, "");
+  return d.length >= 3 && d.length <= 253 && /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(d);
+}
+
+// nexus-directory status: { joined, domain }, or not turned on.
+export function directoryStatus(text) {
+  try {
+    const s = JSON.parse(text);
+    return { available: true, joined: !!s.joined, domain: typeof s.domain === "string" ? s.domain : "" };
+  } catch (e) {
+    return { available: false, joined: false, domain: "" };
+  }
+}
+
+// Blocking adult websites for the whole computer (nix/modules/family-safe.nix): a Guardian change.
+export function familySafePlan(on) {
+  return { description: on ? "Block adult and malware websites for everyone on this computer" : "Stop blocking adult websites",
+           changes: [{ option: "nexusos.familySafe.enable", enabled: !!on }] };
 }

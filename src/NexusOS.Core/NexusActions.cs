@@ -81,13 +81,25 @@ public static class NexusActions
     {
         foreach (var prefix in (string[])["nexusos.", "services.", "networking."])
             if (key.StartsWith(prefix, StringComparison.Ordinal)) { key = key[prefix.Length..]; break; }
+        key = key.EndsWith(".enable", StringComparison.Ordinal) ? key[..^".enable".Length] : key;
+        // The last part alone ("slowKeys", not "accessibility.slowKeys"): the list is in every system question's tools.
+        return key[(key.LastIndexOf('.') + 1)..];
+    }
+    // The longer form ("developer.virtualMachines") the model may still use.
+    private static string DottedOptionName(string key)
+    {
+        foreach (var prefix in (string[])["nexusos.", "services.", "networking."])
+            if (key.StartsWith(prefix, StringComparison.Ordinal)) { key = key[prefix.Length..]; break; }
         return key.EndsWith(".enable", StringComparison.Ordinal) ? key[..^".enable".Length] : key;
     }
     public static readonly IReadOnlyDictionary<string, string> SystemOptionNames =
         GuardianSchema.Options.Keys.ToDictionary(ShortOptionName, k => k, StringComparer.OrdinalIgnoreCase);
     public static readonly IReadOnlyDictionary<string, string> SystemOptionAliases =
-        SystemOptionNames.Concat(GuardianSchema.Options.Keys.Select(k => KeyValuePair.Create(k, k)))
-            .ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+        SystemOptionNames
+            .Concat(GuardianSchema.Options.Keys.Select(k => KeyValuePair.Create(DottedOptionName(k), k)))
+            .Concat(GuardianSchema.Options.Keys.Select(k => KeyValuePair.Create(k, k)))
+            .GroupBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Value, StringComparer.OrdinalIgnoreCase);
 
     public static readonly NexusAction[] All =
     [

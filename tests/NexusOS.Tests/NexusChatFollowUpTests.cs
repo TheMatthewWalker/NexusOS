@@ -400,13 +400,18 @@ public class SystemOptionNameTests
     {
         var p = NexusActions.ByName["change_system_option"].Params.Single(x => x.Name == "option");
         Assert.Contains("openssh", p.Choices!);
-        Assert.Contains("developer.virtualMachines", p.Choices!);
+        Assert.Contains("virtualMachines", p.Choices!);
+        Assert.Contains("slowKeys", p.Choices!);
+        Assert.DoesNotContain(p.Choices!, c => c.Contains('.'));
         Assert.DoesNotContain(p.Choices!, c => c.EndsWith(".enable"));
         Assert.Equal(GuardianSchema.Options.Count, p.Choices!.Length);                      // one each, none lost
         Assert.Equal("services.openssh.enable", NexusActions.Validate(NexusActions.ByName["change_system_option"],
             """{"option":"openssh","enabled":true}""")["option"]!.GetValue<string>());
         Assert.Equal("services.openssh.enable", NexusActions.Validate(NexusActions.ByName["change_system_option"],
             """{"option":"services.openssh.enable","enabled":true}""")["option"]!.GetValue<string>());
+        // The longer short name of earlier versions still works.
+        Assert.Equal("nexusos.developer.virtualMachines.enable", NexusActions.Validate(NexusActions.ByName["change_system_option"],
+            """{"option":"developer.virtualMachines","enabled":true}""")["option"]!.GetValue<string>());
         Assert.Throws<ActionRejectedException>(() => NexusActions.Validate(NexusActions.ByName["change_system_option"],
             """{"option":"boot.kernelParams","enabled":true}"""));
     }

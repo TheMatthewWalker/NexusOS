@@ -1,5 +1,6 @@
 """Settings, Accounts: the root helper's password change keeps the disk's password in step, safely."""
 import importlib.util
+import json
 import os
 import unittest
 from pathlib import Path
@@ -171,6 +172,33 @@ class TpmUnlock(unittest.TestCase):
             f.write(bytes([6, 0, 0, 0, 0]))
         self.assertFalse(A.secure_boot_on(path))
         self.assertFalse(A.secure_boot_on(path + "-missing"))
+
+
+class DirectoryJoin(unittest.TestCase):
+    def test_it_goes_to_nexus_directory_with_the_password_on_stdin(self):
+        import tempfile
+        tool = tempfile.NamedTemporaryFile(delete=False)
+        tool.close()
+        os.environ["NEXUS_DIRECTORY"] = tool.name
+        try:
+            calls = []
+            def run(command, input_text=None):
+                calls.append((command, input_text))
+                return 0, '{"joined": true, "domain": "corp.example.com", "message": "Joined"}', ""
+            result = A.directory({"action": "join", "domain": "corp.example.com", "admin": "it", "password": "pw", "extra": 1}, run)
+            self.assertTrue(result["joined"])
+            self.assertEqual(calls[0][0], [tool.name, "join"])
+            self.assertEqual(json.loads(calls[0][1]), {"domain": "corp.example.com", "admin": "it", "password": "pw"})
+            with self.assertRaises(A.AccountError):
+                A.directory({"action": "rm -rf"}, run)
+            with self.assertRaisesRegex(A.AccountError, "No directory"):
+                A.directory({"action": "join"}, lambda c, i=None: (1, '{"error": "No directory called x"}', ""))
+            os.environ["NEXUS_DIRECTORY"] = tool.name + "-missing"
+            with self.assertRaisesRegex(A.AccountError, "not turned on"):
+                A.directory({"action": "leave"}, run)
+        finally:
+            del os.environ["NEXUS_DIRECTORY"]
+            os.unlink(tool.name)
 
 
 if __name__ == "__main__":

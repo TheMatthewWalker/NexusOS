@@ -60,6 +60,9 @@ Column {
                 page.diskDiffers = false; diskPassword.clear();
             } else if (operation === "limits") {
                 page.limitsFor = ""; page.refresh();
+            } else if (operation === "directory") {
+                page.directory = { available: true, joined: !!r.joined, domain: r.domain || "" };
+                page.directoryAsking = false; directoryPassword.clear();
             } else if (operation === "tpm") {
                 page.tpmOn = !!r.tpm; page.tpmAsking = false; tpmPassword.clear();
             } else {
@@ -201,6 +204,60 @@ Column {
             ? "On: \u201cUse as Guest\u201d on the login screen, with no password. Everything a guest does is wiped when they log out."
             : "Lets someone borrow the computer from the login screen without a password, and without seeing your files. Everything they do is wiped when they log out."
         Button { theme: page.theme; label: page.guestOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(A.guestPlan(!page.guestOn)) }
+    }
+    // A company or school directory (Active Directory): Guardian turns joining on, then join here.
+    property var directory: ({ available: false, joined: false, domain: "" })
+    property bool directoryAsking: false
+    Process {
+        running: true
+        command: ["sh", "-c", "command -v nexus-directory >/dev/null && nexus-directory status"]
+        stdout: StdioCollector { onStreamFinished: page.directory = A.directoryStatus(text) }
+    }
+    SettingRow {
+        theme: page.theme; label: "Work or school directory"; highlighted: page.host.highlight === "directory"
+        detail: !page.directory.available
+            ? "For a computer your company or school looks after: its people log in with their work or school name and password (Active Directory)."
+            : page.directory.joined
+                ? "Joined to " + page.directory.domain + ". Its people log in as name@" + page.directory.domain + " under \u201cSomeone else\u201d on the login screen."
+                : "Ready to join. Your IT department gives you the domain's name and an administrator to type their password."
+        Row {
+            spacing: 8
+            Button { theme: page.theme; visible: !page.directory.available; label: "Turn on…"; onClicked: page.host.proposeSystem(A.directoryPlan(true)) }
+            Button { theme: page.theme; visible: page.directory.available && !page.directoryAsking; enabled: !root.running
+                     label: page.directory.joined ? "Leave…" : "Join…"; onClicked: page.directoryAsking = true }
+            Button { theme: page.theme; visible: page.directory.available && !page.directory.joined && !page.directoryAsking
+                     label: "Turn off…"; onClicked: page.host.proposeSystem(A.directoryPlan(false)) }
+        }
+    }
+    Column {
+        visible: page.directoryAsking
+        spacing: 8; leftPadding: 4
+        TextField { id: directoryDomain; visible: !page.directory.joined; theme: page.theme; label: "Domain, such as corp.example.com" }
+        TextField { id: directoryAdmin; theme: page.theme; label: page.directory.joined ? "An administrator of the directory (to remove this computer's record)" : "An administrator of the directory, such as jsmith" }
+        TextField { id: directoryPassword; theme: page.theme; label: "Their password"; password: true; onAccepted: directoryGo.clicked() }
+        Row {
+            spacing: 8
+            Button { theme: page.theme; label: "Cancel"; onClicked: { page.directoryAsking = false; directoryPassword.clear() } }
+            Button { theme: page.theme; visible: page.directory.joined; label: "Leave without removing it"; enabled: !root.running
+                     onClicked: page.runAs("nexus-account-manage", "directory", { action: "leave" }) }
+            Button { id: directoryGo; theme: page.theme; primary: true; label: page.directory.joined ? "Leave" : "Join"
+                     enabled: !root.running && directoryAdmin.text !== "" && directoryPassword.text !== ""
+                              && (page.directory.joined || A.domainOk(directoryDomain.text))
+                     onClicked: page.runAs("nexus-account-manage", "directory", page.directory.joined
+                                  ? { action: "leave", admin: directoryAdmin.text, password: directoryPassword.text }
+                                  : { action: "join", domain: directoryDomain.text, admin: directoryAdmin.text, password: directoryPassword.text }) }
+        }
+    }
+    // Blocking adult websites for everyone (Guardian): 1.1.1.1 for Families in every browser and network.
+    property bool familySafeOn: false
+    Process { running: true; command: ["grep", "-q", "global-dns-domain", "/etc/NetworkManager/NetworkManager.conf"]
+              onExited: (code) => page.familySafeOn = code === 0 }
+    SettingRow {
+        theme: page.theme; label: "Block adult websites"; highlighted: page.host.highlight === "familysafe"
+        detail: page.familySafeOn
+            ? "On for everyone on this computer: adult and harmful sites do not open, in every browser and on every network. Only an administrator can turn it off."
+            : "For a computer children use: adult and harmful sites do not open, for everyone, through 1.1.1.1 for Families."
+        Button { theme: page.theme; label: page.familySafeOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(A.familySafePlan(!page.familySafeOn)) }
     }
     // Screen time for a child's account: hours it may be used, and minutes a day.
     property string limitsFor: ""

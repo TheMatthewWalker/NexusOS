@@ -156,6 +156,28 @@ Column {
         Button { theme: page.theme; label: page.stickyOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(Access.stickyPlan(!page.stickyOn)) }
     }
 
+    // Slow keys and bounce keys: Windows' Filter Keys, a system change through Guardian each.
+    property var filterKeys: ({ slow: 0, bounce: 0 })
+    Process {
+        running: true
+        command: ["sh", "-c", "grep -h '^ExecStart=' /etc/systemd/system/nexus-filter-keys.service 2>/dev/null"]
+        stdout: StdioCollector { onStreamFinished: page.filterKeys = Access.filterState(text) }
+    }
+    SettingRow {
+        theme: page.theme; label: "Slow keys"; highlighted: page.host.highlight === "slowkeys"
+        detail: page.filterKeys.slow ? "On: a key counts once it has been held for " + (page.filterKeys.slow / 1000).toFixed(1) + " s, so brushing the wrong key types nothing."
+                                     : "A key counts only once it has been held a moment, so brushing the wrong key types nothing, as Windows' Filter Keys."
+        Button { theme: page.theme; label: page.filterKeys.slow ? "Turn off…" : "Turn on…"
+                 onClicked: page.host.proposeSystem(Access.filterPlan("slow", !page.filterKeys.slow)) }
+    }
+    SettingRow {
+        theme: page.theme; label: "Bounce keys"; highlighted: page.host.highlight === "bouncekeys"
+        detail: page.filterKeys.bounce ? "On: pressing the same key again within " + (page.filterKeys.bounce / 1000).toFixed(1) + " s of letting it go is ignored."
+                                       : "Ignores a key pressed twice by accident, straight after letting it go."
+        Button { theme: page.theme; label: page.filterKeys.bounce ? "Turn off…" : "Turn on…"
+                 onClicked: page.host.proposeSystem(Access.filterPlan("bounce", !page.filterKeys.bounce)) }
+    }
+
     // Holding a key down: a longer wait before it repeats helps unsteady hands, and repeating can be turned off.
     SettingRow {
         theme: page.theme; label: "Key repeat"; highlighted: page.host.highlight === "keyrepeat"

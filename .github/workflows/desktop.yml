@@ -37,6 +37,8 @@ jobs:
         run: nix build .#checks.x86_64-linux.wifi-picker --no-update-lock-file --print-build-logs --out-link wifi-vm
       - name: Guest account logs in with no password and is wiped at log out (VM)
         run: nix build .#checks.x86_64-linux.guest --no-update-lock-file --print-build-logs --no-link
+      - name: Slow keys and bounce keys filter a real keyboard (VM)
+        run: nix build .#checks.x86_64-linux.filter-keys --no-update-lock-file --print-build-logs --no-link
       - name: Hibernate into the swap file and resume (VM)
         run: nix build .#checks.x86_64-linux.hibernate --no-update-lock-file --print-build-logs --no-link
       - name: Upload desktop screenshots

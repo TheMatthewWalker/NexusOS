@@ -5,7 +5,8 @@
 #   nexus-account-password  your own password: asks for your current password
 #                           (the helper only ever changes the caller's)
 #   nexus-account-manage    add or remove an account, a child's screen time, the
-#                           TPM unlocking the disk: asks for an administrator's
+#                           TPM unlocking the disk, joining a company directory:
+#                           asks for an administrator's
 # Accounts are ordinary Linux accounts (users.mutableUsers, NixOS's default);
 # the first account, made by the installer, is declared in nexusos.nix and
 # cannot be removed here.
@@ -26,7 +27,7 @@ let
   '';
   passwordHelper = helper "nexus-account-password" [ "password" "disk" ];
   # The TPM unlocking the disk is for the whole computer, so an administrator approves it too.
-  manageHelper = helper "nexus-account-manage" [ "add" "remove" "limits" "tpm" ];
+  manageHelper = helper "nexus-account-manage" [ "add" "remove" "limits" "tpm" "directory" ];
   # Screen time for children's accounts (Settings, Accounts): checked at login
   # (PAM), counted each minute, and the child signed out when it is over.
   screenTime = pkgs.writeShellScriptBin "nexus-screen-time" ''
@@ -69,7 +70,7 @@ let
       </action>
       <action id="org.nexusos.accounts.manage">
         <description>Change the accounts on this computer</description>
-        <message>An administrator's password is needed to add or remove an account, set screen time, or change how the disk unlocks.</message>
+        <message>An administrator's password is needed to add or remove an account, set screen time, change how the disk unlocks, or join a directory.</message>
         <defaults>
           <allow_any>no</allow_any>
           <allow_inactive>no</allow_inactive>

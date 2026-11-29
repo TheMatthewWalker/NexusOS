@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/storage.mjs" as S
@@ -215,7 +216,7 @@ Column {
                 Button { theme: page.theme; label: "Remove"; visible: !!page.colibri && page.colibri.downloaded && !page.confirmRemove
                          onClicked: page.confirmRemove = true }
                 Button { theme: page.theme; label: "Cancel"; visible: page.confirmRemove; onClicked: page.confirmRemove = false }
-                Button { theme: page.theme; label: "Delete " + page.colibriName(); visible: page.confirmRemove; primary: true; danger: true
+                Button { theme: page.theme; label: I18n.t("Delete {0}", [page.colibriName()]); visible: page.confirmRemove; primary: true; danger: true
                          onClicked: page.colibriActId = page.bridge.api("DELETE", "/model/colibri") }
             }
         }
@@ -254,8 +255,7 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "System changes"; highlighted: page.host.highlight === "guardian"
-        detail: "Changes to the system itself, such as allowing cloud models for everyone, installing software or " +
-                "turning on SSH, go through Guardian: you see the change, approve it, and it can be rolled back."
+        detail: "Changes to the system itself, such as allowing cloud models for everyone, installing software or turning on SSH, go through Guardian: you see the change, approve it, and it can be rolled back."
     }
     Text {
         visible: page.message !== ""

@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/region.mjs" as R
@@ -133,7 +134,7 @@ Column {
             model: page.layoutExtras
             delegate: Button {
                 required property var modelData
-                theme: page.theme; label: "Remove " + page.layoutName(modelData)
+                theme: page.theme; label: I18n.t("Remove {0}", [page.layoutName(modelData)])
                 onClicked: page.host.desktop.set("keyboardLayouts", R.removeLayout(page.host.desktop.keyboardLayouts, modelData))
             }
         }

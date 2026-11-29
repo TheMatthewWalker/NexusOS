@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/accounts.mjs" as A
@@ -191,7 +192,7 @@ Column {
                 Button { theme: page.theme; visible: page.confirmRemove === modelData.login; label: page.keepFiles ? "Keep their files" : "Delete their files too"
                          onClicked: page.keepFiles = !page.keepFiles }
                 Button { theme: page.theme; visible: page.confirmRemove === modelData.login; label: "Cancel"; onClicked: page.confirmRemove = "" }
-                Button { theme: page.theme; visible: page.confirmRemove === modelData.login; primary: true; danger: true; label: "Remove " + modelData.login
+                Button { theme: page.theme; visible: page.confirmRemove === modelData.login; primary: true; danger: true; label: I18n.t("Remove {0}", [modelData.login])
                          onClicked: page.runAs("nexus-account-manage", "remove", { login: modelData.login, keepFiles: page.keepFiles }) }
             }
         }
@@ -402,8 +403,7 @@ Column {
 
     SettingRow {
         theme: page.theme; label: "Cloud drives"; highlighted: page.host.highlight === "clouddrives"
-        detail: "OneDrive, Google Drive, Dropbox or Nextcloud as a folder in your home folder and in Files, as on Windows. " +
-                "Files open from a copy kept on this computer and changes upload by themselves."
+        detail: "OneDrive, Google Drive, Dropbox or Nextcloud as a folder in your home folder and in Files, as on Windows. Files open from a copy kept on this computer and changes upload by themselves."
     }
     Text { visible: page.cloudNote !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
            text: page.cloudNote; color: page.theme.inkSecondary; font.pixelSize: 12; leftPadding: 4 }
@@ -426,7 +426,7 @@ Column {
             model: page.cloudKinds
             delegate: Button {
                 required property var modelData
-                theme: page.theme; label: "Add " + modelData.label; enabled: !cloudRunner.running
+                theme: page.theme; label: I18n.t("Add {0}", [modelData.label]); enabled: !cloudRunner.running
                 onClicked: { page.cloudKind = modelData.kind; cloudName.text = A.freeDriveName(modelData.name, page.drives) }
             }
         }

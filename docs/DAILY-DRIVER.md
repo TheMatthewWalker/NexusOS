@@ -227,7 +227,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Language, formats, time zone, keyboard layouts | P1 | ✅ | |
-| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: all of Settings' titles, labels, buttons and choices (0.16), and the fixed text of Apps, Bring my stuff over, Code, Images, Welcome, Fix it, Search, the task manager, Guardian's windows, the clipboard, emoji and the calendar (0.17); Settings' explanations too, 549 texts in each (0.21); text built from live values, and more languages, still to come |
+| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: all of Settings' titles, labels, buttons and choices (0.16), and the fixed text of Apps, Bring my stuff over, Code, Images, Welcome, Fix it, Search, the task manager, Guardian's windows, the clipboard, emoji and the calendar (0.17); Settings' explanations too, 549 texts in each (0.21), and Settings' text built from live values, through {0} templates (0.22); more languages still to come |
 | Chinese, Japanese, Korean input (fcitx5) | P2 | ✅ | On for those languages, or chosen in Settings, Language (0.5) |
 | Right-to-left languages (Arabic, Hebrew) in the shell | P3 | ⬜ | |
 | Nexus answers in the person's language | P2 | ✅ | Follows the language you write in; otherwise the computer's language from Settings, Language, which Nexus is told with every question (0.20) |

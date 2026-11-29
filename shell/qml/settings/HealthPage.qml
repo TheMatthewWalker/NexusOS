@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/logs.mjs" as Logs
@@ -46,7 +47,7 @@ Column {
         delegate: SettingRow {
             required property var modelData
             theme: page.theme; highlighted: true
-            label: "Problem · " + modelData.area; detail: modelData.cause
+            label: I18n.t("Problem · {0}", [modelData.area]); detail: modelData.cause
             Button { theme: page.theme; primary: true; label: "Fix it"; onClicked: page.host.fixIt(modelData.area + ": " + modelData.cause) }
         }
     }

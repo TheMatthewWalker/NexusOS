@@ -104,6 +104,18 @@ class DevInit(unittest.TestCase):
         self.assertEqual(self.init("rust", str(other)).returncode, 0)
         self.assertIn("pkgs.rust-analyzer", (other / "flake.nix").read_text())
 
+    def test_machine_learning_gets_pytorch_and_jupyter(self):
+        folder = self.project("analysis.ipynb", "requirements.txt")
+        (folder / "requirements.txt").write_text("torch>=2\nnumpy\n")
+        done = self.init(str(folder))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        flake = (folder / "flake.nix").read_text()
+        self.assertIn("(pkgs.python3.withPackages (ps: with ps; [ torch numpy pandas scikit-learn matplotlib jupyterlab ipykernel ]))", flake)
+        self.assertNotIn("pkgs.python3Packages.pip", flake)          # ml stands in for plain python
+        self.assertIn("export LD_LIBRARY_PATH=/run/opengl-driver/lib:$LD_LIBRARY_PATH", flake)
+        self.assertNotIn("${", flake)                                  # nothing Nix would read as its own
+        self.assertIn("A ml project", flake)
+
     def test_nothing_to_go_on_says_how_to_choose(self):
         folder = self.project("notes.txt")
         done = self.init(str(folder))

@@ -94,13 +94,34 @@ Column {
     Row {
         spacing: 8
         Choice { theme: page.theme; name: "Language"; current: page.lang
-                 options: D.LANGUAGES.map(l => ({ value: l, label: ({ python: "Python", node: "Node", rust: "Rust", go: "Go", java: "Java", dotnet: ".NET", c: "C/C++" })[l] }))
+                 options: D.LANGUAGES.map(l => ({ value: l, label: ({ python: "Python", node: "Node", rust: "Rust", go: "Go", java: "Java", dotnet: ".NET", c: "C/C++", ml: "Machine learning" })[l] }))
                  onChose: v => page.lang = v }
         Button { theme: page.theme; label: "Copy command"; onClicked: page.copy(D.initCommand(page.lang)) }
     }
     SettingRow {
         theme: page.theme; label: "Containers"; highlighted: page.host.highlight === "containers"
         detail: "docker and docker compose work, on Podman: containers run as you, with no service running as root. Dev Containers in VS Code use the same."
+    }
+    // Tailscale: there once Guardian added it; signing in opens the browser (tailscale up, as the operator).
+    property bool tailscaleThere: false
+    property var tailscale: ({ state: "", name: "", address: "" })
+    Process { running: true; command: ["sh", "-c", "command -v tailscale"]; onExited: (code) => { page.tailscaleThere = code === 0; if (code === 0) tsRead.running = true } }
+    Process { id: tsRead; command: ["tailscale", "status", "--json"]; stdout: StdioCollector { onStreamFinished: page.tailscale = D.tailscaleStatus(text) } }
+    Process { id: tsUp; command: ["sh", "-c", "tailscale up 2>&1 | grep -m1 -o 'https://[^ ]*' | xargs -r xdg-open"]; onExited: tsRead.running = true }
+    Process { id: tsDown; command: ["tailscale", "down"]; onExited: tsRead.running = true }
+    SettingRow {
+        theme: page.theme; label: "Tailscale"; highlighted: page.host.highlight === "tailscale"
+        detail: !page.tailscaleThere ? "Reach your own computers and development servers from anywhere, as if on the same network (WireGuard)."
+              : page.tailscale.state === "Running" ? "Connected as " + page.tailscale.name + " (" + page.tailscale.address + "). Your other devices on Tailscale can reach this one."
+              : "Added. Sign in with your Tailscale account to connect; it connects by itself after that."
+        Row {
+            spacing: 8
+            Button { visible: !page.tailscaleThere; theme: page.theme; label: "Turn on…"; onClicked: page.host.proposeSystem(D.tailscalePlan(true)) }
+            Button { visible: page.tailscaleThere && page.tailscale.state !== "Running"; theme: page.theme; label: "Sign in…"
+                     enabled: !tsUp.running; onClicked: tsUp.running = true }
+            Button { visible: page.tailscaleThere && page.tailscale.state === "Running"; theme: page.theme; label: "Disconnect"
+                     onClicked: tsDown.running = true }
+        }
     }
     property bool lowPortsOn: false
     Process { running: true; command: ["cat", "/proc/sys/net/ipv4/ip_unprivileged_port_start"]

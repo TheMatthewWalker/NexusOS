@@ -26,7 +26,7 @@ export function lowPortsPlan(on) {
 // cat /proc/sys/net/ipv4/ip_unprivileged_port_start: on when 80 or lower.
 export function lowPortsOn(text) { const n = parseInt(String(text || "").trim(), 10); return Number.isFinite(n) && n <= 80 }
 
-export const LANGUAGES = ["python", "node", "rust", "go", "java", "dotnet", "c"];
+export const LANGUAGES = ["python", "node", "rust", "go", "java", "dotnet", "c", "ml"];
 export function initCommand(lang) { return LANGUAGES.includes(lang) ? "nexus-dev init " + lang : "" }
 
 // `ss -ltnupH`: what is listening, and on which address. Only your own
@@ -65,4 +65,21 @@ export function identityProblem(name, email) {
   if (/[\n<>]/.test(String(name))) return "A name has no line breaks or angle brackets.";
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(String(email || "").trim())) return "Type an email address, such as you@example.com.";
   return "";
+}
+
+// Tailscale (Guardian: nexusos.developer.tailscale.enable).
+export function tailscalePlan(on) {
+  return { description: on ? "Add Tailscale, to reach your own computers and servers from anywhere" : "Remove Tailscale",
+           changes: [{ option: "nexusos.developer.tailscale.enable", enabled: !!on }] };
+}
+// `tailscale status --json`: { state: "Running" | "NeedsLogin" | ..., name, address }.
+export function tailscaleStatus(text) {
+  try {
+    const s = JSON.parse(text);
+    const self = s.Self || {};
+    return { state: String(s.BackendState || ""), name: String(self.HostName || ""),
+             address: Array.isArray(self.TailscaleIPs) && self.TailscaleIPs.length ? String(self.TailscaleIPs[0]) : "" };
+  } catch (e) {
+    return { state: "", name: "", address: "" };
+  }
 }

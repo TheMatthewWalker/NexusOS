@@ -199,6 +199,8 @@ Settings, Developer also sets **your name in commits** (git's name and email), a
 
 The manuals are on the computer, with no internet needed: `man ls`, `man 3 printf` for the C library, `man 1p cd` for POSIX, and `man -k word` (or `apropos word`) to search them all.
 
+`nexus-dev init ml` sets a folder up for machine learning: Python with PyTorch, NumPy, pandas, scikit-learn, Matplotlib and JupyterLab (`jupyter lab`), and a virtual environment for anything else; on a computer with an NVIDIA graphics card, `pip install torch` there uses it. Projects that pin their tools with `.tool-versions`, `.nvmrc` or `mise.toml` work with `mise install`, as on other systems. **Tailscale** (Settings, Developer, through Guardian) reaches your own computers and servers from anywhere once you sign in. [Open Tailscale](settings:developer/tailscale)
+
 `nexus-dev init cloud` sets a folder up with kubectl, Helm, k9s, the AWS, Azure and Google Cloud command lines and OpenTofu. `nexus-dev db postgres` (or `mysql`, `redis`) starts a database for development that only this computer can reach, prints how to connect (the password is `dev`) and keeps its data between starts; `nexus-dev db postgres stop` stops it.
 
 ## Privacy

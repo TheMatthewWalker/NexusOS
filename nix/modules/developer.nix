@@ -53,6 +53,11 @@ in
       default = true;
       description = "Project tools (direnv, nexus-dev), rootless Docker-compatible containers, SSH keys in the keyring, serial boards.";
     };
+    tailscale.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Tailscale: reach your own computers and development servers from anywhere, over WireGuard.";
+    };
     lowPorts.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -75,7 +80,14 @@ in
                                      pkgs.ripgrep pkgs.fd pkgs.jq pkgs.yq-go pkgs.bat pkgs.fzf pkgs.btop pkgs.tree
                                      pkgs.tmux pkgs.lazygit pkgs.gh pkgs.glab pkgs.delta pkgs.eza pkgs.zoxide
                                      pkgs.shellcheck pkgs.httpie pkgs.wget pkgs.unzip pkgs.mkcert
-                                     pkgs.comma indexUpdate ];
+                                     pkgs.comma indexUpdate pkgs.mise ];
+
+      # mise, for projects that pin their tools with .tool-versions, .nvmrc,
+      # .python-version or mise.toml (`mise install`); its downloads run
+      # through nix-ld. Nothing changes in a folder without those files.
+      programs.bash.interactiveShellInit = lib.mkAfter ''
+        if command -v mise >/dev/null; then eval "$(mise activate bash)"; fi
+      '';
 
       # Fonts for code: JetBrains Mono and Fira Code (with ligatures), and the
       # Nerd Font symbols prompts and file managers in the terminal use.
@@ -130,6 +142,21 @@ in
 
       users.users.${config.nexusos.user}.extraGroups = [ "dialout" ];
     }
+    (lib.mkIf cfg.tailscale.enable {
+      services.tailscale.enable = true;
+      # The person signs in from Settings, Developer (`tailscale up`, as them:
+      # they are its operator), once; after that it connects at every start.
+      systemd.services.nexus-tailscale-operator = {
+        description = "Let the computer's person sign in to Tailscale";
+        after = [ "tailscaled.service" ];
+        requires = [ "tailscaled.service" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = { Type = "oneshot"; Restart = "on-failure"; RestartSec = 10; };
+        script = "${config.services.tailscale.package}/bin/tailscale set --operator=${lib.escapeShellArg config.nexusos.user}";
+      };
+      networking.firewall.trustedInterfaces = [ "tailscale0" ];
+      networking.firewall.checkReversePath = lib.mkDefault "loose";
+    })
     (lib.mkIf cfg.lowPorts.enable {
       boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
     })

@@ -2,7 +2,10 @@
 # way: a flake.nix with a development shell and an .envrc, so the tools are
 # there whenever you are in the folder (direnv) and nowhere else, at the
 # versions this NexusOS was built with (no download when they are already here).
-#   python node rust go java dotnet c cloud
+#   python node rust go java dotnet c cloud ml
+#   (ml: Python with PyTorch, NumPy, pandas, scikit-learn, Matplotlib and
+#   JupyterLab, from this NixOS's own build; an NVIDIA GPU's driver is on the
+#   library path for CUDA wheels installed with pip)
 # nexus-dev init [FOLDER] (or init auto [FOLDER]): look at the project's files
 # (package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml, *.csproj,
 # CMakeLists.txt...) and set up every language it uses.
@@ -10,7 +13,7 @@
 # container (Podman) that only this computer can reach (127.0.0.1), with its
 # data kept in a named volume between starts. The password is "dev".
 set -eu
-usage() { echo "nexus-dev init [python|node|rust|go|java|dotnet|c|cloud|auto] [folder]" >&2
+usage() { echo "nexus-dev init [python|node|rust|go|java|dotnet|c|cloud|ml|auto] [folder]" >&2
           echo "nexus-dev db postgres|mysql|redis [stop]" >&2; exit 2; }
 
 if [ "${1:-}" = db ]; then
@@ -39,7 +42,7 @@ if [ "${1:-}" = db ]; then
   exit 0
 fi
 [ "${1:-}" = init ] || usage
-known="python node rust go java dotnet c cloud"
+known="python node rust go java dotnet c cloud ml"
 lang="${2:-auto}"; dir="${3:-.}"
 # "nexus-dev init FOLDER": the language is worked out from the folder.
 case " $known auto " in *" $lang "*) ;; *) if [ -z "${3:-}" ] && [ -d "$lang" ]; then dir="$lang"; lang=auto; fi ;; esac
@@ -55,6 +58,7 @@ detect() {
   { has global.json || hasglob '*.csproj' || hasglob '*.fsproj' || hasglob '*.sln'; } && found="$found dotnet"
   { has CMakeLists.txt meson.build Makefile configure.ac || hasglob '*.c' || hasglob '*.cpp'; } && found="$found c"
   has main.tf terraform.tf Chart.yaml kustomization.yaml && found="$found cloud"
+  { hasglob '*.ipynb' || grep -qsiE '^(torch|tensorflow|jax|scikit-learn|transformers)\b' "$dir/requirements.txt"; } && found="$(echo "$found" | sed 's/ python//') ml"
   echo "$found"
 }
 if [ "$lang" = auto ]; then
@@ -77,6 +81,9 @@ for l in $langs; do
     dotnet) p="dotnet-sdk_8 omnisharp-roslyn"; h='export DOTNET_CLI_TELEMETRY_OPTOUT=1' ;;
     c)      p="gcc gnumake cmake ninja gdb pkg-config clang-tools"; h='' ;;
     cloud)  p="kubectl kubernetes-helm k9s awscli2 azure-cli google-cloud-sdk opentofu"; h='' ;;
+    ml)     p="@mlpython uv ruff pyright"
+            # shellcheck disable=SC2016  # written into flake.nix as it is, and expanded there
+            h='export LD_LIBRARY_PATH=/run/opengl-driver/lib:$LD_LIBRARY_PATH; [ -d .venv ] || python -m venv --system-site-packages .venv; . .venv/bin/activate' ;;
     *) usage ;;
   esac
   for q in $p; do case " $pkgs " in *" $q "*) ;; *) pkgs="$pkgs $q" ;; esac; done
@@ -87,7 +94,12 @@ mkdir -p "$dir"
 cd "$dir"
 if [ -e flake.nix ]; then echo "There is a flake.nix here already; nothing changed." >&2; exit 1; fi
 list=""
-for p in $pkgs; do list="$list pkgs.$p"; done
+for p in $pkgs; do
+  case "$p" in
+    @mlpython) list="$list (pkgs.python3.withPackages (ps: with ps; [ torch numpy pandas scikit-learn matplotlib jupyterlab ipykernel ]))" ;;
+    *) list="$list pkgs.$p" ;;
+  esac
+done
 cat > flake.nix <<NIX
 {
   description = "A $lang project (made with nexus-dev)";

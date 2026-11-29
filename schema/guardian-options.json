@@ -47,6 +47,13 @@
       "risk": "review",
       "summary": "Let containers and programs that are not root use ports 80 and 443"
     },
+    "nexusos.developer.tailscale.enable": {
+      "type": "bool",
+      "risk": "elevated",
+      "elevatedWhen": true,
+      "summary": "Tailscale: reach your own computers and servers from anywhere",
+      "riskNote": "Connects this computer to your Tailscale network once you sign in: the other devices on it can reach this one as if they were on the same network, so services here (shared folders, a development server) can be reached from them."
+    },
     "nexusos.power.chargeLimit.enable": {
       "type": "bool",
       "risk": "review",

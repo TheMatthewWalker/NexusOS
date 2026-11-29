@@ -48,3 +48,11 @@ test("ports 80 and 443 for rootless containers are a Guardian change, read from 
   assert.equal(D.lowPortsOn("1024"), false);
   assert.equal(D.lowPortsOn(""), false);
 });
+
+test("Tailscale is a Guardian change, and its status is read", () => {
+  assert.deepEqual(D.tailscalePlan(true).changes, [{ option: "nexusos.developer.tailscale.enable", enabled: true }]);
+  assert.deepEqual(D.tailscaleStatus(JSON.stringify({ BackendState: "Running", Self: { HostName: "laptop", TailscaleIPs: ["100.64.0.7", "fd7a::7"] } })),
+                   { state: "Running", name: "laptop", address: "100.64.0.7" });
+  assert.equal(D.tailscaleStatus('{"BackendState":"NeedsLogin"}').state, "NeedsLogin");
+  assert.deepEqual(D.tailscaleStatus(""), { state: "", name: "", address: "" });
+});

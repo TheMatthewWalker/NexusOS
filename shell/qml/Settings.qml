@@ -233,6 +233,7 @@ NexusWindow {
         ["developer", "git", "Your name in commits", "git name email identity commit author user.name user.email"],
         ["developer", "ports", "Ports in use", "ports listening server localhost 3000 8080 5432 netstat ss what is using port kill"],
         ["developer", "lowports", "Ports 80 and 443 for containers", "port 80 443 privileged ports rootless podman docker publish web server bind"],
+        ["developer", "tailscale", "Tailscale", "tailscale vpn wireguard remote access reach home computer server mesh network"],
         ["developer", "ssh", "SSH keys", "ssh key keys github gitlab server sign in public key ed25519"],
         ["developer", "projects", "Project tools", "programming project python node javascript rust go java dotnet c compiler toolchain direnv nix develop"],
         ["developer", "containers", "Containers", "docker compose podman containers dev containers"],

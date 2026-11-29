@@ -214,6 +214,9 @@ the owner agrees it is ready.**
 | A missing command says which package has it, and runs once without installing | P2 | ✅ | nix-index's command-not-found and comma (`, cmd`), the index downloaded weekly (0.24) |
 | Git name and email, and the ports in use, in Settings | P2 | ✅ | Settings, Developer: your name in commits; what is listening, who can reach it, Stop for your own (0.24) |
 | Local HTTPS for development | P3 | ✅ | mkcert (0.24) |
+| Machine learning projects (PyTorch, Jupyter, GPU) | P2 | ✅ | `nexus-dev init ml`, picked by itself for notebooks or a requirements.txt with torch; CUDA wheels find the NVIDIA driver (0.25) |
+| Version managers projects expect (.tool-versions, .nvmrc) | P2 | ✅ | mise, activated in bash (0.25) |
+| Reach your own machines from anywhere (Tailscale) | P3 | ✅ | Through Guardian, signed in from Settings, Developer (0.25) |
 
 ## 13. Accessibility
 

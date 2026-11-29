@@ -576,5 +576,9 @@
   "Stop": "Arrêter",
   "Ports 80 and 443 for containers": "Ports 80 et 443 pour les conteneurs",
   "On: containers and your own programs can listen on 80 and 443, as docker run -p 80:80 expects.": "Activé : les conteneurs et vos propres programmes peuvent écouter sur 80 et 443, comme l'attend docker run -p 80:80.",
-  "Ports below 1024 are for the system, so a rootless container cannot publish 80 or 443. Turning this on allows them from 80 up.": "Les ports en dessous de 1024 sont réservés au système : un conteneur sans root ne peut pas publier 80 ni 443. L'activer les autorise à partir de 80."
+  "Ports below 1024 are for the system, so a rootless container cannot publish 80 or 443. Turning this on allows them from 80 up.": "Les ports en dessous de 1024 sont réservés au système : un conteneur sans root ne peut pas publier 80 ni 443. L'activer les autorise à partir de 80.",
+  "Tailscale": "Tailscale",
+  "Reach your own computers and development servers from anywhere, as if on the same network (WireGuard).": "Accédez à vos propres ordinateurs et serveurs de développement depuis n'importe où, comme sur le même réseau (WireGuard).",
+  "Added. Sign in with your Tailscale account to connect; it connects by itself after that.": "Ajouté. Connectez-vous avec votre compte Tailscale ; ensuite la connexion se fait d'elle-même.",
+  "Sign in…": "Se connecter…"
 }

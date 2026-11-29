@@ -75,7 +75,7 @@ in
     environment.systemPackages = [ channel channelPolicy ];
     systemd.services.nexus-update-check = {
       description = "NexusOS: look for security updates and hand them to Guardian";
-      after = [ "network-online.target" "nix-daemon.socket" ];
+      after = [ "network-online.target" "nix-daemon.socket" "nexus-guardian-builder.service" ];
       wants = [ "network-online.target" ];
       path = [ config.nix.package ];
       environment = { NIX_REMOTE = "daemon"; HOME = "/var/lib/nexus-updates"; };
@@ -105,9 +105,12 @@ in
       wantedBy = [ "timers.target" ];
       timerConfig = { OnCalendar = "weekly"; Persistent = true; RandomizedDelaySec = "1d"; };
     };
+    # No ordering on the path unit itself: path units always come before
+    # paths.target (so before basic.target), and after= Guardian's builder
+    # here made a cycle that systemd broke by dropping a job, sometimes
+    # Guardian's own key set-up. The service carries the ordering instead.
     systemd.paths.nexus-update-check = {
       wantedBy = [ "multi-user.target" ];
-      after = [ "nexus-guardian-builder.service" ];
       pathConfig = { PathChanged = request; Unit = "nexus-update-check.service"; };
     };
   };

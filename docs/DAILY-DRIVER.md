@@ -108,7 +108,7 @@ the owner agrees it is ready.**
 | Microsoft Office documents look right (fonts, templates) | P1 | 🟡 | Metric-compatible fonts (0.2), which fontconfig substitutes for Calibri, Cambria, Arial…; check real documents |
 | Microsoft 365 / Google Docs in the browser, as apps | P1 | ✅ | Suggested in Apps, Web apps (0.4) |
 | PDF: read, fill forms, sign, annotate, merge | P1 | ✅ | Papers reads and fills forms; PDF Arranger merges and splits; Xournal++ annotates and signs (0.4) |
-| Notes, to-do, calendar apps | P2 | 🟡 | Calendar and tasks in Thunderbird; notes apps on Flathub |
+| Notes, to-do, calendar apps | P2 | ✅ | Calendar and tasks in Thunderbird; Errands (to-do) and Iotas (notes) in the Office bundle (0.15) |
 | Text recognition (OCR) for scans and screenshots | P3 | ✅ | Super+Shift+T copies the text in an area, on this computer (0.6) |
 | Spell checking in many languages | P2 | ✅ | hunspell dictionaries for the installer's languages, in LibreOffice and Firefox (0.4) |
 
@@ -177,7 +177,7 @@ the owner agrees it is ready.**
 | Camera, microphone and screen-sharing in use: indicators | P1 | ✅ | Top bar, with the app's name (0.3) |
 | App permissions (Flatpak: files, camera, location) | P2 | ✅ | Settings, Privacy: internet, files, devices, camera, background (0.4); location later |
 | Passkeys and security keys (FIDO2, YubiKey) | P2 | 🟡 | libfido2's udev rules (0.4); check with a real key |
-| Password manager | P2 | 🟡 | Browsers; Bitwarden/KeePassXC on Flathub |
+| Password manager | P2 | ✅ | Browsers' own; Bitwarden and KeePassXC in the Browsing bundle (0.15) |
 | Malware scanning of downloads (optional) | P3 | ✅ | Settings, Privacy through Guardian: ClamAV on demand for Downloads or a folder, definitions by freshclam; nothing deleted (0.12) |
 
 ## 11. Software and updates

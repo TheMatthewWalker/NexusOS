@@ -16,7 +16,11 @@
     "printing",
     "print",
     "meetings",
-    "reports"
+    "reports",
+    "notes",
+    "todo",
+    "to-do",
+    "tasks"
   ],
   "apps": [
     {
@@ -28,6 +32,16 @@
       "flathub": "com.github.jeromerobert.pdfarranger",
       "name": "PDF Arranger",
       "detail": "Merge, split and reorder PDF pages"
+    },
+    {
+      "flathub": "io.github.mrvladus.List",
+      "name": "Errands",
+      "detail": "To-do lists, with tasks synced to Nextcloud if you like"
+    },
+    {
+      "flathub": "org.gnome.World.Iotas",
+      "name": "Iotas",
+      "detail": "Simple notes, synced with Nextcloud Notes if you like"
     }
   ],
   "system": [

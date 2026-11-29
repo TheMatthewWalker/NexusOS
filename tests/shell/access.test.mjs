@@ -22,3 +22,10 @@ test("sticky keys are a Guardian change, on or off", () => {
   assert.deepEqual(A.stickyPlan(true).changes, [{ option: "nexusos.accessibility.stickyKeys.enable", enabled: true }]);
   assert.deepEqual(A.stickyPlan(false).changes, [{ option: "nexusos.accessibility.stickyKeys.enable", enabled: false }]);
 });
+
+test("slow and bounce keys are Guardian changes, and read from the filter's unit", () => {
+  assert.deepEqual(A.filterPlan("slow", true).changes, [{ option: "nexusos.accessibility.slowKeys.enable", enabled: true }]);
+  assert.deepEqual(A.filterPlan("bounce", false).changes, [{ option: "nexusos.accessibility.bounceKeys.enable", enabled: false }]);
+  assert.deepEqual(A.filterState("ExecStart=/nix/store/x/bin/python3 -I /nix/store/y.py --slow 500 --bounce 0"), { slow: 500, bounce: 0 });
+  assert.deepEqual(A.filterState(""), { slow: 0, bounce: 0 });
+});

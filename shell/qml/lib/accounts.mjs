@@ -126,3 +126,9 @@ export function directoryStatus(text) {
     return { available: false, joined: false, domain: "" };
   }
 }
+
+// Blocking adult websites for the whole computer (nix/modules/family-safe.nix): a Guardian change.
+export function familySafePlan(on) {
+  return { description: on ? "Block adult and malware websites for everyone on this computer" : "Stop blocking adult websites",
+           changes: [{ option: "nexusos.familySafe.enable", enabled: !!on }] };
+}

@@ -139,6 +139,8 @@ Settings, Accessibility has bigger text, high contrast, a bigger pointer, less m
 
 **Sticky keys** (Settings, Accessibility, through Guardian) let you press Shift, Ctrl, Alt or Super, let go, and then the next key, instead of holding them together: Ctrl, then C, copies. [Open Sticky keys](settings:accessibility/sticky)
 
+**Slow keys** make a key count only once it has been held for half a second, so brushing the wrong key types nothing; **bounce keys** ignore a key pressed again straight after letting it go, for hands that tremble. Both are in Settings, Accessibility, through Guardian, as Windows' Filter Keys. [Open Slow keys](settings:accessibility/slowkeys)
+
 ## Notifications
 
 App notifications appear at the top right and stay in the **notification centre** (the bell in the top bar) until you clear them. **Do not disturb** keeps them quiet: urgent ones still show. You can also ask Nexus to turn it on, or make an automation do it (for example, while a presentation is open). [Open Desktop](settings:desktop/donotdisturb)
@@ -148,6 +150,8 @@ App notifications appear at the top right and stay in the **notification centre*
 Settings, Accounts changes your password. If the disk is encrypted, the disk's password changes with it, so you only ever have one. You can add accounts for other people (an administrator's password is asked) and remove them, keeping or removing their files. [Open Accounts](settings:accounts/password)
 
 For a child's account (a standard one, not an administrator), **Screen time…** beside it sets the hours it can be used, such as 07:00 to 20:00, and how many minutes a day, as Windows' Family Safety does. Outside those hours, or once the day's minutes are used, the child cannot log in; if they are already using the computer they get 5 minutes' warning and are then signed out, so they should save their work. Time counts while they are signed in, locked or not. Only an administrator can change it. [Open accounts for other people](settings:accounts/accounts)
+
+**Block adult websites** (Settings, Accounts, through Guardian) stops adult and harmful sites opening for everyone on the computer, in every browser and on every network, by looking names up through Cloudflare's 1.1.1.1 for Families; Google and YouTube in Chromium are kept to their safe modes too. Only an administrator can turn it off. It is a filter, not a guarantee: a VPN can go round it. [Open Block adult websites](settings:accounts/familysafe)
 
 For someone just borrowing the computer, turn on the **Guest account** in Settings, Accounts (through Guardian). The login screen then offers "Use as Guest", with no password. A guest cannot see your files or change the system, and everything they do (files, browsing, sign-ins) is wiped when they log out. [Open Guest account](settings:accounts/guest)
 

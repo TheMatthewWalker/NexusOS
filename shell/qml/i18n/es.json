@@ -393,5 +393,8 @@
   "Leave": "Salir",
   "Their password": "Su contraseña",
   "Leave without removing it": "Salir sin eliminar el registro",
-  "Domain, such as corp.example.com": "Dominio, como corp.example.com"
+  "Domain, such as corp.example.com": "Dominio, como corp.example.com",
+  "Slow keys": "Teclas lentas",
+  "Bounce keys": "Teclas de rebote",
+  "Block adult websites": "Bloquear sitios web para adultos"
 }

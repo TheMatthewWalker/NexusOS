@@ -393,5 +393,8 @@
   "Leave": "Quitter",
   "Their password": "Son mot de passe",
   "Leave without removing it": "Quitter sans supprimer l'enregistrement",
-  "Domain, such as corp.example.com": "Domaine, par exemple corp.example.com"
+  "Domain, such as corp.example.com": "Domaine, par exemple corp.example.com",
+  "Slow keys": "Touches lentes",
+  "Bounce keys": "Touches rebond",
+  "Block adult websites": "Bloquer les sites pour adultes"
 }

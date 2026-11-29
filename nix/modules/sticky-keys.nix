@@ -16,7 +16,8 @@
     services.keyd = {
       enable = true;
       keyboards.default = {
-        ids = [ "*" ];
+        # Every keyboard but the slow and bounce keys one (nix/modules/filter-keys.nix), which filters keyd's.
+        ids = [ "*" "-4e58:464b" ];
         settings.main = {
           shift = "oneshot(shift)";
           control = "oneshot(control)";

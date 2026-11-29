@@ -160,7 +160,7 @@ the owner agrees it is ready.**
 | Storage cleanup | P1 | ✅ | Settings, Storage |
 | Date, time, time zone | P1 | ✅ | |
 | Users and passwords | P1 | ✅ | |
-| Parental controls, screen time, child accounts | P2 | ✅ | Screen time (hours, minutes a day) at login and each minute; app and web limits still ⬜ (0.9) |
+| Parental controls, screen time, child accounts | P2 | ✅ | Screen time (hours, minutes a day) at login and each minute (0.9); adult and harmful websites blocked for the whole computer through Guardian (0.18); per-app limits still ⬜ |
 | Guest session | P3 | ✅ | Settings, Accounts through Guardian: "Use as Guest" on the login screen, no password, wiped at log out and at each start (0.13) |
 | Reset / reinstall without losing files | P2 | 🟡 | Start fresh resets settings, keeps files, can be undone (0.7); earlier versions for the system |
 | Remote help (let a friend see the screen and help) | P2 | 🟡 | RustDesk from Flathub, in the guide (0.7); remote control on Wayland is limited |
@@ -216,7 +216,7 @@ the owner agrees it is ready.**
 | Screen reader | P1 | ✅ | Orca, Super+Alt+S |
 | Text size, high contrast, larger pointer | P1 | ✅ | |
 | Magnifier (zoom) | P1 | ✅ | Super+Plus/Minus as on Windows, Settings, or ask Nexus (0.4) |
-| Sticky keys, slow keys, bounce keys | P2 | 🟡 | Sticky keys through Guardian from Settings, Accessibility (keyd one-shot modifiers, 0.15); key repeat slower or off (0.16); slow and bounce keys still ⬜ |
+| Sticky keys, slow keys, bounce keys | P2 | ✅ | Sticky keys through Guardian from Settings, Accessibility (keyd one-shot modifiers, 0.15); key repeat slower or off (0.16); slow and bounce keys through Guardian, filtering each keyboard below the desktop (0.18) |
 | Colour filters for colour blindness | P3 | ✅ | Greyscale, inverted, protanopia, deuteranopia, tritanopia (0.4) |
 | Live captions for any audio (local speech recognition) | P2 | ✅ | Live Captions (Flathub, on device, English) from Settings, Accessibility (0.9) |
 | Voice control | P2 | ✅ | |

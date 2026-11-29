@@ -72,6 +72,11 @@
       "risk": "review",
       "summary": "A guest account with no password, wiped at each log out"
     },
+    "nexusos.familySafe.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Block adult and malware websites for everyone on this computer (1.1.1.1 for Families)"
+    },
     "nexusos.gaming.xboxDongle.enable": {
       "type": "bool",
       "risk": "review",
@@ -81,6 +86,16 @@
       "type": "bool",
       "risk": "review",
       "summary": "Sticky keys: press Shift, Ctrl, Alt or Super one at a time"
+    },
+    "nexusos.accessibility.slowKeys.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Slow keys: a key counts only once it has been held a moment"
+    },
+    "nexusos.accessibility.bounceKeys.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Bounce keys: ignore the same key pressed again straight after"
     },
     "nexusos.hardware.broadcomWifi.enable": {
       "type": "bool",

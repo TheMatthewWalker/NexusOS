@@ -72,3 +72,8 @@ test("a company directory: Guardian turns it on, the domain is checked, its stat
   assert.deepEqual(A.directoryStatus(""), { available: false, joined: false, domain: "" });
   assert.equal(A.working("directory"), "Talking to the directory…");
 });
+
+test("blocking adult websites is a Guardian change", () => {
+  assert.deepEqual(A.familySafePlan(true).changes, [{ option: "nexusos.familySafe.enable", enabled: true }]);
+  assert.equal(A.familySafePlan(false).changes[0].enabled, false);
+});

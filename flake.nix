@@ -203,10 +203,13 @@
             nexusos.malwareScan.enable = true;
             nexusos.hibernate.enable = true;
             nexusos.guest.enable = true;
+            nexusos.familySafe.enable = true;
             nexusos.gaming.xboxDongle.enable = true;
             nexusos.hardware.broadcomWifi.enable = true;
             nexusos.accessibility.stickyKeys.enable = true;
             nexusos.directory.enable = true;
+            nexusos.accessibility.slowKeys.enable = true;
+            nexusos.accessibility.bounceKeys.enable = true;
             # Not a Guardian option, but an /etc file like the others: built here too.
             nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };
           }];
@@ -214,6 +217,11 @@
         guest = import ./nix/tests/guest.nix {
           inherit pkgs;
           guestModule = ./nix/modules/guest.nix;
+        };
+        filter-keys = import ./nix/tests/filter-keys.nix {
+          inherit pkgs;
+          filterKeysModule = ./nix/modules/filter-keys.nix;
+          stickyKeysModule = ./nix/modules/sticky-keys.nix;
         };
         hibernate = import ./nix/tests/hibernate.nix {
           inherit pkgs;

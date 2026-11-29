@@ -248,6 +248,17 @@ Column {
                                   : { action: "join", domain: directoryDomain.text, admin: directoryAdmin.text, password: directoryPassword.text }) }
         }
     }
+    // Blocking adult websites for everyone (Guardian): 1.1.1.1 for Families in every browser and network.
+    property bool familySafeOn: false
+    Process { running: true; command: ["grep", "-q", "global-dns-domain", "/etc/NetworkManager/NetworkManager.conf"]
+              onExited: (code) => page.familySafeOn = code === 0 }
+    SettingRow {
+        theme: page.theme; label: "Block adult websites"; highlighted: page.host.highlight === "familysafe"
+        detail: page.familySafeOn
+            ? "On for everyone on this computer: adult and harmful sites do not open, in every browser and on every network. Only an administrator can turn it off."
+            : "For a computer children use: adult and harmful sites do not open, for everyone, through 1.1.1.1 for Families."
+        Button { theme: page.theme; label: page.familySafeOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(A.familySafePlan(!page.familySafeOn)) }
+    }
     // Screen time for a child's account: hours it may be used, and minutes a day.
     property string limitsFor: ""
     function editLimits(person) {

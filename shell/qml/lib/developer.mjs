@@ -26,7 +26,7 @@ export function lowPortsPlan(on) {
 // cat /proc/sys/net/ipv4/ip_unprivileged_port_start: on when 80 or lower.
 export function lowPortsOn(text) { const n = parseInt(String(text || "").trim(), 10); return Number.isFinite(n) && n <= 80 }
 
-export const LANGUAGES = ["python", "node", "rust", "go", "java", "dotnet", "c"];
+export const LANGUAGES = ["python", "node", "rust", "go", "java", "dotnet", "c", "ml"];
 export function initCommand(lang) { return LANGUAGES.includes(lang) ? "nexus-dev init " + lang : "" }
 
 // `ss -ltnupH`: what is listening, and on which address. Only your own
@@ -65,4 +65,39 @@ export function identityProblem(name, email) {
   if (/[\n<>]/.test(String(name))) return "A name has no line breaks or angle brackets.";
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(String(email || "").trim())) return "Type an email address, such as you@example.com.";
   return "";
+}
+
+// Tailscale (Guardian: nexusos.developer.tailscale.enable).
+export function tailscalePlan(on) {
+  return { description: on ? "Add Tailscale, to reach your own computers and servers from anywhere" : "Remove Tailscale",
+           changes: [{ option: "nexusos.developer.tailscale.enable", enabled: !!on }] };
+}
+// `tailscale status --json`: { state: "Running" | "NeedsLogin" | ..., name, address }.
+export function tailscaleStatus(text) {
+  try {
+    const s = JSON.parse(text);
+    const self = s.Self || {};
+    return { state: String(s.BackendState || ""), name: String(self.HostName || ""),
+             address: Array.isArray(self.TailscaleIPs) && self.TailscaleIPs.length ? String(self.TailscaleIPs[0]) : "" };
+  } catch (e) {
+    return { state: "", name: "", address: "" };
+  }
+}
+
+// `podman ps -a --format json`: your containers, newest first.
+export function containers(text) {
+  let list = [];
+  try { list = JSON.parse(text || "[]") } catch (e) { return [] }
+  if (!Array.isArray(list)) return [];
+  return list.map(c => {
+    const names = Array.isArray(c.Names) ? c.Names : [c.Names];
+    const ports = (Array.isArray(c.Ports) ? c.Ports : []).filter(p => p && p.host_port)
+      .map(p => (p.host_ip && p.host_ip !== "0.0.0.0" ? p.host_ip + ":" : "") + p.host_port + "→" + p.container_port);
+    return { id: String(c.Id || "").slice(0, 12), name: String(names[0] || ""), image: String(c.Image || ""),
+             running: String(c.State || "").toLowerCase() === "running", status: String(c.Status || c.State || ""),
+             ports, created: Number(c.Created || 0) };
+  }).filter(c => /^[0-9a-f]{12}$/.test(c.id)).sort((a, b) => b.created - a.created);
+}
+export function containerText(c) {
+  return c.image + " · " + c.status + (c.ports.length ? " · " + c.ports.join(", ") : "");
 }

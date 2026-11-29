@@ -94,13 +94,63 @@ Column {
     Row {
         spacing: 8
         Choice { theme: page.theme; name: "Language"; current: page.lang
-                 options: D.LANGUAGES.map(l => ({ value: l, label: ({ python: "Python", node: "Node", rust: "Rust", go: "Go", java: "Java", dotnet: ".NET", c: "C/C++" })[l] }))
+                 options: D.LANGUAGES.map(l => ({ value: l, label: ({ python: "Python", node: "Node", rust: "Rust", go: "Go", java: "Java", dotnet: ".NET", c: "C/C++", ml: "Machine learning" })[l] }))
                  onChose: v => page.lang = v }
         Button { theme: page.theme; label: "Copy command"; onClicked: page.copy(D.initCommand(page.lang)) }
     }
     SettingRow {
         theme: page.theme; label: "Containers"; highlighted: page.host.highlight === "containers"
         detail: "docker and docker compose work, on Podman: containers run as you, with no service running as root. Dev Containers in VS Code use the same."
+    }
+    // Tailscale: there once Guardian added it; signing in opens the browser (tailscale up, as the operator).
+    property bool tailscaleThere: false
+    property var tailscale: ({ state: "", name: "", address: "" })
+    Process { running: true; command: ["sh", "-c", "command -v tailscale"]; onExited: (code) => { page.tailscaleThere = code === 0; if (code === 0) tsRead.running = true } }
+    Process { id: tsRead; command: ["tailscale", "status", "--json"]; stdout: StdioCollector { onStreamFinished: page.tailscale = D.tailscaleStatus(text) } }
+    Process { id: tsUp; command: ["sh", "-c", "tailscale up 2>&1 | grep -m1 -o 'https://[^ ]*' | xargs -r xdg-open"]; onExited: tsRead.running = true }
+    Process { id: tsDown; command: ["tailscale", "down"]; onExited: tsRead.running = true }
+    SettingRow {
+        theme: page.theme; label: "Tailscale"; highlighted: page.host.highlight === "tailscale"
+        detail: !page.tailscaleThere ? "Reach your own computers and development servers from anywhere, as if on the same network (WireGuard)."
+              : page.tailscale.state === "Running" ? "Connected as " + page.tailscale.name + " (" + page.tailscale.address + "). Your other devices on Tailscale can reach this one."
+              : "Added. Sign in with your Tailscale account to connect; it connects by itself after that."
+        Row {
+            spacing: 8
+            Button { visible: !page.tailscaleThere; theme: page.theme; label: "Turn on…"; onClicked: page.host.proposeSystem(D.tailscalePlan(true)) }
+            Button { visible: page.tailscaleThere && page.tailscale.state !== "Running"; theme: page.theme; label: "Sign in…"
+                     enabled: !tsUp.running; onClicked: tsUp.running = true }
+            Button { visible: page.tailscaleThere && page.tailscale.state === "Running"; theme: page.theme; label: "Disconnect"
+                     onClicked: tsDown.running = true }
+        }
+    }
+    // Your containers (podman, as you): start, stop, follow the logs in a terminal.
+    property var containers: []
+    Process { id: ctrRead; command: ["podman", "ps", "-a", "--format", "json"]
+              stdout: StdioCollector { onStreamFinished: page.containers = D.containers(text) } }
+    Timer { running: page.visible; repeat: true; interval: 5000; triggeredOnStart: true; onTriggered: if (!ctrRead.running) ctrRead.running = true }
+    Process { id: ctrAct; onExited: ctrRead.running = true }
+    Repeater {
+        model: page.containers
+        delegate: Rectangle {
+            required property var modelData
+            width: page.width; height: 52; radius: 10; color: page.theme.chip
+            Column {
+                x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - ctrButtons.width - 40; spacing: 2
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.ink; font.pixelSize: 13
+                       text: (modelData.running ? "● " : "○ ") + modelData.name }
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.inkSecondary; font.pixelSize: 11
+                       text: D.containerText(modelData) }
+            }
+            Row {
+                id: ctrButtons
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                Button { theme: page.theme; label: modelData.running ? "Stop" : "Start"; enabled: !ctrAct.running
+                         onClicked: { ctrAct.command = ["podman", modelData.running ? "stop" : "start", modelData.id]; ctrAct.running = true } }
+                Button { theme: page.theme; label: "Logs"
+                         onClicked: Quickshell.execDetached(["kitty", "--title", "Logs: " + modelData.name, "podman", "logs", "-f", modelData.id]) }
+            }
+        }
     }
     property bool lowPortsOn: false
     Process { running: true; command: ["cat", "/proc/sys/net/ipv4/ip_unprivileged_port_start"]

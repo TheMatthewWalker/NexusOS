@@ -198,7 +198,7 @@ public static class NexusActions
             [new("fix_id", "string", "", MaxLength: 64, Pattern: @"[a-z0-9][a-z0-9._-]{0,63}")]),
 
         // ---- system: a Guardian proposal, never run by Core ----
-        new("install_system_software", ActionSafety.System, "Install a NixOS package for every account (Guardian approval).",
+        new("install_system_software", ActionSafety.System, "Install a package for every account (Guardian approval).",
             [new("package", "string", "nixpkgs name.", MaxLength: 128)]),
         new("change_system_option", ActionSafety.System,
             "Option on/off (Guardian approval). openssh is Key-only: explain first.",

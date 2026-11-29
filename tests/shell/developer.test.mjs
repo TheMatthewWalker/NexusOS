@@ -48,3 +48,26 @@ test("ports 80 and 443 for rootless containers are a Guardian change, read from 
   assert.equal(D.lowPortsOn("1024"), false);
   assert.equal(D.lowPortsOn(""), false);
 });
+
+test("Tailscale is a Guardian change, and its status is read", () => {
+  assert.deepEqual(D.tailscalePlan(true).changes, [{ option: "nexusos.developer.tailscale.enable", enabled: true }]);
+  assert.deepEqual(D.tailscaleStatus(JSON.stringify({ BackendState: "Running", Self: { HostName: "laptop", TailscaleIPs: ["100.64.0.7", "fd7a::7"] } })),
+                   { state: "Running", name: "laptop", address: "100.64.0.7" });
+  assert.equal(D.tailscaleStatus('{"BackendState":"NeedsLogin"}').state, "NeedsLogin");
+  assert.deepEqual(D.tailscaleStatus(""), { state: "", name: "", address: "" });
+});
+
+test("containers are read from podman, with their ports", () => {
+  const out = JSON.stringify([
+    { Id: "aaaaaaaaaaaa1111", Names: ["nexus-postgres"], Image: "docker.io/library/postgres:17", State: "running", Status: "Up 3 hours",
+      Ports: [{ host_ip: "127.0.0.1", host_port: 5432, container_port: 5432 }], Created: 200 },
+    { Id: "bbbbbbbbbbbb2222", Names: ["web"], Image: "nginx", State: "exited", Status: "Exited (0) 2 days ago", Ports: null, Created: 100 },
+    { Id: "not-hex", Names: ["x"] },
+  ]);
+  const c = D.containers(out);
+  assert.equal(c.length, 2);
+  assert.deepEqual([c[0].name, c[0].running, c[0].ports], ["nexus-postgres", true, ["127.0.0.1:5432→5432"]]);
+  assert.equal(c[1].running, false);
+  assert.equal(D.containerText(c[0]), "docker.io/library/postgres:17 · Up 3 hours · 127.0.0.1:5432→5432");
+  assert.deepEqual(D.containers("nonsense"), []);
+});

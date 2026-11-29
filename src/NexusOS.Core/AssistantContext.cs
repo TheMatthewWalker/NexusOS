@@ -98,7 +98,27 @@ public sealed class AssistantContextBuilder
         };
         var apps = DesktopApps();
         if (apps.Length > 0) lines.Add("- Apps set up: " + apps);
+        var language = Language(Environment.GetEnvironmentVariable("LANGUAGE"), Environment.GetEnvironmentVariable("LANG"));
+        if (language is not null) lines.Add($"- Their language: {language}; answer in it unless they write in another");
         return string.Join("\n", lines);
+    }
+
+    // The language this computer is set to (Settings, Language: LANGUAGE, then LANG), by its English
+    // name, e.g. "de_DE.UTF-8" is German (Germany); null for English or none, the guide's own language.
+    public static string? Language(string? languageList, string? lang)
+    {
+        var code = (languageList ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? lang ?? "";
+        code = code.Split('.', '@')[0].Replace('_', '-');
+        if (code.Length < 2 || code is "C" or "POSIX" || code.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return null;
+        try
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(code, predefinedOnly: true);
+            return culture.EnglishName;
+        }
+        catch (System.Globalization.CultureNotFoundException)
+        {
+            return null;
+        }
     }
 
     // /etc/nexus/desktop-apps.json maps orbit roles to desktop entries,

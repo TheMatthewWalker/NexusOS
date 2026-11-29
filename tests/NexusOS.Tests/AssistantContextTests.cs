@@ -95,4 +95,18 @@ public sealed class AssistantContextTests : IDisposable
         Assert.True(AssistantContextBuilder.Guide.Length / 3.5 < budget.MaxInputTokens / 3,
             $"The guide is {AssistantContextBuilder.Guide.Length} characters; keep it under a third of the input budget.");
     }
+
+    [Theory]
+    [InlineData(null, "de_DE.UTF-8", "German (Germany)")]
+    [InlineData("fr_FR:en_GB", "en_GB.UTF-8", "French (France)")]
+    [InlineData("", "es_ES.UTF-8@euro", "Spanish (Spain)")]
+    [InlineData(null, "en_GB.UTF-8", null)]
+    [InlineData(null, "C.UTF-8", null)]
+    [InlineData(null, null, null)]
+    [InlineData(null, "zz_QQ.UTF-8", null)]
+    public void The_computer_s_language_is_named_for_the_model(string? languageList, string? lang, string? expected)
+    {
+        Assert.Equal(expected, AssistantContextBuilder.Language(languageList, lang));
+    }
 }
+

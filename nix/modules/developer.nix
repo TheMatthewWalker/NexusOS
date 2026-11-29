@@ -87,7 +87,10 @@ in
       # zsh and fish for those who switch with `chsh -s $(which zsh)` or fish.
       programs.starship = { enable = lib.mkDefault true; settings = { add_newline = false; command_timeout = 400; }; };
       programs.zsh = { enable = lib.mkDefault true; autosuggestions.enable = true; syntaxHighlighting.enable = true; };
-      programs.fish.enable = lib.mkDefault true;
+      # Completions from packages' man pages are made at build time by a tool
+      # that is not part of the installed system, so an offline install could
+      # not rebuild them; packages' own fish completions are used as they are.
+      programs.fish = { enable = lib.mkDefault true; generateCompletions = lib.mkDefault false; };
 
       # mise, for projects that pin their tools with .tool-versions, .nvmrc,
       # .python-version or mise.toml (`mise install`); its downloads run

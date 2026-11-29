@@ -205,6 +205,7 @@
             nexusos.guest.enable = true;
             nexusos.gaming.xboxDongle.enable = true;
             nexusos.hardware.broadcomWifi.enable = true;
+            nexusos.accessibility.stickyKeys.enable = true;
           }];
         }).config.system.build.toplevel;
         guest = import ./nix/tests/guest.nix {

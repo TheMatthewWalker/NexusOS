@@ -216,7 +216,7 @@ the owner agrees it is ready.**
 | Screen reader | P1 | ✅ | Orca, Super+Alt+S |
 | Text size, high contrast, larger pointer | P1 | ✅ | |
 | Magnifier (zoom) | P1 | ✅ | Super+Plus/Minus as on Windows, Settings, or ask Nexus (0.4) |
-| Sticky keys, slow keys, bounce keys | P2 | ⬜ | Hyprland has no AccessX; needs a compositor feature or an input filter |
+| Sticky keys, slow keys, bounce keys | P2 | 🟡 | Sticky keys through Guardian from Settings, Accessibility (keyd one-shot modifiers, 0.15); slow and bounce keys still ⬜ |
 | Colour filters for colour blindness | P3 | ✅ | Greyscale, inverted, protanopia, deuteranopia, tritanopia (0.4) |
 | Live captions for any audio (local speech recognition) | P2 | ✅ | Live Captions (Flathub, on device, English) from Settings, Accessibility (0.9) |
 | Voice control | P2 | ✅ | |

@@ -101,7 +101,7 @@ in
     programs.git.enable = lib.mkDefault true;
     virtualisation.podman.dockerCompat = lib.mkDefault true;
 
-    environment.systemPackages = [ pkgs.qgnomeplatform pkgs.qgnomeplatform-qt6 pkgs.adwaita-qt pkgs.adwaita-qt6 pkgs.libsecret keyringPassword screenshot snap pkgs.playerctl
+    environment.systemPackages = [ pkgs.sound-theme-freedesktop pkgs.libcanberra-gtk3 pkgs.qgnomeplatform pkgs.qgnomeplatform-qt6 pkgs.adwaita-qt pkgs.adwaita-qt6 pkgs.libsecret keyringPassword screenshot snap pkgs.playerctl
                                    pkgs.cifs-utils pkgs.exfatprogs pkgs.ntfs3g pkgs.docker-compose
                                    pkgs.cliphist pkgs.wtype pkgs.wl-clipboard
                                    pkgs.networkmanagerapplet pkgs.zenity pkgs.wireguard-tools
@@ -157,12 +157,25 @@ in
     # (QGnomePlatform) all follow org.gnome.desktop.interface color-scheme,
     # dark to start with like the desktop itself. Settings, Desktop switches
     # it per person with dconf (DesktopSettings.qml, appTheme).
+    # The same icons, pointer and sounds everywhere: Adwaita icons and
+    # pointer (the desktop's own, Hyprland's included) and the freedesktop
+    # sound theme for apps that play event sounds (GTK through libcanberra).
     programs.dconf.profiles.user.databases = [{
       settings."org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
         gtk-theme = "adw-gtk3-dark";
+        icon-theme = "Adwaita";
+        cursor-theme = "Adwaita";
+        cursor-size = lib.gvariant.mkInt32 24;
+      };
+      settings."org/gnome/desktop/sound" = {
+        theme-name = "freedesktop";
+        event-sounds = true;
+        input-feedback-sounds = false;
       };
     }];
+    # X11 apps (XWayland) and toolkits that read only the environment.
+    environment.sessionVariables = { XCURSOR_THEME = lib.mkDefault "Adwaita"; XCURSOR_SIZE = lib.mkDefault "24"; };
     # No style is forced (QT_STYLE_OVERRIDE): QGnomePlatform picks Adwaita or
     # Adwaita-Dark from the GTK theme's name, so Qt apps follow Settings too
     # (from their next start).

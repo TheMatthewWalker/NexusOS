@@ -236,7 +236,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Join a company or school directory (Active Directory, Entra ID) | P3 | ⬜ | SSSD |
-| Managed settings for an organisation | P3 | ⬜ | |
+| Managed settings for an organisation | P3 | 🟡 | nexusos.managed.settings fixes desktop settings for everyone; the shell applies them and Settings says they are set by the organisation (0.17); policies for apps and Nexus still ⬜ |
 | Microsoft 365 apps, Teams, OneDrive | P1 | ✅ | Web apps and OneDrive as a folder (0.4) |
 
 ## 16. Reliability and support

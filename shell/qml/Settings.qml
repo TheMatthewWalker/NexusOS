@@ -530,6 +530,16 @@ NexusWindow {
         id: pageCard
         x: left.width; y: 24; width: parent.width - left.width - 24; height: parent.height - 48
         radius: 22; color: win.theme.glass; border.color: win.theme.glassBorder
+        // A change an organisation does not allow (DesktopSettings.managed).
+        Rectangle {
+            z: 2
+            visible: !!win.desktop && win.desktop.managedNote !== ""
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
+            width: managedText.implicitWidth + 32; height: 36; radius: 18
+            color: win.theme.chip; border.color: win.theme.glassBorder
+            Text { id: managedText; anchors.centerIn: parent; text: win.desktop ? I18n.t(win.desktop.managedNote) : ""
+                   color: win.theme.ink; font.pixelSize: 13 }
+        }
         Flickable {
             id: scroller
             anchors { fill: parent; margins: 28 }

@@ -372,5 +372,6 @@
   "Your web apps": "Vos applications web",
   "e.g. /run/media/you/Backup": "ex. /run/media/vous/Sauvegarde",
   "package, e.g. htop": "paquet, ex. htop",
-  "Mobile broadband": "Haut débit mobile"
+  "Mobile broadband": "Haut débit mobile",
+  "This setting is set by your organisation.": "Ce réglage est fixé par votre organisation."
 }

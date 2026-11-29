@@ -49,5 +49,69 @@ exit 0
             self.assertEqual(self.dev(*bad).returncode, 2, bad)
 
 
+
+class DevInit(unittest.TestCase):
+    """nexus-dev init with no language: the project's files say which tools it needs."""
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "bin").mkdir()
+        for tool in ("direnv", "git"):
+            fake = self.tmp / "bin" / tool
+            fake.write_text("#!/bin/sh\nexit 1\n")
+            fake.chmod(0o755)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def init(self, *args, cwd=None):
+        env = dict(os.environ, PATH=f"{self.tmp / 'bin'}:{os.environ['PATH']}")
+        return subprocess.run(["sh", str(SCRIPT), "init", *args], capture_output=True, text=True, env=env, cwd=cwd)
+
+    def project(self, *files):
+        folder = self.tmp / "project"
+        folder.mkdir()
+        for f in files:
+            (folder / f).write_text("")
+        return folder
+
+    def test_a_node_and_python_project_gets_both(self):
+        folder = self.project("package.json", "requirements.txt")
+        done = self.init(str(folder))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        flake = (folder / "flake.nix").read_text()
+        self.assertIn("pkgs.nodejs_22", flake)
+        self.assertIn("pkgs.python3 ", flake)
+        self.assertIn(". .venv/bin/activate", flake)
+        self.assertIn("A python, node project", flake)
+        self.assertEqual((folder / ".envrc").read_text().strip(), "use flake")
+
+    def test_each_kind_of_project_is_recognised(self):
+        cases = {"Cargo.toml": "pkgs.cargo", "go.mod": "pkgs.go ", "pom.xml": "pkgs.jdk21", "app.csproj": "pkgs.dotnet-sdk_8",
+                 "CMakeLists.txt": "pkgs.cmake", "main.c": "pkgs.gcc", "main.tf": "pkgs.opentofu"}
+        for name, package in cases.items():
+            with self.subTest(name=name):
+                folder = self.project(name)
+                done = self.init("auto", str(folder))
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn(package, (folder / "flake.nix").read_text())
+                shutil.rmtree(folder)
+
+    def test_the_current_folder_and_a_named_language_still_work(self):
+        folder = self.project("go.mod")
+        self.assertEqual(self.init(cwd=folder).returncode, 0)
+        self.assertIn("pkgs.gopls", (folder / "flake.nix").read_text())
+        other = self.tmp / "named"
+        self.assertEqual(self.init("rust", str(other)).returncode, 0)
+        self.assertIn("pkgs.rust-analyzer", (other / "flake.nix").read_text())
+
+    def test_nothing_to_go_on_says_how_to_choose(self):
+        folder = self.project("notes.txt")
+        done = self.init(str(folder))
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("Say which: nexus-dev init python", done.stderr)
+        self.assertFalse((folder / "flake.nix").exists())
+        self.assertEqual(self.init("cobol", str(folder)).returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

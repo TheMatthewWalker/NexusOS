@@ -197,7 +197,7 @@ the owner agrees it is ready.**
 | Terminal, editor (VSCodium), git | P1 | ✅ | (0.2) |
 | SSH: keys, agent, connect to servers; SSH server off by default | P1 | ✅ | Settings, Developer; keyring agent (0.3) |
 | Docker-compatible containers, `docker` and `docker compose` commands | P1 | ✅ | On rootless Podman, socket and DOCKER_HOST per person (0.2, 0.3) |
-| Language toolchains in a project (Python, Node, Rust, Go, Java, .NET, C/C++) | P1 | 🟡 | `nexus-dev init` and direnv (0.3); Nexus setting a project up to add |
+| Language toolchains in a project (Python, Node, Rust, Go, Java, .NET, C/C++) | P1 | 🟡 | `nexus-dev init` and direnv (0.3); with no language it reads the project's files and sets up every language they use (0.19) |
 | Python and Node global tools that work like elsewhere (pip, npm -g) | P1 | 🟡 | pip --user, pipx and npm -g into ~/.local (0.4); wheels needing system libraries are best in `nexus-dev init python` |
 | Run downloaded Linux programs (nix-ld) | P1 | ✅ | (0.2) |
 | JetBrains IDEs, Android Studio | P2 | 🟡 | Flathub; adb and fastboot installed (0.3) |

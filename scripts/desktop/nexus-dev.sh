@@ -3,11 +3,14 @@
 # there whenever you are in the folder (direnv) and nowhere else, at the
 # versions this NexusOS was built with (no download when they are already here).
 #   python node rust go java dotnet c cloud
+# nexus-dev init [FOLDER] (or init auto [FOLDER]): look at the project's files
+# (package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml, *.csproj,
+# CMakeLists.txt...) and set up every language it uses.
 # nexus-dev db postgres|mysql|redis [stop]: a database for development, in a
 # container (Podman) that only this computer can reach (127.0.0.1), with its
 # data kept in a named volume between starts. The password is "dev".
 set -eu
-usage() { echo "nexus-dev init python|node|rust|go|java|dotnet|c|cloud [folder]" >&2
+usage() { echo "nexus-dev init [python|node|rust|go|java|dotnet|c|cloud|auto] [folder]" >&2
           echo "nexus-dev db postgres|mysql|redis [stop]" >&2; exit 2; }
 
 if [ "${1:-}" = db ]; then
@@ -36,18 +39,50 @@ if [ "${1:-}" = db ]; then
   exit 0
 fi
 [ "${1:-}" = init ] || usage
-lang="${2:-}"; dir="${3:-.}"
-case "$lang" in
-  python) pkgs="python3 python3Packages.pip python3Packages.virtualenv uv ruff pyright"; hook='[ -d .venv ] || python -m venv .venv; . .venv/bin/activate' ;;
-  node)   pkgs="nodejs_22 pnpm typescript typescript-language-server"; hook='' ;;
-  rust)   pkgs="cargo rustc rust-analyzer clippy rustfmt pkg-config openssl"; hook='' ;;
-  go)     pkgs="go gopls golangci-lint"; hook='' ;;
-  java)   pkgs="jdk21 maven gradle jdt-language-server"; hook='' ;;
-  dotnet) pkgs="dotnet-sdk_8 omnisharp-roslyn"; hook='export DOTNET_CLI_TELEMETRY_OPTOUT=1' ;;
-  c)      pkgs="gcc gnumake cmake ninja gdb pkg-config clang-tools"; hook='' ;;
-  cloud)  pkgs="kubectl kubernetes-helm k9s awscli2 azure-cli google-cloud-sdk opentofu"; hook='' ;;
-  *) usage ;;
-esac
+known="python node rust go java dotnet c cloud"
+lang="${2:-auto}"; dir="${3:-.}"
+# "nexus-dev init FOLDER": the language is worked out from the folder.
+case " $known auto " in *" $lang "*) ;; *) if [ -z "${3:-}" ] && [ -d "$lang" ]; then dir="$lang"; lang=auto; fi ;; esac
+has() { for f in "$@"; do [ -e "$dir/$f" ] && return 0; done; return 1; }
+hasglob() { for f in "$dir"/$1; do [ -e "$f" ] && return 0; done; return 1; }
+detect() {
+  found=""
+  has pyproject.toml requirements.txt setup.py setup.cfg Pipfile && found="$found python"
+  has package.json && found="$found node"
+  has Cargo.toml && found="$found rust"
+  has go.mod && found="$found go"
+  has pom.xml build.gradle build.gradle.kts && found="$found java"
+  { has global.json || hasglob '*.csproj' || hasglob '*.fsproj' || hasglob '*.sln'; } && found="$found dotnet"
+  { has CMakeLists.txt meson.build Makefile configure.ac || hasglob '*.c' || hasglob '*.cpp'; } && found="$found c"
+  has main.tf terraform.tf Chart.yaml kustomization.yaml && found="$found cloud"
+  echo "$found"
+}
+if [ "$lang" = auto ]; then
+  langs=$(detect)
+  if [ -z "$langs" ]; then
+    echo "No project files found in $dir to tell the language from. Say which: nexus-dev init python (or node, rust, go, java, dotnet, c, cloud)." >&2
+    exit 2
+  fi
+else
+  langs="$lang"
+fi
+pkgs=""; hook=""
+for l in $langs; do
+  case "$l" in
+    python) p="python3 python3Packages.pip python3Packages.virtualenv uv ruff pyright"; h='[ -d .venv ] || python -m venv .venv; . .venv/bin/activate' ;;
+    node)   p="nodejs_22 pnpm typescript typescript-language-server"; h='' ;;
+    rust)   p="cargo rustc rust-analyzer clippy rustfmt pkg-config openssl"; h='' ;;
+    go)     p="go gopls golangci-lint"; h='' ;;
+    java)   p="jdk21 maven gradle jdt-language-server"; h='' ;;
+    dotnet) p="dotnet-sdk_8 omnisharp-roslyn"; h='export DOTNET_CLI_TELEMETRY_OPTOUT=1' ;;
+    c)      p="gcc gnumake cmake ninja gdb pkg-config clang-tools"; h='' ;;
+    cloud)  p="kubectl kubernetes-helm k9s awscli2 azure-cli google-cloud-sdk opentofu"; h='' ;;
+    *) usage ;;
+  esac
+  for q in $p; do case " $pkgs " in *" $q "*) ;; *) pkgs="$pkgs $q" ;; esac; done
+  [ -z "$h" ] || hook="${hook:+$hook; }$h"
+done
+lang=$(echo "$langs" | sed 's/^ *//; s/  */, /g')
 mkdir -p "$dir"
 cd "$dir"
 if [ -e flake.nix ]; then echo "There is a flake.nix here already; nothing changed." >&2; exit 1; fi

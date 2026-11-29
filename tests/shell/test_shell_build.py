@@ -416,7 +416,8 @@ class ShellBuild(unittest.TestCase):
     def test_translation_catalogues_match_the_shell(self):
         """Every catalogue has the same keys, each key is text the shell really shows, and {0} survives translation."""
         import glob, json, re
-        source = "".join(Path(f).read_text(encoding="utf-8") for f in glob.glob(str(ROOT / "shell/qml/**/*.qml"), recursive=True))
+        source = "".join(Path(f).read_text(encoding="utf-8") for pattern in ("**/*.qml", "lib/*.mjs")
+                         for f in glob.glob(str(ROOT / "shell/qml" / pattern), recursive=True))
         catalogues = {p: json.loads(Path(p).read_text(encoding="utf-8")) for p in glob.glob(str(ROOT / "shell/qml/i18n/*.json"))}
         self.assertGreaterEqual(len(catalogues), 3)
         keys = None
@@ -851,7 +852,7 @@ class ShellBuild(unittest.TestCase):
         for line in page.splitlines():
             if "command = " in line or "command: [" in line:
                 self.assertNotIn("password", line.replace("nexus-account-password", "").replace("nexus-keyring-password", ""))
-        self.assertEqual(page.count("password: true"), 9)      # 7 account fields, the TPM disk password and the Nextcloud app password
+        self.assertEqual(page.count("password: true"), 10)     # 7 account fields, the TPM disk password, the directory administrator's and the Nextcloud app password
         settings = (self.out / "Settings.qml").read_text()
         self.assertIn('accounts: "AccountsPage"', settings)
         policy = (ROOT / "nix/modules/accounts.nix").read_text()
@@ -925,7 +926,7 @@ class ShellBuild(unittest.TestCase):
         settings = (self.out / "DesktopSettings.qml").read_text()
         self.assertIn('"keyword input:kb_layout " + kb.layout', settings)
         # Every catalogue translates only texts the shell has, and is valid JSON.
-        sources = "".join(p.read_text() for p in self.out.rglob("*.qml"))
+        sources = "".join(p.read_text() for p in list(self.out.rglob("*.qml")) + list((self.out / "lib").glob("*.mjs")))
         self.assertEqual(sorted(c.stem for c in (self.out / "i18n").glob("*.json")), ["de", "es", "fr"])
         for catalogue in (self.out / "i18n").glob("*.json"):
             for text in json.loads(catalogue.read_text()):
@@ -992,6 +993,7 @@ class ShellBuild(unittest.TestCase):
         # Weather only once a place is chosen; curl never runs without one.
         self.assertIn("if (!url) { weather = null; return }", bar)
         self.run_node_test("weather.test.mjs")
+        self.run_node_test("wallpaper.test.mjs")
         self.run_node_test("shortcuts.test.mjs")
 
     def test_task_manager_tray_media_privacy_clipboard_and_emoji(self):

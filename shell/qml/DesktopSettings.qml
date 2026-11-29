@@ -57,6 +57,8 @@ Item {
     property alias shortcuts: store.shortcuts
     property alias repeatDelay: store.repeatDelay
     property alias repeatRate: store.repeatRate
+    property alias wallpaper: store.wallpaper
+    property alias wallpaperFit: store.wallpaperFit
     // Changeable keyboard shortcuts (lib/shortcuts.mjs): to = { mods, key }, or null for the default.
     function setShortcut(name, to) {
         const now = Shortcuts.current(store.shortcuts).find(a => a.name === name);
@@ -107,6 +109,8 @@ Item {
         case "weatherPlace": { let p = null; try { p = JSON.parse(value || "null") } catch (e) {} return p ? "Weather for " + p.name : "Weather off" }
         case "repeatDelay": return "Key repeat starts after " + value + " ms";
         case "repeatRate": return value > 0 ? "Keys repeat " + value + " times a second" : "Keys do not repeat";
+        case "wallpaper": return "Wallpaper: " + (value === "auto" ? "your picture" : value);
+        case "wallpaperFit": return "Wallpaper " + ({ crop: "fills the screen", fit: "fits the screen", centre: "centred" })[value];
         case "tabletScreen": return "Pen tablet: " + (value ? value : "all screens");
         case "vrr": return "Variable refresh rate: " + ({ off: "off", fullscreen: "in full-screen games and videos", always: "always" })[value];
         case "leftHanded": return "Left-handed mouse " + (value ? "on" : "off");
@@ -150,6 +154,7 @@ Item {
         if (key === "windows") applyWindows(wasTiling);
         else if (key === "keyboardLayouts" && !value) run(["keyword", "input:kb_layout", baseLayout]);
         else if (key === "monitorLayout") readMonitors();
+        else if (key === "wallpaper" || key === "wallpaperFit") {}       // Wallpaper.qml follows the store
         else if (key === "appTheme" || key === "cursorSize") { applyTheme(); if (key === "cursorSize") apply() }
         else { apply(); if (key === "scale") readMonitors() }
     }
@@ -202,6 +207,9 @@ Item {
             // Holding a key: how long before it repeats (ms), and how fast (per second; 0 never repeats).
             property int repeatDelay: 600
             property int repeatRate: 25
+            // The background: "auto" (a chosen picture, else the stars) or a built-in (lib/wallpaper.mjs).
+            property string wallpaper: "auto"
+            property string wallpaperFit: "crop"     // "crop", "fit" or "centre"
         }
     }
 

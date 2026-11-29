@@ -7,6 +7,7 @@
   nexus-account remove     {login, keepFiles}
   nexus-account limits     {login, from, to, minutes}  a child's screen time (nexus-screen-time set)
   nexus-account tpm        {disk, on}                unlock the disk with the TPM at start-up, or stop
+  nexus-account directory  {action, domain, admin, password}  join or leave a company directory (nexus-directory)
   nexus-account list                                  (no root needed)
 
 Secrets come as one JSON object on standard input, never as arguments. Polkit
@@ -205,6 +206,24 @@ def set_screen_time(request, runner=run):
     return result
 
 
+def directory(request, runner=run):
+    """Join or leave a company or school directory, through nexus-directory (nix/modules/directory.nix)."""
+    action = request.get("action")
+    if action not in ("join", "leave"):
+        raise AccountError("Malformed request")
+    tool = os.environ.get("NEXUS_DIRECTORY", "/run/current-system/sw/bin/nexus-directory")
+    if not os.path.exists(tool):
+        raise AccountError("Joining a directory is not turned on: turn it on first in Settings, Accounts.")
+    _, out, err = runner([tool, action], json.dumps({k: request.get(k) for k in ("domain", "admin", "password") if k in request}))
+    try:
+        result = json.loads(out or "{}")
+    except ValueError:
+        result = {"error": (err.strip().splitlines() or ["The directory could not be changed."])[-1]}
+    if "error" in result:
+        raise AccountError(result["error"])
+    return result
+
+
 def is_admin(login):
     import grp
     try:
@@ -322,7 +341,7 @@ def set_tpm_unlock(disk_password, on, runner=run, secure_boot=secure_boot_on, tp
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if not argv or argv[0] not in ("password", "disk", "add", "remove", "tpm", "limits", "list"):
+    if not argv or argv[0] not in ("password", "disk", "add", "remove", "tpm", "limits", "directory", "list"):
         print(__doc__, file=sys.stderr)
         return 2
     command = argv[0]
@@ -345,6 +364,8 @@ def main(argv=None):
                 result = change_disk_password(str(request.get("disk", "")), request.get("new"))
             elif command == "limits":
                 result = set_screen_time({k: request.get(k) for k in ("login", "from", "to", "minutes")})
+            elif command == "directory":
+                result = directory(request)
             elif command == "tpm":
                 result = set_tpm_unlock(str(request.get("disk", "")), bool(request.get("on")))
             elif command == "add":

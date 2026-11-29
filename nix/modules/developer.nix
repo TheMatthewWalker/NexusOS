@@ -9,6 +9,9 @@
 #    passphrase is asked once; Settings, Developer creates and copies keys;
 #  - USB serial boards (Arduino, ESP32, Raspberry Pi Pico) for the person
 #    (dialout), and Android phones for adb (android-tools);
+#  - manuals offline: man pages for the system's commands, the C library
+#    and POSIX (man-pages, man-pages-posix), with the index `man -k` and
+#    `apropos` search;
 #  - virtual machines (KVM, QEMU, virt-manager), off until turned on in
 #    Settings, Developer, through Guardian (nexusos.developer.virtualMachines).
 { config, lib, pkgs, ... }:
@@ -43,7 +46,14 @@ in
     {
       programs.direnv = { enable = lib.mkDefault true; nix-direnv.enable = lib.mkDefault true; };
       environment.systemPackages = [ dev pkgs.android-tools pkgs.openssh pkgs.nodejs pkgs.pipx
-                                     (pkgs.python3.withPackages (ps: [ ps.pip ps.virtualenv ])) ];
+                                     (pkgs.python3.withPackages (ps: [ ps.pip ps.virtualenv ]))
+                                     pkgs.man-pages pkgs.man-pages-posix ];
+
+      # Manuals with no internet: every command's man page, the C library's
+      # and POSIX's, and the index that `man -k` and `apropos` search.
+      documentation.man.enable = lib.mkDefault true;
+      documentation.dev.enable = lib.mkDefault true;
+      documentation.man.cache.enable = lib.mkDefault true;
 
       # `pip install --user`, `pipx install` and `npm install -g` work as
       # elsewhere: into ~/.local, whose bin folder is on PATH (NixOS's own

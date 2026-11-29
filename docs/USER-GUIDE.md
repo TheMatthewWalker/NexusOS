@@ -25,6 +25,8 @@ Nexus runs on this computer: what you ask stays here unless you choose a cloud m
 
 Press **Super+A** for Apps: what is installed, and thousands more from Flathub, installed for you with one click and no password. Open windows orbit a small launcher; **Super+Tab** shows them all at once.
 
+**Wallpaper**: Settings, Desktop has backgrounds drawn by Nexus (Stars, Aurora, Dusk and others) and the pictures in your Pictures folder; choose one, and whether a picture fills the screen, fits inside it or sits in the middle. In Images, **Use as wallpaper** works for any picture. [Open Wallpaper](settings:desktop/wallpaper)
+
 | Keys | What they do |
 | --- | --- |
 | Super+Space | Nexus |
@@ -73,7 +75,7 @@ To change the keys that open Nexus, Settings, Apps, Search, All windows, Code or
 
 NexusOS does not run Windows programs by itself, but most have a version or an equivalent here. Open a `.exe` or `.msi` you downloaded and NexusOS says what it is and offers the app to use instead (Spotify's installer offers Spotify; Photoshop offers GIMP). For anything else, Bottles runs many Windows programs with Wine.
 
-For games, get Steam (most Windows games work through its Proton), and Heroic for Epic and GOG games, from Apps or Welcome. Xbox, PlayStation and Switch controllers work by cable and Bluetooth. A few online games refuse Linux because of their anti-cheat (Valorant, Fortnite, Call of Duty and others): ask Nexus "will Valorant work?", and opening such a game's installer says so before anything is installed.
+For games, get Steam (most Windows games work through its Proton), and Heroic for Epic and GOG games, from Apps or Welcome. Xbox, PlayStation and Switch controllers work by cable and Bluetooth. GameMode, gamescope and MangoHud are installed: in a Steam game's Properties, Launch options, `mangohud %command%` shows the frame rate and temperatures over the game, and `gamescope -f -- %command%` runs it in its own small compositor, which can upscale it or hold it to a steady frame rate. A few online games refuse Linux because of their anti-cheat (Valorant, Fortnite, Call of Duty and others): ask Nexus "will Valorant work?", and opening such a game's installer says so before anything is installed.
 
 **Windows in a window**: for programs that need Windows (Office's desktop apps, Adobe, work tools), turn on virtual machines in Settings, Developer, then open **Windows (in a window)** from Apps. It asks for Windows' installation file (an ISO, from Microsoft's website) and you need a Windows licence; Windows then runs in a window beside your apps. Games with anti-cheat refuse virtual machines: for those, Windows beside NexusOS is the answer.
 
@@ -181,6 +183,8 @@ Secure Boot makes the computer start only software signed with trusted keys. Nex
 
 Settings, Developer has your SSH keys (create one and copy it for GitHub, GitLab or a server; the keyring keeps it unlocked while you are logged in). In a project folder, `nexus-dev init python` (or node, rust, go, java, dotnet, c) sets the project up: its tools are there whenever you are in the folder. `docker` and `docker compose` work, on Podman, without anything running as root. `pip install --user`, `pipx install` and `npm install -g` install into your home folder, as on other systems. `git` over HTTPS signs in to GitHub, GitLab or Azure DevOps in the browser once, as on Windows, and keeps the sign-in in your keyring. Security keys (YubiKey and other FIDO2 keys) work in browsers. Arduino, ESP32 and other boards can be programmed straight away, and virtual machines can be turned on there too. [Open Developer](settings:developer/ssh)
 
+The manuals are on the computer, with no internet needed: `man ls`, `man 3 printf` for the C library, `man 1p cd` for POSIX, and `man -k word` (or `apropos word`) to search them all.
+
 `nexus-dev init cloud` sets a folder up with kubectl, Helm, k9s, the AWS, Azure and Google Cloud command lines and OpenTofu. `nexus-dev db postgres` (or `mysql`, `redis`) starts a database for development that only this computer can reach, prints how to connect (the password is `dev`) and keeps its data between starts; `nexus-dev db postgres stop` stops it.
 
 ## Privacy
@@ -209,6 +213,8 @@ Settings, About, **Start fresh** puts your desktop, language and Nexus settings 
 ## For schools and companies
 
 Whoever looks after a group of NexusOS computers can fix some desktop settings for everyone in the system's configuration, for example `nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };` in `/etc/nixos/local.nix`. Those settings are applied at every login, and Settings says "This setting is set by your organisation" instead of changing them.
+
+**Joining a directory**: a computer a company or school looks after can join its Active Directory (or Samba acting as one), as a Windows computer joins a domain. In Settings, Accounts, **Work or school directory**, turn it on (through Guardian, which asks an administrator), then **Join…** with the domain's name, such as corp.example.com, and an IT administrator's name and password; the computer must be on the work or school network or its VPN. Then the directory's people log in as name@corp.example.com under "Someone else" on the login screen. Their home folder is made the first time, and once they have logged in here they can again with no network. **Leave…** takes the computer out of the directory again and keeps their home folders. Microsoft Entra ID (Azure AD) on its own, without an Active Directory, cannot be joined yet. [Open Work or school directory](settings:accounts/directory)
 
 ## Where to learn more
 

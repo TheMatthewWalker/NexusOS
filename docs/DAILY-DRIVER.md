@@ -61,7 +61,7 @@ the owner agrees it is ready.**
 | Light and dark mode, followed by GTK, Qt and Flatpak apps | P1 | 🟡 | GTK 3/4, libadwaita and Qt dark by default, GTK light or dark in Settings (0.4), Qt follows it through QGnomePlatform (0.10); check Flatpak GTK 3 apps |
 | Fonts: good defaults, Microsoft-compatible metrics (Carlito, Caladea, Liberation), emoji, CJK | P1 | ✅ | (0.2) |
 | Icon theme, cursor theme, sound theme consistent | P2 | ✅ | Adwaita icons and pointer everywhere (GTK, Qt, XWayland, Hyprland), the pointer size in Settings followed by apps, the freedesktop sound theme for event sounds (0.15) |
-| Wallpapers and a picker | P3 | 🟡 | |
+| Wallpapers and a picker | P3 | ✅ | Settings, Desktop: six backgrounds drawn by Nexus and your Pictures folder, fill, fit or centre; Images' Use as wallpaper (0.18) |
 | Notifications and Do not disturb | P1 | ✅ | |
 | Lock screen, login screen | P1 | ✅ | |
 | Night light | P2 | ✅ | |
@@ -132,7 +132,7 @@ the owner agrees it is ready.**
 | Epic, GOG (Heroic), other launchers (Lutris) | P2 | 🟡 | Flathub |
 | Game controllers (Xbox, PlayStation, Switch), wireless dongles | P1 | 🟡 | Steam's controller rules and Xbox over Bluetooth (0.4); the Xbox Wireless Adapter (xone, Microsoft's firmware) through Guardian from Settings, Bluetooth (0.14); check with real controllers |
 | Game mode (performance, notifications quiet) | P2 | ✅ | Shell game mode |
-| GameMode / gamescope / MangoHud | P3 | 🟡 | GameMode (0.4) |
+| GameMode / gamescope / MangoHud | P3 | ✅ | GameMode (0.4); gamescope and MangoHud for Steam's launch options (0.18) |
 | VRR / FreeSync / G-Sync, HDR | P3 | 🟡 | Variable refresh rate in Settings, Display: off, full-screen games (default) or always (0.10); HDR is early |
 | Anti-cheat games (some never work: tell people which) | P2 | ✅ | Nexus's check_game and the Windows program window say so before installing (0.5) |
 | Windows beside NexusOS without a boot menu | P2 | ✅ | Always starts NexusOS; Windows is an app that restarts into it once (0.5) |
@@ -207,7 +207,7 @@ the owner agrees it is ready.**
 | Databases for development (PostgreSQL, MySQL, Redis) | P3 | ✅ | `nexus-dev db postgres\|mysql\|redis`: Podman, 127.0.0.1 only, data kept in a volume (0.11) |
 | Local AI coding help | P2 | ✅ | Code (Super+C) |
 | GitHub/GitLab sign-in for git (credential helper) | P2 | ✅ | SSH keys (0.3); Git Credential Manager with the keyring (0.4) |
-| man pages and documentation offline | P3 | 🟡 | |
+| man pages and documentation offline | P3 | ✅ | Every command's manual, the C library's and POSIX's, and the `man -k` / `apropos` index (0.18) |
 
 ## 13. Accessibility
 
@@ -235,7 +235,7 @@ the owner agrees it is ready.**
 
 | Item | P | Status | Notes |
 |---|---|---|---|
-| Join a company or school directory (Active Directory, Entra ID) | P3 | ⬜ | SSSD |
+| Join a company or school directory (Active Directory, Entra ID) | P3 | 🟡 | Active Directory (or Samba as one) from Settings, Accounts, through Guardian: adcli joins, SSSD logs its people in, offline too (0.18); Entra ID on its own still ⬜ |
 | Managed settings for an organisation | P3 | 🟡 | nexusos.managed.settings fixes desktop settings for everyone; the shell applies them and Settings says they are set by the organisation (0.17); policies for apps and Nexus still ⬜ |
 | Microsoft 365 apps, Teams, OneDrive | P1 | ✅ | Web apps and OneDrive as a folder (0.4) |
 

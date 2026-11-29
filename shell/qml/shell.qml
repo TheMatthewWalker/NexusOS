@@ -216,6 +216,7 @@ ShellRoot {
     Settings {
         id: settings
         theme: root.dark; bridge: bridge; desktop: desktop; reduced: root.reduced; cardHost: actionCards
+        wallpaper: wallpaper
         translations: translations
         voice: voiceCtl; describer: describer
         onAskNexus: text => { root.open(); input.text = text; root.ask(text) }
@@ -252,7 +253,7 @@ ShellRoot {
     OrbitalControls { theme: root.dark; settings: settings; reduced: root.reduced }
     Process { id: hypr }
     Process { id: toast }
-    Wallpaper { id: wallpaper }
+    Wallpaper { id: wallpaper; desktop: desktop }
 
     Timer { id: voiceDecay; interval: 140; onTriggered: root.voice = 0.1 }
     Timer { id: settle; interval: 1200; onTriggered: { root.mode = "idle"; root.voice = 0 } }

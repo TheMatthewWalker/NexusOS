@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Io
 import "../lib/weather.mjs" as Weather
 import "../lib/shortcuts.mjs" as Shortcuts
+import "../lib/wallpaper.mjs" as Wall
+import ".."
 
 // Settings, Desktop: how windows behave, and the desktop's effects.
 Column {
@@ -30,6 +32,86 @@ Column {
         Choice { theme: page.theme; name: "Apps"; current: page.desktop.appTheme
                  options: [{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }]
                  onChose: v => page.desktop.set("appTheme", v) }
+    }
+    // The wallpaper: a built-in background, or a picture from Pictures (lib/wallpaper.mjs).
+    property var pictures: []
+    Process {
+        id: pictureFind
+        running: true
+        command: ["sh", "-c", "find \"$HOME/Pictures\" -maxdepth 3 -type f -printf '%T@ %p\\n' 2>/dev/null | head -n 2000"]
+        stdout: StdioCollector { onStreamFinished: page.pictures = Wall.pictures(text, 24) }
+    }
+    Rectangle {
+        id: wallBox
+        width: parent.width; radius: 12
+        color: page.host.highlight === "wallpaper" ? Qt.rgba(0.49, 0.42, 1.0, 0.16) : page.theme.chip
+        border.color: page.host.highlight === "wallpaper" ? page.theme.focus : "transparent"
+        implicitHeight: wallCol.implicitHeight + 28
+        readonly property string choice: page.desktop.wallpaper
+        function pick(name) { if (page.host.wallpaper) page.host.wallpaper.choose(name); else page.desktop.set("wallpaper", name) }
+        function usePicture(path) { if (page.host.wallpaper) page.host.wallpaper.set(path) }
+        Column {
+            id: wallCol
+            x: 16; y: 14; width: parent.width - 32; spacing: 10
+            Item {
+                width: parent.width; height: Math.max(wallTitle.implicitHeight, fitChoice.height)
+                Column {
+                    id: wallTitle
+                    width: parent.width - fitChoice.width - 16; anchors.verticalCenter: parent.verticalCenter; spacing: 3
+                    Text { text: I18n.t("Wallpaper"); color: page.theme.ink; font.pixelSize: 14; font.weight: 500 }
+                    Text { width: parent.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 12
+                           text: I18n.t("A background drawn by Nexus, or one of your pictures. Images can also use any picture as the wallpaper.") }
+                }
+                Choice { id: fitChoice; theme: page.theme; name: "Wallpaper fit"; current: page.desktop.wallpaperFit
+                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                         options: Wall.FITS.map(f => ({ value: f.value, label: f.label }))
+                         onChose: v => page.desktop.set("wallpaperFit", v) }
+            }
+            Flow {
+                width: parent.width; spacing: 10
+                Repeater {
+                    model: Wall.BUILT_IN
+                    delegate: Column {
+                        required property var modelData
+                        spacing: 4
+                        Rectangle {
+                            width: 112; height: 66; radius: 8; clip: true
+                            color: "transparent"
+                            border.width: wallBox.choice === modelData.name ? 3 : 1
+                            border.color: wallBox.choice === modelData.name ? page.theme.focus : Qt.rgba(1, 1, 1, 0.15)
+                            Canvas { anchors.fill: parent; anchors.margins: 2; onPaint: Wall.paint(getContext("2d"), width, height, modelData.name) }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wallBox.pick(modelData.name) }
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: I18n.t(modelData.label)
+                            Accessible.checked: wallBox.choice === modelData.name
+                        }
+                        Text { text: I18n.t(modelData.label); color: page.theme.inkSecondary; font.pixelSize: 11 }
+                    }
+                }
+                Repeater {
+                    model: page.pictures
+                    delegate: Column {
+                        required property var modelData
+                        spacing: 4
+                        Rectangle {
+                            width: 112; height: 66; radius: 8; clip: true; color: "#000000"
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.15)
+                            Image { anchors.fill: parent; anchors.margins: 2; source: "file://" + modelData; asynchronous: true
+                                    sourceSize.width: 224; fillMode: Image.PreserveAspectCrop }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wallBox.usePicture(modelData) }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.split("/").pop()
+                        }
+                        Text { width: 112; elide: Text.ElideMiddle; text: modelData.split("/").pop(); color: page.theme.inkSecondary; font.pixelSize: 11 }
+                    }
+                }
+            }
+            Text {
+                visible: page.pictures.length === 0
+                width: parent.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 12
+                text: I18n.t("Pictures you keep in the Pictures folder show here too.")
+            }
+        }
     }
     SettingRow {
         theme: page.theme; label: "Blur"; highlighted: page.host.highlight === "blur"

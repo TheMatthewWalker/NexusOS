@@ -118,4 +118,17 @@ Column {
             }
         }
     }
+
+    // Protected video in Chromium (Netflix, Spotify): Google's Widevine, through Guardian.
+    property bool widevineOn: false
+    Process { running: true; command: ["test", "-e", "/etc/nexus/chromium-widevine"]; onExited: (code) => page.widevineOn = code === 0 }
+    SettingRow {
+        theme: page.theme; label: "Netflix and Spotify in Chromium"; highlighted: page.host.highlight === "widevine"
+        detail: page.widevineOn
+            ? "On: Chromium plays protected video and music with Google's Widevine module."
+            : "Firefox already plays them. For Chromium, this downloads Google's Widevine module onto this computer (it is not open source)."
+        Button { theme: page.theme; label: page.widevineOn ? "Turn off…" : "Turn on…"
+                 onClicked: page.host.proposeSystem({ description: page.widevineOn ? "Remove Widevine from Chromium" : "Let Chromium play Netflix and Spotify (Google's Widevine)",
+                                                      changes: [{ option: "nexusos.chromium.widevine.enable", enabled: !page.widevineOn }] }) }
+    }
 }

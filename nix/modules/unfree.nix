@@ -1,7 +1,7 @@
 # The only unfree software NexusOS allows is what a module asks for by name
-# (or name prefix) here, for hardware that needs it: NVIDIA's driver, and
-# Broadcom's Wi-Fi driver where it is turned on. Unfree software in general
-# stays refused.
+# (or name prefix) here, each turned on by the person: NVIDIA's driver,
+# Broadcom's Wi-Fi driver, the Xbox adapter's firmware and Chromium's Widevine.
+# Unfree software in general stays refused.
 { config, lib, ... }:
 let
   cfg = config.nexusos.unfree;

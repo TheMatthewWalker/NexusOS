@@ -121,6 +121,8 @@ Xbox controllers pair over Bluetooth like any other device. If you use Microsoft
 
 Settings, Sound has the volume, the output device and the microphone, and **each app's own volume** while it plays, as Windows' volume mixer. Settings, Display has brightness, night light and the scale (bigger text and windows). With **more than one screen**, each one can go left, right, above or below the main one, show the same picture, or be off, with its own resolution and scale. A change goes back by itself after 15 seconds unless you press Keep, so a screen that shows nothing never leaves you stuck. [Open Display](settings:display/screens)
 
+With the scale above 100%, most apps stay sharp. A few older ones (some games, Steam, Java and other X11 apps) are stretched to the right size and can look a little blurry: **Older apps on a scaled screen**, in Settings, Display, can draw them sharp instead, at the screen's own pixels, though some then look small. [Open it](settings:display/olderapps)
+
 Settings, Power sets when the screen turns off, when the computer sleeps (on battery and plugged in), and what closing the lid does. The screen locks when the computer sleeps. On laptops whose firmware allows it, **Battery care** stops charging at 80%, which keeps the battery healthy for longer if it is mostly plugged in. [Open Power](settings:power/sleep)
 
 **Variable refresh rate** in Settings, Display uses FreeSync or G-Sync on screens that have it, so games run without tearing or stutter. It is on for full-screen games and videos to start with; choose Off if a screen flickers. [Open Variable refresh rate](settings:display/vrr)

@@ -508,7 +508,7 @@ in
     # brightnessctl, lspci (About) and xdg-open (Open folder). Explain mode
     # points with slurp, takes the area's picture with grim and reads the
     # selected text with wl-paste (wl-clipboard).
-    environment.systemPackages = [ cfg.shellPackage pkgs.gtk3 pkgs.hyprsunset pkgs.brightnessctl pkgs.pciutils pkgs.xdg-utils
+    environment.systemPackages = [ cfg.shellPackage pkgs.gtk3 pkgs.hyprsunset pkgs.brightnessctl pkgs.pciutils pkgs.xdg-utils pkgs.xrdb
                                    pkgs.orca pkgs.adwaita-icon-theme pkgs.grim pkgs.slurp pkgs.wl-clipboard pkgs.rsync
                                    # notify-send: scripts and terminal commands can notify too (Notifications.qml shows them).
                                    pkgs.libnotify

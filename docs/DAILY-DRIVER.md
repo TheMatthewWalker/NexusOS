@@ -62,6 +62,7 @@ the owner agrees it is ready.**
 | Fonts: good defaults, Microsoft-compatible metrics (Carlito, Caladea, Liberation), emoji, CJK | P1 | ✅ | (0.2) |
 | Icon theme, cursor theme, sound theme consistent | P2 | ✅ | Adwaita icons and pointer everywhere (GTK, Qt, XWayland, Hyprland), the pointer size in Settings followed by apps, the freedesktop sound theme for event sounds (0.15) |
 | Wallpapers and a picker | P3 | ✅ | Settings, Desktop: six backgrounds drawn by Nexus and your Pictures folder, fill, fit or centre; Images' Use as wallpaper (0.18) |
+| Sharp apps on a scaled screen (Electron, X11) | P1 | ✅ | Electron and Chromium apps run natively on Wayland (NIXOS_OZONE_WL); older X11 apps scaled or sharp in Settings, Display, with Xft.dpi for those that can draw larger (0.20) |
 | Notifications and Do not disturb | P1 | ✅ | |
 | Lock screen, login screen | P1 | ✅ | |
 | Night light | P2 | ✅ | |

@@ -84,6 +84,15 @@ Column {
                               lockSet.running = true } }
     }
     SettingRow {
+        theme: page.theme; label: "Older apps on a scaled screen"; highlighted: page.host.highlight === "olderapps"
+        detail: page.desktop.olderApps === "sharp"
+            ? "Sharp: older apps (games, Steam, some Java and X11 apps) draw at the screen's own pixels. Those that can draw larger do; others look small."
+            : "Scaled: older apps (games, Steam, some Java and X11 apps) are stretched to the right size, which can look a little blurry. Most apps are not affected."
+        Choice { theme: page.theme; name: "Older apps"; current: page.desktop.olderApps
+                 options: [{ value: "scaled", label: "Scaled" }, { value: "sharp", label: "Sharp" }]
+                 onChose: v => page.desktop.set("olderApps", v) }
+    }
+    SettingRow {
         theme: page.theme; label: "Variable refresh rate"; highlighted: page.host.highlight === "vrr"
         detail: "FreeSync or G-Sync on screens that have it: the screen keeps pace with the game, without tearing or stutter. " +
                 "If a screen flickers, choose Off."

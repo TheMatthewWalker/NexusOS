@@ -121,3 +121,15 @@ export const BROADCOM_PLAN = {
   description: "Install Broadcom's own Wi-Fi driver (closed, unmaintained)",
   changes: [{ option: "nexusos.hardware.broadcomWifi.enable", enabled: true }]
 };
+
+// Mobile broadband (`nmcli -t -f TYPE,STATE,CONNECTION device`): the first
+// modem (gsm, cdma or wwan) -> { state, connection }, or null for none.
+export function modem(text) {
+  for (const line of String(text || "").split("\n")) {
+    const [type, state, ...rest] = line.split(":");
+    if (["gsm", "cdma", "wwan", "modem"].includes(type)) return { state: state || "", connection: rest.join(":") };
+  }
+  return null;
+}
+// `nmcli radio wwan` -> true when mobile broadband is on.
+export function wwanOn(text) { return String(text || "").trim() === "enabled" }

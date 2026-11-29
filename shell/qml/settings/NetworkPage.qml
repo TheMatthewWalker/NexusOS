@@ -226,6 +226,28 @@ Column {
             : ["nmcli", "connection", "down", "Hotspot"];
         hotspotSwitch.running = true;
     }
+    // Mobile broadband: a built-in or USB modem with a SIM (ModemManager, through NetworkManager).
+    property var wwan: null
+    property bool wwanEnabled: false
+    Process {
+        id: wwanRead; running: true
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION device; echo '--'; nmcli radio wwan"]
+        stdout: StdioCollector { onStreamFinished: { const [devices, radio] = text.split("--\n"); page.wwan = Net.modem(devices); page.wwanEnabled = Net.wwanOn(radio) } }
+    }
+    Process { id: wwanSet; onExited: wwanRead.running = true }
+    SettingRow {
+        visible: page.wwan !== null
+        theme: page.theme; label: "Mobile broadband"; highlighted: page.host.highlight === "wwan"
+        detail: !page.wwan ? "" : !page.wwanEnabled ? "Off."
+              : page.wwan.connection ? "Connected through " + page.wwan.connection + "."
+              : "On, not connected. Set up the provider (its APN) once, and it connects by itself when there is no Wi-Fi."
+        Row {
+            spacing: 8
+            Button { theme: page.theme; label: "Set up…"; onClicked: Quickshell.execDetached(["nm-connection-editor", "--create", "--type=gsm"]) }
+            Switch { theme: page.theme; name: "Mobile broadband"; checked: page.wwanEnabled
+                     onToggled: { wwanSet.command = ["nmcli", "radio", "wwan", page.wwanEnabled ? "off" : "on"]; wwanSet.running = true } }
+        }
+    }
     SettingRow {
         theme: page.theme; label: "Mobile hotspot"; highlighted: page.host.highlight === "hotspot"
         detail: page.hotspotNote || (page.hotspotOn

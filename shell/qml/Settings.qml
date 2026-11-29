@@ -117,6 +117,7 @@ NexusWindow {
     // What the search box finds: [page, highlight id, label, words people might type].
     readonly property var index: [
         ["network", "vpn", "VPN", "vpn openvpn wireguard tunnel privacy work remote"],
+        ["network", "wwan", "Mobile broadband", "mobile broadband sim 4g 5g lte modem wwan cellular apn data"],
         ["network", "hotspot", "Mobile hotspot", "hotspot tethering share internet wifi phone"],
         ["network", "sharing", "Share folders from this computer", "share folder sharing samba network windows read only"],
         ["network", "wifidriver", "Wi-Fi driver", "wifi wi-fi driver broadcom bcm wireless not working no wifi adapter"],

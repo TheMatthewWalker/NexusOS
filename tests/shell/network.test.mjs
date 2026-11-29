@@ -66,3 +66,11 @@ test("a Broadcom Wi-Fi chip with no driver is found, and one that has one is tol
   assert.equal(N.broadcomWifi("02:00.0 Ethernet controller [0200]: Broadcom Inc. NetXtreme BCM5762 [14e4:1687]\n"), null);
   assert.deepEqual(N.BROADCOM_PLAN.changes, [{ option: "nexusos.hardware.broadcomWifi.enable", enabled: true }]);
 });
+
+test("a modem is found among NetworkManager's devices", () => {
+  assert.deepEqual(N.modem("wifi:connected:Home\nethernet:unavailable:\ngsm:connected:Vodafone UK\n"), { state: "connected", connection: "Vodafone UK" });
+  assert.deepEqual(N.modem("wwan:disconnected:"), { state: "disconnected", connection: "" });
+  assert.equal(N.modem("wifi:connected:Home\nloopback:connected (externally):lo\n"), null);
+  assert.equal(N.wwanOn("enabled\n"), true);
+  assert.equal(N.wwanOn("disabled\n"), false);
+});

@@ -41,7 +41,7 @@ the owner agrees it is ready.**
 | NVIDIA, AMD, Intel graphics | P1 | 🟡 | NVIDIA driver and PRIME offload built; hardware checks outstanding |
 | Hardware video decoding (VA-API) in browsers and players | P2 | 🟡 | Intel and AMD drivers (0.4); check in Firefox and VLC on hardware |
 | Supported-hardware list, tested laptops | P1 | ⬜ | Needs real machines |
-| Mobile broadband (WWAN), NFC | P3 | ⬜ | ModemManager is present |
+| Mobile broadband (WWAN), NFC | P3 | 🟡 | Mobile broadband in Settings, Network: on or off and a set-up for the provider, when a modem is found (0.17); NFC still ⬜ |
 
 ## 2. The desktop
 

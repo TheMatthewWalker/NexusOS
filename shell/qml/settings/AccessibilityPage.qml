@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/access.mjs" as Access
@@ -59,8 +60,7 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "Colour filter"; highlighted: page.host.highlight === "colourfilter"
-        detail: "Changes the colours of the whole screen: shades of grey, inverted, or easier to tell apart with colour blindness " +
-                "(Red: red-blind, protanopia; Green: green-blind, deuteranopia, the most common; Blue: blue-blind, tritanopia)."
+        detail: "Changes the colours of the whole screen: shades of grey, inverted, or easier to tell apart with colour blindness (Red: red-blind, protanopia; Green: green-blind, deuteranopia, the most common; Blue: blue-blind, tritanopia)."
         Choice { theme: page.theme; name: "Colour filter"; current: page.desktop.colourFilter
                  options: Access.filters.map(f => ({ value: f.value, label: f.short }))
                  onChose: v => page.desktop.set("colourFilter", v) }
@@ -165,14 +165,14 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "Slow keys"; highlighted: page.host.highlight === "slowkeys"
-        detail: page.filterKeys.slow ? "On: a key counts once it has been held for " + (page.filterKeys.slow / 1000).toFixed(1) + " s, so brushing the wrong key types nothing."
+        detail: page.filterKeys.slow ? I18n.t("On: a key counts once it has been held for {0} s, so brushing the wrong key types nothing.", [(page.filterKeys.slow / 1000).toFixed(1)])
                                      : "A key counts only once it has been held a moment, so brushing the wrong key types nothing, as Windows' Filter Keys."
         Button { theme: page.theme; label: page.filterKeys.slow ? "Turn off…" : "Turn on…"
                  onClicked: page.host.proposeSystem(Access.filterPlan("slow", !page.filterKeys.slow)) }
     }
     SettingRow {
         theme: page.theme; label: "Bounce keys"; highlighted: page.host.highlight === "bouncekeys"
-        detail: page.filterKeys.bounce ? "On: pressing the same key again within " + (page.filterKeys.bounce / 1000).toFixed(1) + " s of letting it go is ignored."
+        detail: page.filterKeys.bounce ? I18n.t("On: pressing the same key again within {0} s of letting it go is ignored.", [(page.filterKeys.bounce / 1000).toFixed(1)])
                                        : "Ignores a key pressed twice by accident, straight after letting it go."
         Button { theme: page.theme; label: page.filterKeys.bounce ? "Turn off…" : "Turn on…"
                  onClicked: page.host.proposeSystem(Access.filterPlan("bounce", !page.filterKeys.bounce)) }

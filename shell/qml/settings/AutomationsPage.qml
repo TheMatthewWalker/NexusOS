@@ -117,8 +117,6 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "What automations can do"
-        detail: "Open apps, change your volume, night light or wallpaper, and show a note. They react to apps opening, " +
-                "joining a Wi-Fi network, plugging in the charger, headphones or a screen, and times of day. " +
-                "Changes to the system itself are never automatic: they go through Guardian."
+        detail: "Open apps, change your volume, night light or wallpaper, and show a note. They react to apps opening, joining a Wi-Fi network, plugging in the charger, headphones or a screen, and times of day. Changes to the system itself are never automatic: they go through Guardian."
     }
 }

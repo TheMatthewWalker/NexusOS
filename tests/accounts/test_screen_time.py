@@ -89,5 +89,55 @@ class ScreenTime(unittest.TestCase):
         self.assertEqual(os.listdir(os.path.join(self.base, "used")), ["kid-2026-11-24"])
 
 
+class AppLimits(unittest.TestCase):
+    """Apps a child may not use: named once, closed each minute, with a notice."""
+    def setUp(self):
+        self.base = tempfile.mkdtemp()
+        self.proc = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.base)
+        shutil.rmtree(self.proc)
+
+    def process(self, pid, argv0, flatpak=None):
+        d = Path(self.proc, str(pid))
+        d.mkdir()
+        (d / "cmdline").write_bytes(argv0.encode() + b"\0--flag\0")
+        if flatpak:
+            (d / "root").mkdir()
+            (d / "root" / ".flatpak-info").write_text(f"[Application]\nname={flatpak}\nruntime=x\n")
+
+    def test_names_are_checked_and_listed(self):
+        r = T.set_limits({"login": "kid", "apps": "Steam, discord  steam"}, PEOPLE, self.base)
+        self.assertEqual(r["limits"]["apps"], ["discord", "steam"])
+        self.assertIn("Not allowed: discord, steam.", r["message"])
+        self.assertEqual(T.read_limits("kid", self.base)["apps"], ["discord", "steam"])
+        for bad in [{"apps": ["rm -rf"]}, {"apps": ["../x"]}, {"apps": [str(i) + "a" for i in range(40)]}, {"apps": 5}]:
+            with self.assertRaises(T.LimitError, msg=bad):
+                T.set_limits(dict({"login": "kid"}, **bad), PEOPLE, self.base)
+        self.assertEqual(T.check("kid", AT(3), self.base), 0)          # apps alone never stop a login
+
+    def test_a_blocked_app_is_closed_by_command_or_flatpak_id(self):
+        uid = os.getuid()
+        self.process(101, "/nix/store/abc-steam/bin/steam")
+        self.process(102, "/app/bin/Discord", flatpak="com.discordapp.Discord")
+        self.process(103, "/run/current-system/sw/bin/firefox")
+        found = dict(T.blocked_processes(uid, ["steam", "discord"], self.proc))
+        self.assertEqual(found, {101: "steam", 102: "discord"})
+        self.assertEqual(T.blocked_processes(uid + 1, ["steam"], self.proc), [])   # someone else's processes
+
+    def test_each_minute_closes_them_and_says_why(self):
+        T.set_limits({"login": "kid", "apps": ["steam"]}, PEOPLE, self.base)
+        self.process(201, "/usr/bin/steam")
+        killed = []
+        fake = Fake([{"user": "kid", "uid": os.getuid(), "class": "user"}])
+        done = T.tick(AT(9), self.base, fake, self.proc, lambda pid, sig: killed.append(pid))
+        self.assertEqual(done, [("kid", "closed steam")])
+        self.assertEqual(killed, [201])
+        notices = [c for c in fake.calls if "notify-send" in c]
+        self.assertTrue(any("steam is not allowed" in c[-1] for c in notices))
+        self.assertFalse(os.path.exists(os.path.join(self.base, "used")))   # no time limits: no minutes counted
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -87,7 +87,19 @@ export function limitsText(limits) {
   if (limits.from && limits.to) parts.push(limits.from + "–" + limits.to);
   const m = Number(limits.minutes) || 0;
   if (m > 0) parts.push((m % 60 === 0 ? (m / 60) + " h" : m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min") + " a day");
+  const apps = Array.isArray(limits.apps) ? limits.apps : [];
+  if (apps.length) parts.push("not " + apps.join(", "));
   return parts.join(" · ");
+}
+// "Steam, discord" -> ["discord", "steam"]: the apps a child may not use, as nexus-screen-time checks them.
+export function appList(text) {
+  return [...new Set(String(text || "").toLowerCase().split(/[,\s]+/).filter(Boolean))].sort();
+}
+export function appsProblem(text) {
+  const apps = appList(text);
+  if (apps.length > 30) return "List up to 30 apps.";
+  const bad = apps.find(a => !/^[a-z0-9][a-z0-9._+-]{0,79}$/.test(a));
+  return bad ? bad + " is not an app's name: use names such as steam or discord." : "";
 }
 // What is wrong with a screen time form, or "".
 export function limitsProblem(from, to, minutes) {

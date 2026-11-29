@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 
@@ -118,7 +119,7 @@ Column {
         delegate: SettingRow {
             required property var modelData
             theme: page.theme
-            label: "Version " + modelData.number + (modelData.current ? " · running now" : "")
+            label: I18n.t(modelData.current ? "Version {0} · running now" : "Version {0}", [modelData.number])
             detail: Qt.formatDateTime(modelData.date, "dddd d MMMM yyyy, HH:mm")
         }
     }

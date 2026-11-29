@@ -166,8 +166,7 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "Keyboard shortcuts"; highlighted: page.host.highlight === "shortcuts"
-        detail: "Super+Return terminal · Super+E files · Super+Q close · Super+M maximise · Super+F fullscreen · " +
-                "Super+1–5 workspaces · Super+L lock. The ones below can be changed: choose Change, then press the new keys."
+        detail: "Super+Return terminal · Super+E files · Super+Q close · Super+M maximise · Super+F fullscreen · Super+1–5 workspaces · Super+L lock. The ones below can be changed: choose Change, then press the new keys."
     }
     // Changing one: the next key press with Super, Ctrl or Alt becomes it; Esc cancels.
     readonly property var keyActions: Shortcuts.current(page.desktop.shortcuts)

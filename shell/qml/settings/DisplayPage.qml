@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/displays.mjs" as D
@@ -94,8 +95,7 @@ Column {
     }
     SettingRow {
         theme: page.theme; label: "Variable refresh rate"; highlighted: page.host.highlight === "vrr"
-        detail: "FreeSync or G-Sync on screens that have it: the screen keeps pace with the game, without tearing or stutter. " +
-                "If a screen flickers, choose Off."
+        detail: "FreeSync or G-Sync on screens that have it: the screen keeps pace with the game, without tearing or stutter. If a screen flickers, choose Off."
         Choice { theme: page.theme; name: "Variable refresh rate"; current: page.desktop.vrr
                  options: [{ value: "off", label: "Off" }, { value: "fullscreen", label: "Full-screen games" }, { value: "always", label: "Always" }]
                  onChose: v => page.desktop.set("vrr", v) }
@@ -124,7 +124,7 @@ Column {
     SettingRow {
         visible: page.countdown > 0
         theme: page.theme; label: "Keep this arrangement?"
-        detail: "Going back to the one before in " + page.countdown + " seconds."
+        detail: I18n.t("Going back to the one before in {0} seconds.", [page.countdown])
         Button { theme: page.theme; label: "Keep"; onClicked: page.keep() }
         Button { theme: page.theme; label: "Go back"; onClicked: page.revert() }
     }

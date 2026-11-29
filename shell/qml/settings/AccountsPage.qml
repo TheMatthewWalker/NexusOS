@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/accounts.mjs" as A
@@ -191,7 +192,7 @@ Column {
                 Button { theme: page.theme; visible: page.confirmRemove === modelData.login; label: page.keepFiles ? "Keep their files" : "Delete their files too"
                          onClicked: page.keepFiles = !page.keepFiles }
                 Button { theme: page.theme; visible: page.confirmRemove === modelData.login; label: "Cancel"; onClicked: page.confirmRemove = "" }
-                Button { theme: page.theme; visible: page.confirmRemove === modelData.login; primary: true; danger: true; label: "Remove " + modelData.login
+                Button { theme: page.theme; visible: page.confirmRemove === modelData.login; primary: true; danger: true; label: I18n.t("Remove {0}", [modelData.login])
                          onClicked: page.runAs("nexus-account-manage", "remove", { login: modelData.login, keepFiles: page.keepFiles }) }
             }
         }
@@ -265,16 +266,23 @@ Column {
         limitsFor = person.login;
         const l = person.limits || {};
         limitsFrom.text = l.from || ""; limitsTo.text = l.to || ""; limitsMinutes.text = l.minutes ? String(l.minutes) : "";
+        limitsApps.text = (l.apps || []).join(", ");
     }
     Column {
         visible: page.limitsFor !== ""
         spacing: 8; leftPadding: 4
         Text { width: page.width - 8; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 13; textFormat: Text.PlainText
                text: "Screen time for " + page.limitsFor + ": outside these hours, or once the day's minutes are used, they cannot log in, " +
-                     "and are signed out (with 5 minutes' warning). Leave both empty for no limits." }
+                     "and are signed out (with 5 minutes' warning). Leave both empty for no limits. Apps not allowed are closed, with a notice saying why." }
         TextField { id: limitsFrom; theme: page.theme; label: "From (e.g. 07:00; empty for any time)" }
         TextField { id: limitsTo; theme: page.theme; label: "Until (e.g. 20:00)" }
         TextField { id: limitsMinutes; theme: page.theme; label: "Minutes a day (empty for no daily limit)" }
+        TextField { id: limitsApps; theme: page.theme; label: "Apps not allowed, such as steam, discord (empty for none)" }
+        Text {
+            readonly property string problem: A.appsProblem(limitsApps.text)
+            visible: problem !== ""
+            text: problem; color: page.theme.error; font.pixelSize: 12
+        }
         Text {
             readonly property string problem: A.limitsProblem(limitsFrom.text, limitsTo.text, limitsMinutes.text)
             visible: problem !== ""
@@ -284,9 +292,9 @@ Column {
             spacing: 8
             Button { theme: page.theme; label: "Cancel"; onClicked: page.limitsFor = "" }
             Button { theme: page.theme; primary: true; label: "Save"
-                     enabled: !root.running && A.limitsProblem(limitsFrom.text, limitsTo.text, limitsMinutes.text) === ""
+                     enabled: !root.running && A.limitsProblem(limitsFrom.text, limitsTo.text, limitsMinutes.text) === "" && A.appsProblem(limitsApps.text) === ""
                      onClicked: page.runAs("nexus-account-manage", "limits", { login: page.limitsFor, from: limitsFrom.text, to: limitsTo.text,
-                                                                                minutes: Number(limitsMinutes.text) || 0 }) }
+                                                                                minutes: Number(limitsMinutes.text) || 0, apps: A.appList(limitsApps.text) }) }
         }
     }
     Column {
@@ -395,8 +403,7 @@ Column {
 
     SettingRow {
         theme: page.theme; label: "Cloud drives"; highlighted: page.host.highlight === "clouddrives"
-        detail: "OneDrive, Google Drive, Dropbox or Nextcloud as a folder in your home folder and in Files, as on Windows. " +
-                "Files open from a copy kept on this computer and changes upload by themselves."
+        detail: "OneDrive, Google Drive, Dropbox or Nextcloud as a folder in your home folder and in Files, as on Windows. Files open from a copy kept on this computer and changes upload by themselves."
     }
     Text { visible: page.cloudNote !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
            text: page.cloudNote; color: page.theme.inkSecondary; font.pixelSize: 12; leftPadding: 4 }
@@ -419,7 +426,7 @@ Column {
             model: page.cloudKinds
             delegate: Button {
                 required property var modelData
-                theme: page.theme; label: "Add " + modelData.label; enabled: !cloudRunner.running
+                theme: page.theme; label: I18n.t("Add {0}", [modelData.label]); enabled: !cloudRunner.running
                 onClicked: { page.cloudKind = modelData.kind; cloudName.text = A.freeDriveName(modelData.name, page.drives) }
             }
         }

@@ -77,3 +77,12 @@ test("blocking adult websites is a Guardian change", () => {
   assert.deepEqual(A.familySafePlan(true).changes, [{ option: "nexusos.familySafe.enable", enabled: true }]);
   assert.equal(A.familySafePlan(false).changes[0].enabled, false);
 });
+
+test("apps a child may not use are listed, checked and shown", () => {
+  assert.deepEqual(A.appList("Steam, discord  steam"), ["discord", "steam"]);
+  assert.deepEqual(A.appList(""), []);
+  assert.equal(A.appsProblem("steam, com.valvesoftware.Steam"), "");
+  assert.match(A.appsProblem("rm -rf /"), /is not an app's name/);
+  assert.equal(A.limitsText({ from: "", to: "", minutes: 0, apps: ["steam"] }), "not steam");
+  assert.equal(A.limitsText({ from: "07:00", to: "20:00", minutes: 60, apps: [] }), "07:00–20:00 · 1 h a day");
+});

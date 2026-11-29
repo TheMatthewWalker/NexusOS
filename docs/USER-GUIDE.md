@@ -199,6 +199,8 @@ The manuals are on the computer, with no internet needed: `man ls`, `man 3 print
 
 Everything Nexus does stays on this computer unless you choose otherwise. Settings, Privacy and AI shows what Nexus remembers, how long, and which model answers; a cloud model is used only if you add one. The **Timeline** lists every change Nexus or you made, and most can be undone from there. [Open Privacy and AI](settings:privacy/notes)
 
+**Smart cards** work with a USB card reader: a national ID card, a work or government badge (PIV, CAC) or a signing card. A website that asks for the card's certificate, in Firefox or Chromium, gets it once you type the card's PIN; `pcsc_scan` in a terminal shows what the reader sees.
+
 **Scan for viruses** in Settings, Privacy adds ClamAV (through Guardian) and then checks Downloads, or a folder you choose, when you ask. It never deletes anything: it tells you which files it found, and you remove them in Files. [Open Scan for viruses](settings:privacy/virusscan)
 
 ## When something goes wrong

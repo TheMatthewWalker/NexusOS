@@ -53,6 +53,11 @@ in
       default = true;
       description = "Project tools (direnv, nexus-dev), rootless Docker-compatible containers, SSH keys in the keyring, serial boards.";
     };
+    lowPorts.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Let programs that are not root use ports from 80 up (net.ipv4.ip_unprivileged_port_start), so rootless containers can publish 80 and 443.";
+    };
     virtualMachines.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -125,6 +130,9 @@ in
 
       users.users.${config.nexusos.user}.extraGroups = [ "dialout" ];
     }
+    (lib.mkIf cfg.lowPorts.enable {
+      boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
+    })
     (lib.mkIf cfg.virtualMachines.enable {
       virtualisation.libvirtd.enable = true;
       # The TPM Windows 11 asks for, emulated (swtpm).

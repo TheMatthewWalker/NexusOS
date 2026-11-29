@@ -201,7 +201,7 @@ public static class NexusActions
         new("install_system_software", ActionSafety.System, "Install a NixOS package for every account (Guardian approval).",
             [new("package", "string", "nixpkgs name.", MaxLength: 128)]),
         new("change_system_option", ActionSafety.System,
-            "System option on/off (Guardian approval). openssh is Key-only remote login: explain first.",
+            "Option on/off (Guardian approval). openssh is Key-only: explain first.",
             [new("option", "string", "", Choices: SystemOptionNames.Keys.Order(StringComparer.Ordinal).ToArray(), Aliases: SystemOptionAliases),
              new("enabled", "boolean", "")]),
     ];

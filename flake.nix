@@ -197,6 +197,7 @@
           modules = [{
             nexusos.secureBoot.enable = true;
             nexusos.developer.virtualMachines.enable = true;
+            nexusos.developer.lowPorts.enable = true;
             nexusos.power.chargeLimit.enable = true;
             nexusos.sharing.enable = true;
             nexusos.fingerprint.enable = true;

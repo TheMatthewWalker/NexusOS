@@ -18,6 +18,14 @@ export function keys(text) {
   return out;
 }
 
+// Ports 80 and 443 for programs that are not root (rootless containers publishing a web server).
+export function lowPortsPlan(on) {
+  return { description: on ? "Let containers and programs that are not root use ports 80 and 443" : "Keep ports below 1024 for the system",
+           changes: [{ option: "nexusos.developer.lowPorts.enable", enabled: !!on }] };
+}
+// cat /proc/sys/net/ipv4/ip_unprivileged_port_start: on when 80 or lower.
+export function lowPortsOn(text) { const n = parseInt(String(text || "").trim(), 10); return Number.isFinite(n) && n <= 80 }
+
 export const LANGUAGES = ["python", "node", "rust", "go", "java", "dotnet", "c"];
 export function initCommand(lang) { return LANGUAGES.includes(lang) ? "nexus-dev init " + lang : "" }
 

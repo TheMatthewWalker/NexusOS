@@ -48,5 +48,5 @@ public sealed class GuardianSchemaVectorTests
 
     [Fact]
     public void SchemaLoadsAllOptions() =>
-        Assert.Equal(20, GuardianSchema.Options.Count);
+        Assert.Equal(21, GuardianSchema.Options.Count);
 }

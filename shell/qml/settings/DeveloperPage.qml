@@ -102,6 +102,15 @@ Column {
         theme: page.theme; label: "Containers"; highlighted: page.host.highlight === "containers"
         detail: "docker and docker compose work, on Podman: containers run as you, with no service running as root. Dev Containers in VS Code use the same."
     }
+    property bool lowPortsOn: false
+    Process { running: true; command: ["cat", "/proc/sys/net/ipv4/ip_unprivileged_port_start"]
+              stdout: StdioCollector { onStreamFinished: page.lowPortsOn = D.lowPortsOn(text) } }
+    SettingRow {
+        theme: page.theme; label: "Ports 80 and 443 for containers"; highlighted: page.host.highlight === "lowports"
+        detail: page.lowPortsOn ? "On: containers and your own programs can listen on 80 and 443, as docker run -p 80:80 expects."
+                                : "Ports below 1024 are for the system, so a rootless container cannot publish 80 or 443. Turning this on allows them from 80 up."
+        Button { theme: page.theme; label: page.lowPortsOn ? "Turn off…" : "Turn on…"; onClicked: page.host.proposeSystem(D.lowPortsPlan(!page.lowPortsOn)) }
+    }
     SettingRow {
         theme: page.theme; label: "Boards and phones"; highlighted: page.host.highlight === "boards"
         detail: "Arduino, ESP32, Raspberry Pi Pico and other USB serial boards can be programmed without a password; adb and fastboot are installed for Android phones."

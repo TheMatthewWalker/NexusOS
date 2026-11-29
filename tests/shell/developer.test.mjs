@@ -41,3 +41,10 @@ test("a git identity is checked before it is set", () => {
   assert.match(D.identityProblem("Ada <x>", "ada@example.com"), /angle/);
   assert.match(D.identityProblem("Ada", "not an email"), /email/);
 });
+
+test("ports 80 and 443 for rootless containers are a Guardian change, read from the kernel", () => {
+  assert.deepEqual(D.lowPortsPlan(true).changes, [{ option: "nexusos.developer.lowPorts.enable", enabled: true }]);
+  assert.equal(D.lowPortsOn("80\n"), true);
+  assert.equal(D.lowPortsOn("1024"), false);
+  assert.equal(D.lowPortsOn(""), false);
+});

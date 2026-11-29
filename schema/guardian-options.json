@@ -42,6 +42,11 @@
       "risk": "review",
       "summary": "Virtual machines: KVM with libvirt, QEMU and virt-manager"
     },
+    "nexusos.developer.lowPorts.enable": {
+      "type": "bool",
+      "risk": "review",
+      "summary": "Let containers and programs that are not root use ports 80 and 443"
+    },
     "nexusos.power.chargeLimit.enable": {
       "type": "bool",
       "risk": "review",

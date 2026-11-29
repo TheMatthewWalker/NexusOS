@@ -573,5 +573,8 @@
   "Nothing is listening for connections.": "Nada está esperando conexiones.",
   "What is waiting for connections, such as a development server or database. The firewall still decides what other computers reach.": "Lo que espera conexiones, como un servidor de desarrollo o una base de datos. El cortafuegos sigue decidiendo a qué llegan otros equipos.",
   "Git asks for a name and email before the first commit. Set them once here.": "Git pide un nombre y un correo antes del primer commit. Configúralos aquí una vez.",
-  "Stop": "Detener"
+  "Stop": "Detener",
+  "Ports 80 and 443 for containers": "Puertos 80 y 443 para contenedores",
+  "On: containers and your own programs can listen on 80 and 443, as docker run -p 80:80 expects.": "Activado: los contenedores y tus propios programas pueden escuchar en 80 y 443, como espera docker run -p 80:80.",
+  "Ports below 1024 are for the system, so a rootless container cannot publish 80 or 443. Turning this on allows them from 80 up.": "Los puertos por debajo de 1024 son del sistema, así que un contenedor sin root no puede publicar el 80 ni el 443. Al activarlo se permiten desde el 80."
 }

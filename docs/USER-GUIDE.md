@@ -193,6 +193,8 @@ Settings, Developer has your SSH keys (create one and copy it for GitHub, GitLab
 
 The usual tools are there: `rg` (ripgrep), `fd`, `jq`, `yq`, `bat`, `fzf`, `btop`, `tmux`, `lazygit`, `gh` and `glab`, `http` (HTTPie), `shellcheck`, and `delta`, which git uses to show diffs. For a command that is not installed, the terminal says which package has it, and `, name` runs it once without installing anything (for example `, cowsay hello`); the list of commands is downloaded once a week. `mkcert -install` then `mkcert localhost` gives a development server HTTPS that browsers trust. JetBrains Mono and Fira Code are installed for code.
 
+A rootless container cannot publish ports 80 or 443 (`docker run -p 80:80`) until **Ports 80 and 443 for containers** is turned on in Settings, Developer (through Guardian). The Coding bundle in Apps adds Podman Desktop, DBeaver for databases and Bruno for web APIs.
+
 Settings, Developer also sets **your name in commits** (git's name and email), and shows the **ports in use**: what is listening, such as a development server on 3000 or a database on 5432, whether only this computer can reach it, and a Stop button for your own. [Open Ports in use](settings:developer/ports)
 
 The manuals are on the computer, with no internet needed: `man ls`, `man 3 printf` for the C library, `man 1p cd` for POSIX, and `man -k word` (or `apropos word`) to search them all.

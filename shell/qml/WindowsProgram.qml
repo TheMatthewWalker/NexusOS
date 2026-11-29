@@ -14,7 +14,7 @@ NexusWindow {
     property var bridge
     signal getApps(var list)
     signal askNexus(string text)
-    title: "Windows program"
+    title: I18n.t("Windows program")
     visible: false
     implicitWidth: 560; implicitHeight: 360
     color: "#05071A"
@@ -72,7 +72,7 @@ NexusWindow {
         }
         Text {
             width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 12
-            text: "To try the Windows program itself: Bottles runs many Windows programs (with Wine). Get Bottles, make a bottle, choose Run Executable and pick this file (its location is copied when you press the button). Games are best in Steam or Heroic."
+            text: I18n.t("To try the Windows program itself: Bottles runs many Windows programs (with Wine). Get Bottles, make a bottle, choose Run Executable and pick this file (its location is copied when you press the button). Games are best in Steam or Heroic.")
         }
         Row {
             spacing: 8

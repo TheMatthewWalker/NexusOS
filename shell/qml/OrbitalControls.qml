@@ -128,7 +128,7 @@ PanelWindow {
                 anchors.centerIn: parent; spacing: 2
                 Image { anchors.horizontalCenter: parent.horizontalCenter; width: 22; height: 22; sourceSize: Qt.size(44, 44)
                         source: "icons/settings.svg" }
-                Text { text: "Settings"; color: win.theme.ink; font.pixelSize: 12; font.weight: 600 }
+                Text { text: I18n.t("Settings"); color: win.theme.ink; font.pixelSize: 12; font.weight: 600 }
             }
             HoverHandler { id: centreHover; cursorShape: Qt.PointingHandCursor
                            onHoveredChanged: if (hovered) win.focusId = "" }
@@ -168,7 +168,7 @@ PanelWindow {
                     text: win.focusPlanet ? win.focusPlanet.sentence : "Hover a planet to see how it is; click it to change it."
                     color: win.theme.inkSecondary; font.pixelSize: 13
                 }
-                Text { visible: !!win.focusPlanet; text: "Click to open its settings"; color: win.theme.focus; font.pixelSize: 12 }
+                Text { visible: !!win.focusPlanet; text: I18n.t("Click to open its settings"); color: win.theme.focus; font.pixelSize: 12 }
             }
         }
     }

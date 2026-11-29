@@ -15,7 +15,7 @@ NexusWindow {
     property var theme
     property var bridge
     signal chooseFolders()
-    title: "Search"
+    title: I18n.t("Search")
     visible: false
     implicitWidth: 860; implicitHeight: 660
     minimumSize: Qt.size(640, 480)
@@ -134,7 +134,7 @@ NexusWindow {
                 x: 52; width: parent.width - 72; anchors.verticalCenter: parent.verticalCenter
                 color: win.theme.ink; font.pixelSize: 17; clip: true
                 Text { visible: !field.text; color: win.theme.inkSecondary; font.pixelSize: 17
-                       text: "Search your files, e.g. the spreadsheet with supplier prices" }
+                       text: I18n.t("Search your files, e.g. the spreadsheet with supplier prices") }
                 onTextEdited: typing.restart()
                 onAccepted: { typing.stop(); win.search(text) }
                 Keys.onEscapePressed: { if (text) text = ""; else win.visible = false }
@@ -179,9 +179,9 @@ NexusWindow {
         visible: !!win.status && win.status.sources.length === 0
         anchors.centerIn: parent; width: Math.min(460, parent.width - 80); spacing: 12
         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-               text: "No folders are searched yet"; color: win.theme.ink; font.pixelSize: 17; font.weight: 600 }
+               text: I18n.t("No folders are searched yet"); color: win.theme.ink; font.pixelSize: 17; font.weight: 600 }
         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-               text: "Choose which folders Nexus may search, such as Documents. Nothing outside them is read, and the index stays on this computer."
+               text: I18n.t("Choose which folders Nexus may search, such as Documents. Nothing outside them is read, and the index stays on this computer.")
                color: win.theme.inkSecondary; font.pixelSize: 13 }
         Button { anchors.horizontalCenter: parent.horizontalCenter; theme: win.theme; primary: true; label: "Choose folders"
                  onClicked: win.chooseFolders() }
@@ -256,7 +256,7 @@ NexusWindow {
         }
         Text {
             anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
-            text: "Choose what is searched"; color: linkHover.hovered ? "#B7CAFF" : "#86A8FF"; font.pixelSize: 12
+            text: I18n.t("Choose what is searched"); color: linkHover.hovered ? "#B7CAFF" : "#86A8FF"; font.pixelSize: 12
             HoverHandler { id: linkHover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: win.chooseFolders() }
             Accessible.role: Accessible.Link

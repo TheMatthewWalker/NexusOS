@@ -264,7 +264,7 @@ PanelWindow {
             }
         }
     }
-    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 64; text: "Workspaces · Super + Tab"; color: ov.theme.inkSecondary; font.pixelSize: 13 }
+    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 64; text: I18n.t("Workspaces · Super + Tab"); color: ov.theme.inkSecondary; font.pixelSize: 13 }
 
     // Orbit rings and the core.
     Shape {
@@ -297,7 +297,7 @@ PanelWindow {
     }
     Column {
         x: ov.cx - width / 2; y: ov.cy + 84; spacing: 2
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Nexus"; color: ov.theme.ink; font.pixelSize: 17; font.weight: 500 }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t("Nexus"); color: ov.theme.ink; font.pixelSize: 17; font.weight: 500 }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter; color: ov.theme.inkSecondary; font.pixelSize: 12
             text: {
@@ -372,7 +372,7 @@ PanelWindow {
                            color: ov.theme.inkSecondary; font.pixelSize: 12 }
                 }
                 Text { visible: !!cardItem.ws && ov.windowsOf(cardItem.ws).length === 0; anchors.centerIn: parent
-                       text: "Empty"; color: ov.theme.muted; font.pixelSize: 12 }
+                       text: I18n.t("Empty"); color: ov.theme.muted; font.pixelSize: 12 }
                 Repeater {
                     model: cardItem.ws ? ov.windowsOf(cardItem.ws) : []
                     delegate: Rectangle {
@@ -474,7 +474,7 @@ PanelWindow {
         width: newLabel.implicitWidth + 32; height: 40; radius: 12
         color: newHover.hovered ? Qt.rgba(0.49, 0.42, 1.0, 0.18) : "transparent"
         border.color: "#3A4C80"
-        Text { id: newLabel; anchors.centerIn: parent; text: "+ New workspace"; color: ov.theme.inkSecondary; font.pixelSize: 13 }
+        Text { id: newLabel; anchors.centerIn: parent; text: I18n.t("+ New workspace"); color: ov.theme.inkSecondary; font.pixelSize: 13 }
         HoverHandler { id: newHover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: ov.newWorkspace() }
         Accessible.role: Accessible.Button
@@ -587,7 +587,7 @@ PanelWindow {
             id: search
             x: 50; width: parent.width - 70; anchors.verticalCenter: parent.verticalCenter
             color: ov.theme.ink; font.pixelSize: 15; clip: true
-            Text { visible: !search.text; text: "Search windows and workspaces, e.g. open my dissertation"; color: ov.theme.inkSecondary; font.pixelSize: 15 }
+            Text { visible: !search.text; text: I18n.t("Search windows and workspaces, e.g. open my dissertation"); color: ov.theme.inkSecondary; font.pixelSize: 15 }
             Keys.onEscapePressed: { if (text) text = ""; else if (ov.detailOpen) { ov.selected = 0; ov.selectedSaved = "" } else ov.hide() }
             onAccepted: {
                 const first = ov.cards.find(c => ov.matches(c));

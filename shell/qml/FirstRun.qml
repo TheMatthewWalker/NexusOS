@@ -26,7 +26,7 @@ NexusWindow {
     signal moveIn()
     // The system items as one plan, for the approval dialog (Core's /guardian/preview answer).
     signal proposeSystem(var plan)
-    title: "Welcome"
+    title: I18n.t("Welcome")
     visible: false
     implicitWidth: 1100; implicitHeight: 780
     minimumSize: Qt.size(860, 640)
@@ -265,7 +265,7 @@ NexusWindow {
                     id: words
                     x: 20; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter
                     color: win.theme.ink; font.pixelSize: 14; clip: true
-                    Text { visible: !words.text; text: "Or say it in your own words, then press Enter"; color: win.theme.inkSecondary; font.pixelSize: 14 }
+                    Text { visible: !words.text; text: I18n.t("Or say it in your own words, then press Enter"); color: win.theme.inkSecondary; font.pixelSize: 14 }
                     onAccepted: win.describe(text)
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Or say it in your own words"
@@ -274,7 +274,7 @@ NexusWindow {
             Text {
                 visible: win.step === "choose" && words.text !== "" && win.matchedWords.length === 0 && words.activeFocus === false
                 width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-                text: "None of the bundles matched those words. Pick a chip above instead."; color: win.theme.inkSecondary; font.pixelSize: 12
+                text: I18n.t("None of the bundles matched those words. Pick a chip above instead."); color: win.theme.inkSecondary; font.pixelSize: 12
             }
 
             // What the chosen bundles add up to; anything can be removed.
@@ -290,7 +290,7 @@ NexusWindow {
                         Column {
                             id: heading
                             spacing: 4
-                            Text { text: "NEXUS SUGGESTS"; color: win.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
+                            Text { text: I18n.t("NEXUS SUGGESTS"); color: win.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
                             Text { text: win.labels.join(" + ") + " setup"; color: win.theme.ink; font.pixelSize: 19; font.weight: 600 }
                         }
                         Text {
@@ -315,7 +315,7 @@ NexusWindow {
                                     extra: win.installedIds.includes(modelData.flathub) ? " · already installed" : ""
                                 }
                             }
-                            Text { visible: win.plan.apps.length === 0; text: "None"; color: win.theme.muted; font.pixelSize: 13 }
+                            Text { visible: win.plan.apps.length === 0; text: I18n.t("None"); color: win.theme.muted; font.pixelSize: 13 }
                         }
                         Column {
                             width: (parent.width - 20) / 2; spacing: 6
@@ -324,7 +324,7 @@ NexusWindow {
                                 model: win.plan.settings
                                 delegate: Item_ { required property var modelData; width: parent.width; item: modelData; dot: "#FFA65C" }
                             }
-                            Text { visible: win.plan.settings.length === 0; text: "No changes"; color: win.theme.muted; font.pixelSize: 13 }
+                            Text { visible: win.plan.settings.length === 0; text: I18n.t("No changes"); color: win.theme.muted; font.pixelSize: 13 }
                             Text { visible: win.plan.system.length > 0; topPadding: 8; bottomPadding: 2
                                    text: "For every account · needs approval · " + win.plan.system.length; color: win.theme.inkSecondary; font.pixelSize: 12 }
                             Repeater {
@@ -346,7 +346,7 @@ NexusWindow {
                                       : "Apps install for you only, with no password."
                             }
                             Text { width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 12
-                                   text: "Settings can be undone from Timeline; apps can be removed in Apps." }
+                                   text: I18n.t("Settings can be undone from Timeline; apps can be removed in Apps.") }
                         }
                         Row {
                             id: actions
@@ -405,7 +405,7 @@ NexusWindow {
                         Text {
                             id: moveInText
                             anchors.verticalCenter: parent.verticalCenter; width: parent.width - doneRow.width - 20; wrapMode: Text.Wrap
-                            text: "Coming from Windows or a Mac? Nexus can copy your documents and photos from the old drive."
+                            text: I18n.t("Coming from Windows or a Mac? Nexus can copy your documents and photos from the old drive.")
                             color: win.theme.inkSecondary; font.pixelSize: 13
                         }
                         Row {

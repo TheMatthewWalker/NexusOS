@@ -564,5 +564,8 @@
   "Add {0}": "Ajouter {0}",
   "Delete {0}": "Supprimer {0}",
   "Version {0}": "Version {0}",
-  "Version {0} · running now": "Version {0} · en cours"
+  "Version {0} · running now": "Version {0} · en cours",
+  "Empty old items from the trash": "Vider les anciens éléments de la corbeille",
+  "On: each day, what has been in the trash for more than 30 days is removed for good.": "Activé : chaque jour, ce qui est dans la corbeille depuis plus de 30 jours est supprimé définitivement.",
+  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Chaque jour, supprimer ce qui est dans la corbeille depuis plus de 30 jours, comme l'Assistant de stockage de Windows."
 }

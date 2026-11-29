@@ -181,6 +181,8 @@ Settings, Updates shows NexusOS's updates and lets you check now. The **channel*
 
 Settings, Storage shows how full the disk is and what uses it. Emptying the trash, clearing apps' caches and removing system versions older than two weeks make room without touching your files. [Open Storage](settings:storage/storage)
 
+**Empty old items from the trash**, in Settings, Storage, removes what has been in the trash for more than 30 days, once a day, as Windows' Storage Sense does; it is off until you turn it on. [Open it](settings:storage/tidytrash)
+
 ## Secure Boot
 
 Secure Boot makes the computer start only software signed with trusted keys. NexusOS uses keys made on your own computer. Turning it on takes a few steps, each explained in Settings, About: approve the change, clear the keys in the firmware settings (Setup Mode), put this computer's keys in, and switch Secure Boot on in the firmware. Microsoft's keys stay, so Windows still starts beside NexusOS. [Open Secure Boot](settings:about/secureboot)
@@ -198,6 +200,8 @@ The manuals are on the computer, with no internet needed: `man ls`, `man 3 print
 **App permissions**, in Settings, Privacy and AI, show what each app from Flathub may reach (the internet, your files, the camera and devices, running in the background) and let you turn each off, for you only. [Open App permissions](settings:privacy/permissions)
 
 Everything Nexus does stays on this computer unless you choose otherwise. Settings, Privacy and AI shows what Nexus remembers, how long, and which model answers; a cloud model is used only if you add one. The **Timeline** lists every change Nexus or you made, and most can be undone from there. [Open Privacy and AI](settings:privacy/notes)
+
+**Smart cards** work with a USB card reader: a national ID card, a work or government badge (PIV, CAC) or a signing card. A website that asks for the card's certificate, in Firefox or Chromium, gets it once you type the card's PIN; `pcsc_scan` in a terminal shows what the reader sees.
 
 **Scan for viruses** in Settings, Privacy adds ClamAV (through Guardian) and then checks Downloads, or a folder you choose, when you ask. It never deletes anything: it tells you which files it found, and you remove them in Files. [Open Scan for viruses](settings:privacy/virusscan)
 

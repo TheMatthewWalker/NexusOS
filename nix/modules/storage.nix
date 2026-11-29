@@ -13,7 +13,7 @@ let
     mkdir -p $out/bin
     cat > $out/bin/nexus-storage <<EOF
     #!${pkgs.runtimeShell}
-    case "\''${1:-}" in report|empty-trash|clear-cache) ;; *) echo '{"error": "Not an operation"}'; exit 2 ;; esac
+    case "\''${1:-}" in report|empty-trash|clear-cache|tidy-trash) ;; *) echo '{"error": "Not an operation"}'; exit 2 ;; esac
     export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:\$PATH
     exec ${python} ${storage} "\$1"
     EOF
@@ -51,5 +51,15 @@ in
   config = {
     security.polkit.enable = true;
     environment.systemPackages = [ commands policy ];
+    # Each day, the trash's items older than 30 days go, for those who turned it on in Settings, Storage.
+    systemd.user.services.nexus-tidy-trash = {
+      description = "Remove what has been in the trash for more than 30 days";
+      unitConfig.ConditionPathExists = "%h/.config/nexusos/tidy-trash";
+      serviceConfig = { Type = "oneshot"; Nice = 10; IOSchedulingClass = "idle"; ExecStart = "${commands}/bin/nexus-storage tidy-trash"; };
+    };
+    systemd.user.timers.nexus-tidy-trash = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = { OnStartupSec = "10min"; OnUnitActiveSec = "1d"; Persistent = true; RandomizedDelaySec = "30min"; };
+    };
   };
 }

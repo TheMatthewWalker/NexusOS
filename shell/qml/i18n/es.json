@@ -564,5 +564,8 @@
   "Add {0}": "Añadir {0}",
   "Delete {0}": "Borrar {0}",
   "Version {0}": "Versión {0}",
-  "Version {0} · running now": "Versión {0} · en uso ahora"
+  "Version {0} · running now": "Versión {0} · en uso ahora",
+  "Empty old items from the trash": "Vaciar los elementos antiguos de la papelera",
+  "On: each day, what has been in the trash for more than 30 days is removed for good.": "Activado: cada día se borra definitivamente lo que lleva más de 30 días en la papelera.",
+  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Cada día, borra lo que lleva más de 30 días en la papelera, como el Sensor de almacenamiento de Windows."
 }

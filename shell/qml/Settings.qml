@@ -223,6 +223,7 @@ NexusWindow {
         ["defaults", "widevine", "Netflix and Spotify in Chromium", "netflix spotify disney drm widevine protected video chromium chrome streaming"],
         ["defaults", "startup", "Startup apps", "startup apps login autostart start with computer boot launch at login"],
         ["storage", "storage", "Storage", "storage disk space full free clean up delete large files"],
+        ["storage", "tidytrash", "Empty old items from the trash", "storage sense trash recycle bin old automatic empty clean 30 days"],
         ["storage", "trash", "Empty the trash", "trash bin recycle empty deleted files"],
         ["storage", "caches", "Clear caches", "cache caches clear temporary files"],
         ["storage", "systemversions", "Earlier system versions", "old versions generations garbage collect clean nix store free space"],

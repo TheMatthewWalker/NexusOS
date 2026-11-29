@@ -4,6 +4,8 @@
   nexus-storage report         the disk, and how much each kind of file uses (JSON)
   nexus-storage empty-trash    empty the trash
   nexus-storage clear-cache    remove what apps keep in ~/.cache (they make it again when needed)
+  nexus-storage tidy-trash     remove what went in the trash more than 30 days ago (each day, when
+                               ~/.config/nexusos/tidy-trash exists: Settings, Storage, as Storage Sense)
   nexus-storage clean-system   (root, through pkexec: nexus-storage-clean) remove system versions
                                older than two weeks (the one running and the two before it stay)
                                and apps' unused runtimes, then free the space they used
@@ -101,6 +103,57 @@ def empty_trash():
     return {"message": "The trash is empty.", "freedBytes": freed}
 
 
+TIDY_DAYS = 30
+
+
+def remove(entry):
+    """Delete a file or folder, returning the space it used."""
+    try:
+        if entry.is_dir() and not entry.is_symlink():
+            freed = sum(f.stat().st_blocks * 512 for f in entry.rglob("*") if f.is_file() and not f.is_symlink())
+            shutil.rmtree(entry, ignore_errors=True)
+            return freed
+        freed = entry.lstat().st_blocks * 512
+        entry.unlink()
+        return freed
+    except OSError:
+        return 0
+
+
+def deleted_at(info):
+    """When a .trashinfo says its file went in the trash (seconds), or None."""
+    import datetime
+    try:
+        for line in info.read_text(errors="replace").splitlines():
+            if line.startswith("DeletionDate="):
+                return datetime.datetime.fromisoformat(line.split("=", 1)[1].strip()).timestamp()
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def tidy_trash(days=TIDY_DAYS, now=None, trash=None):
+    """Remove what went in the trash more than `days` ago; anything newer, or undated, stays."""
+    trash = Path(trash or TRASH)
+    now = time.time() if now is None else now
+    freed, count = 0, 0
+    info_dir = trash / "info"
+    if info_dir.is_dir():
+        for info in info_dir.glob("*.trashinfo"):
+            when = deleted_at(info)
+            if when is None or now - when < days * 86400:
+                continue
+            name = info.name[:-len(".trashinfo")]
+            target = trash / "files" / name
+            if "/" in name or name in ("", ".", ".."):
+                continue
+            freed += remove(target) if target.exists() or target.is_symlink() else 0
+            freed += remove(info)
+            count += 1
+    return {"message": f"{count} item{'s' if count != 1 else ''} older than {days} days removed from the trash.",
+            "freedBytes": freed, "removed": count}
+
+
 def clear_cache():
     freed = empty_dir(CACHE, keep=KEEP_CACHE)
     return {"message": "Caches cleared. Apps make what they need again as you use them.", "freedBytes": freed}
@@ -139,7 +192,8 @@ def clean_system(runner=run):
 
 
 def main(argv):
-    ops = {"report": report, "empty-trash": empty_trash, "clear-cache": clear_cache, "clean-system": clean_system}
+    ops = {"report": report, "empty-trash": empty_trash, "clear-cache": clear_cache, "clean-system": clean_system,
+           "tidy-trash": tidy_trash}
     if len(argv) != 1 or argv[0] not in ops:
         print(json.dumps({"error": "Use: " + ", ".join(ops)}))
         return 2

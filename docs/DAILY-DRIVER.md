@@ -72,7 +72,7 @@ the owner agrees it is ready.**
 
 | Item | P | Status | Notes |
 |---|---|---|---|
-| File manager with thumbnails, drives, trash | P1 | ✅ | Thunar |
+| File manager with thumbnails, drives, trash | P1 | ✅ | Thunar; old trash emptied by itself after 30 days if you choose, as Storage Sense (0.23) |
 | USB drives open by themselves; NTFS and exFAT | P1 | ✅ | NTFS and exFAT support (0.2); check on hardware |
 | BitLocker drives (read Windows encrypted drives) | P2 | ✅ | Bring my stuff over unlocks BitLocker and LUKS drives with the password or recovery key, read-only (0.9) |
 | Network shares: Windows (SMB) and NAS; browse and connect | P1 | ✅ | Settings, Network: type \\\\server\\share or browse (0.3) |
@@ -178,6 +178,7 @@ the owner agrees it is ready.**
 | Camera, microphone and screen-sharing in use: indicators | P1 | ✅ | Top bar, with the app's name (0.3) |
 | App permissions (Flatpak: files, camera, location) | P2 | ✅ | Settings, Privacy: internet, files, devices, camera, background (0.4); location later |
 | Passkeys and security keys (FIDO2, YubiKey) | P2 | 🟡 | libfido2's udev rules (0.4); check with a real key |
+| Smart cards: national ID cards, work badges (PIV/CAC), signing cards | P2 | ✅ | pcscd and OpenSC, registered with Firefox (policy) and Chromium (p11-kit) (0.23); check with a real reader |
 | Password manager | P2 | ✅ | Browsers' own; Bitwarden and KeePassXC in the Browsing bundle (0.15) |
 | Malware scanning of downloads (optional) | P3 | ✅ | Settings, Privacy through Guardian: ClamAV on demand for Downloads or a folder, definitions by freshclam; nothing deleted (0.12) |
 

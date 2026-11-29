@@ -92,6 +92,20 @@ Column {
         detail: "Files you deleted stay in the trash until it is emptied."
         Button { theme: page.theme; label: "Empty"; onClicked: page.work(["nexus-storage", "empty-trash"], "Emptying the trash…") }
     }
+    // Storage Sense: the trash's items older than 30 days go each day (nexus-tidy-trash, a user timer).
+    readonly property string tidyFlag: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/nexusos/tidy-trash"
+    property bool tidyOn: false
+    Process { id: tidyRead; running: true; command: ["test", "-e", page.tidyFlag]; onExited: (code) => page.tidyOn = code === 0 }
+    Process { id: tidyWrite; onExited: tidyRead.running = true }
+    SettingRow {
+        theme: page.theme; label: "Empty old items from the trash"; highlighted: page.host.highlight === "tidytrash"
+        detail: page.tidyOn ? "On: each day, what has been in the trash for more than 30 days is removed for good."
+                            : "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense."
+        Switch { theme: page.theme; name: "Empty old items from the trash"; checked: page.tidyOn
+                 onToggled: { tidyWrite.command = page.tidyOn ? ["rm", "-f", page.tidyFlag]
+                                                              : ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && touch \"$1\"", "sh", page.tidyFlag];
+                              tidyWrite.running = true } }
+    }
     SettingRow {
         theme: page.theme; label: "Clear caches"; highlighted: page.host.highlight === "caches"
         detail: "Copies apps keep to be faster (web pages, thumbnails). Nothing of yours; apps make them again as needed."

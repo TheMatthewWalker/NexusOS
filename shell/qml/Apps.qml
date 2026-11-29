@@ -27,7 +27,7 @@ NexusWindow {
     id: win
     property var theme
     property var bridge
-    title: "Apps"
+    title: I18n.t("Apps")
     visible: false
     implicitWidth: 1040; implicitHeight: 720
     minimumSize: Qt.size(760, 560)
@@ -428,7 +428,7 @@ NexusWindow {
         spacing: 16
         Row {
             width: parent.width; spacing: 16
-            Text { text: "Apps"; color: win.theme.ink; font.pixelSize: 26; font.weight: 600; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: I18n.t("Apps"); color: win.theme.ink; font.pixelSize: 26; font.weight: 600; anchors.verticalCenter: parent.verticalCenter }
             Choice {
                 theme: win.theme; name: "Show"; current: win.tab; anchors.verticalCenter: parent.verticalCenter
                 options: [{ value: "all", label: "All apps" }, { value: "get", label: "Get apps" }, { value: "try", label: "System apps" },
@@ -614,11 +614,11 @@ NexusWindow {
                     Rectangle {
                         visible: trial.running
                         width: trialTag.implicitWidth + 20; height: 24; radius: 12; color: "#2A1A0C"; border.color: "#FFA65C"
-                        Text { id: trialTag; anchors.centerIn: parent; text: "Trial"; color: "#FFC48F"; font.pixelSize: 12; font.weight: 500 }
+                        Text { id: trialTag; anchors.centerIn: parent; text: I18n.t("Trial"); color: "#FFC48F"; font.pixelSize: 12; font.weight: 500 }
                     }
                     Text { anchors.verticalCenter: parent.verticalCenter; text: win.trialName(win.trialAttr); color: win.theme.ink; font.pixelSize: 14; font.weight: 500 }
                     Text { anchors.verticalCenter: parent.verticalCenter; visible: trial.running
-                           text: "Sandboxed · throwaway home folder"; color: win.theme.inkSecondary; font.pixelSize: 12 }
+                           text: I18n.t("Sandboxed · throwaway home folder"); color: win.theme.inkSecondary; font.pixelSize: 12 }
                 }
                 Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
                        text: win.trialNote; color: win.theme.inkSecondary; font.pixelSize: 12 }
@@ -695,7 +695,7 @@ NexusWindow {
                              onClicked: win.addWebApp(win.webNameText, win.webUrlText) }
                 }
             }
-            Text { visible: win.webApps.length > 0; text: "Your web apps"; color: win.theme.ink; font.pixelSize: 15; font.weight: 600; topPadding: 6 }
+            Text { visible: win.webApps.length > 0; text: I18n.t("Your web apps"); color: win.theme.ink; font.pixelSize: 15; font.weight: 600; topPadding: 6 }
             Repeater {
                 model: win.webApps
                 delegate: SettingRow {
@@ -709,7 +709,7 @@ NexusWindow {
                     }
                 }
             }
-            Text { text: "Suggestions"; color: win.theme.ink; font.pixelSize: 15; font.weight: 600; topPadding: 6 }
+            Text { text: I18n.t("Suggestions"); color: win.theme.ink; font.pixelSize: 15; font.weight: 600; topPadding: 6 }
             Repeater {
                 model: Web.presets
                 delegate: SettingRow {
@@ -763,7 +763,7 @@ NexusWindow {
                         x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter
                         color: win.theme.ink; font.pixelSize: 13; clip: true
                         validator: RegularExpressionValidator { regularExpression: /[a-z0-9][a-z0-9+.-]{0,99}/ }
-                        Text { visible: !aptName.text; text: "package, e.g. htop"; color: win.theme.inkSecondary; font.pixelSize: 13 }
+                        Text { visible: !aptName.text; text: I18n.t("package, e.g. htop"); color: win.theme.inkSecondary; font.pixelSize: 13 }
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "apt package name"
                     }

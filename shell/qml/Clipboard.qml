@@ -12,7 +12,7 @@ import "lib/pickers.mjs" as P
 NexusWindow {
     id: win
     property var theme
-    title: "Clipboard"
+    title: I18n.t("Clipboard")
     visible: false
     implicitWidth: 520; implicitHeight: 560
     color: "#05071A"
@@ -42,7 +42,7 @@ NexusWindow {
                         width: 360; onTextChanged: win.query = text; onAccepted: if (win.shown.length) win.choose(win.shown[0].id) }
             Button { anchors.bottom: parent.bottom; theme: win.theme; label: "Clear"; onClicked: wiper.running = true }
         }
-        Text { visible: win.items.length === 0; text: "Nothing copied yet. What you copy shows here, newest first."
+        Text { visible: win.items.length === 0; text: I18n.t("Nothing copied yet. What you copy shows here, newest first.")
                color: win.theme.inkSecondary; font.pixelSize: 13; width: parent.width; wrapMode: Text.Wrap }
         ListView {
             width: parent.width; height: parent.height - y; clip: true; spacing: 4

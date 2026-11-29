@@ -19,7 +19,7 @@ NexusWindow {
     property var bridge
     signal switchToCode()
     signal useAsWallpaper(string path)
-    title: "Images"
+    title: I18n.t("Images")
     visible: false
     implicitWidth: 1240; implicitHeight: 800
     minimumSize: Qt.size(960, 640)
@@ -186,7 +186,7 @@ NexusWindow {
                 id: prompt
                 x: 18; width: parent.width - genButton.width - 40; anchors.verticalCenter: parent.verticalCenter
                 color: win.theme.ink; font.pixelSize: 15; clip: true
-                Text { visible: !prompt.text; text: "Describe the image, e.g. a lighthouse on a cliff at dusk"
+                Text { visible: !prompt.text; text: I18n.t("Describe the image, e.g. a lighthouse on a cliff at dusk")
                        color: win.theme.inkSecondary; font.pixelSize: 15 }
                 onAccepted: win.generate(text)
                 Accessible.role: Accessible.EditableText
@@ -217,7 +217,7 @@ NexusWindow {
                      options: [{ value: "gallery", label: "Gallery" }, { value: "orbit", label: "Orbit" }]
                      onChose: v => win.setView(v) }
             Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 16; font.pixelSize: 12; color: win.theme.focus
-                   text: "Code"; TapHandler { onTapped: win.switchToCode() } }
+                   text: I18n.t("Code"); TapHandler { onTapped: win.switchToCode() } }
         }
         Text {
             visible: win.error !== "" || (win.status && !win.status.model)
@@ -246,7 +246,7 @@ NexusWindow {
         Text {
             visible: results.shown.length === 0
             anchors.centerIn: parent; color: win.theme.inkSecondary; font.pixelSize: 14
-            text: "Your images appear here."
+            text: I18n.t("Your images appear here.")
         }
         Grid {
             columns: results.cols; spacing: 12
@@ -454,7 +454,7 @@ NexusWindow {
                     Image { anchors.fill: parent; visible: !!win.selected; source: win.selected ? win.fileUrl(win.selected.path) : ""
                             fillMode: Image.PreserveAspectFit; asynchronous: true; smooth: true }
                     Text { visible: !win.selected; anchors.centerIn: parent; color: win.theme.inkSecondary; font.pixelSize: 13
-                           text: "Choose a picture on the orbit." }
+                           text: I18n.t("Choose a picture on the orbit.") }
                 }
                 Text { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; textFormat: Text.PlainText
                        text: win.selected ? win.selected.prompt : ""; color: win.theme.ink; font.pixelSize: 15; font.weight: 600 }
@@ -501,7 +501,7 @@ NexusWindow {
     Row {
         id: history
         x: 20; y: parent.height - height - 16; height: 64; spacing: 8
-        Text { text: "Earlier"; color: win.theme.inkSecondary; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter; rightPadding: 6 }
+        Text { text: I18n.t("Earlier"); color: win.theme.inkSecondary; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter; rightPadding: 6 }
         Repeater {
             model: win.gallery.slice(0, Math.max(0, Math.floor((win.width - 120) / 72)))
             delegate: Rectangle {

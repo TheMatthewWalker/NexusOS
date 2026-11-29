@@ -14,7 +14,7 @@ import "lib/tasks.mjs" as T
 NexusWindow {
     id: win
     property var theme
-    title: "Task manager"
+    title: I18n.t("Task manager")
     visible: false
     implicitWidth: 760; implicitHeight: 620
     minimumSize: Qt.size(560, 420)
@@ -72,7 +72,7 @@ NexusWindow {
         anchors { fill: parent; margins: 22 }
         spacing: 12
 
-        Text { text: "Task manager"; color: win.theme.ink; font.pixelSize: 22; font.weight: 600 }
+        Text { text: I18n.t("Task manager"); color: win.theme.ink; font.pixelSize: 22; font.weight: 600 }
         Row {
             id: meters
             width: parent.width; spacing: 18
@@ -109,9 +109,9 @@ NexusWindow {
         Text { visible: win.message !== ""; text: win.message; color: win.theme.inkSecondary; font.pixelSize: 12 }
         Row {
             width: parent.width
-            Text { width: parent.width - 260; text: "Name"; color: win.theme.inkSecondary; font.pixelSize: 12 }
-            Text { width: 80; text: "Processor"; color: win.theme.inkSecondary; font.pixelSize: 12 }
-            Text { width: 80; text: "Memory"; color: win.theme.inkSecondary; font.pixelSize: 12 }
+            Text { width: parent.width - 260; text: I18n.t("Name"); color: win.theme.inkSecondary; font.pixelSize: 12 }
+            Text { width: 80; text: I18n.t("Processor"); color: win.theme.inkSecondary; font.pixelSize: 12 }
+            Text { width: 80; text: I18n.t("Memory"); color: win.theme.inkSecondary; font.pixelSize: 12 }
         }
         ListView {
             width: parent.width; height: parent.height - y

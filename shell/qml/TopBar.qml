@@ -341,7 +341,7 @@ PanelWindow {
                     columns: 8
                     columnSpacing: 2; rowSpacing: 2
                     readonly property var names: [0, 1, 2, 3, 4, 5, 6].map(d => Qt.locale().dayName(d, Locale.NarrowFormat))
-                    Text { width: 30; height: 22; text: "Wk"; color: bar.theme.inkSecondary; font.pixelSize: 10
+                    Text { width: 30; height: 22; text: I18n.t("Wk"); color: bar.theme.inkSecondary; font.pixelSize: 10
                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     Repeater {
                         model: Cal.weekdayHeaders(parent.names, bar.firstDay)

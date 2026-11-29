@@ -40,7 +40,7 @@ NexusWindow {
     property var bridge
     // The matched apps, for Apps' "Get these apps" list.
     signal getApps(var apps)
-    title: "Bring my stuff over"
+    title: I18n.t("Bring my stuff over")
     visible: false
     implicitWidth: 1160; implicitHeight: 740
     minimumSize: Qt.size(900, 600)
@@ -426,7 +426,7 @@ NexusWindow {
     Column {
         id: header
         x: 30; y: 26; width: parent.width - 60; spacing: 6
-        Text { text: "Bring my stuff over"; color: win.theme.ink; font.pixelSize: 24; font.weight: 600 }
+        Text { text: I18n.t("Bring my stuff over"); color: win.theme.ink; font.pixelSize: 24; font.weight: 600 }
         Text {
             width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 13
             text: "Choose the old drive or a backup folder. Nexus opens it read-only and looks in the usual places. " +
@@ -438,7 +438,7 @@ NexusWindow {
     Column {
         id: from
         x: 30; y: header.y + header.height + 20; width: 300; spacing: 8
-        Text { text: "FROM"; color: win.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
+        Text { text: I18n.t("FROM"); color: win.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
         Repeater {
             model: win.drives
             delegate: Rectangle {
@@ -469,7 +469,7 @@ NexusWindow {
             }
         }
         Text { visible: win.drives.length === 0; width: from.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 13
-               text: "No other drives found. Plug in the old drive (or a USB adapter for it), then press Look again." }
+               text: I18n.t("No other drives found. Plug in the old drive (or a USB adapter for it), then press Look again.") }
         // A backup folder.
         Rectangle {
             width: from.width; height: folderCol.implicitHeight + 24; radius: 14; color: "#0E1630"
@@ -477,7 +477,7 @@ NexusWindow {
             Column {
                 id: folderCol
                 x: 14; y: 12; width: parent.width - 28; spacing: 8
-                Text { text: "A backup folder"; color: win.theme.ink; font.pixelSize: 14; font.weight: 500 }
+                Text { text: I18n.t("A backup folder"); color: win.theme.ink; font.pixelSize: 14; font.weight: 500 }
                 Rectangle {
                     width: parent.width; height: 34; radius: 9; color: win.theme.chip
                     border.color: folderField.activeFocus ? win.theme.focus : win.theme.glassBorder
@@ -485,7 +485,7 @@ NexusWindow {
                         id: folderField
                         x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter
                         color: win.theme.ink; font.pixelSize: 12; clip: true
-                        Text { visible: !folderField.text; text: "e.g. /run/media/you/Backup"; color: win.theme.inkSecondary; font.pixelSize: 12 }
+                        Text { visible: !folderField.text; text: I18n.t("e.g. /run/media/you/Backup"); color: win.theme.inkSecondary; font.pixelSize: 12 }
                         onAccepted: win.choose(text.trim().startsWith("~") ? win.home + text.trim().slice(1) : text.trim())
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "Backup folder"
@@ -497,8 +497,8 @@ NexusWindow {
             width: from.width; height: 62; radius: 14; color: "#0E1630"; border.color: "#1F2C55"; opacity: 0.7
             Column {
                 x: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 3
-                Text { text: "Another computer"; color: win.theme.ink; font.pixelSize: 14; font.weight: 500 }
-                Text { text: "Over the network: coming later"; color: win.theme.inkSecondary; font.pixelSize: 12 }
+                Text { text: I18n.t("Another computer"); color: win.theme.ink; font.pixelSize: 14; font.weight: 500 }
+                Text { text: I18n.t("Over the network: coming later"); color: win.theme.inkSecondary; font.pixelSize: 12 }
             }
         }
         Button { theme: win.theme; label: "Look again"; enabled: !win.busy(); onClicked: win.refresh() }
@@ -522,7 +522,7 @@ NexusWindow {
             Text {
                 visible: win.root === "" && win.status === ""
                 width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 14; topPadding: 20
-                text: "Choose where your old files are, on the left."
+                text: I18n.t("Choose where your old files are, on the left.")
             }
             Grid {
                 visible: win.found.length > 0
@@ -547,7 +547,7 @@ NexusWindow {
                                 Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                        text: win.gb(group.items.filter(f => f.on).reduce((a, f) => a + f.bytes, 0)); color: win.theme.ink; font.pixelSize: 13 }
                             }
-                            Text { visible: group.items.length === 0; text: "Nothing found"; color: win.theme.muted; font.pixelSize: 12 }
+                            Text { visible: group.items.length === 0; text: I18n.t("Nothing found"); color: win.theme.muted; font.pixelSize: 12 }
                             Repeater {
                                 model: group.items
                                 delegate: Item {
@@ -595,8 +595,8 @@ NexusWindow {
                     Column {
                         id: marksCol
                         x: 16; y: 14; width: parent.width - 32; spacing: 8
-                        Text { text: "Browser bookmarks"; color: win.theme.ink; font.pixelSize: 15; font.weight: 500 }
-                        Text { visible: win.bookmarkPeople.length === 0; text: "None found"; color: win.theme.muted; font.pixelSize: 12 }
+                        Text { text: I18n.t("Browser bookmarks"); color: win.theme.ink; font.pixelSize: 15; font.weight: 500 }
+                        Text { visible: win.bookmarkPeople.length === 0; text: I18n.t("None found"); color: win.theme.muted; font.pixelSize: 12 }
                         Repeater {
                             model: win.bookmarkPeople
                             delegate: Item {
@@ -625,8 +625,8 @@ NexusWindow {
                     Column {
                         id: appsCol
                         x: 16; y: 14; width: parent.width - 32; spacing: 6
-                        Text { text: "Apps from the old computer"; color: win.theme.ink; font.pixelSize: 15; font.weight: 500 }
-                        Text { visible: win.apps.length === 0; text: "No programs Nexus knows were found"; color: win.theme.muted; font.pixelSize: 12 }
+                        Text { text: I18n.t("Apps from the old computer"); color: win.theme.ink; font.pixelSize: 15; font.weight: 500 }
+                        Text { visible: win.apps.length === 0; text: I18n.t("No programs Nexus knows were found"); color: win.theme.muted; font.pixelSize: 12 }
                         Repeater {
                             model: win.apps.slice(0, 8)
                             delegate: Text {
@@ -640,7 +640,7 @@ NexusWindow {
                         Button { theme: win.theme; visible: win.appsToGet.length > 0; label: "Get these apps (" + win.appsToGet.length + ")"
                                  onClicked: { win.showApps() } }
                         Text { width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 12
-                               text: "They open in Apps; nothing installs until you press Install." }
+                               text: I18n.t("They open in Apps; nothing installs until you press Install.") }
                     }
                 }
             }

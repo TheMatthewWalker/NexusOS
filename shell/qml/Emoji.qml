@@ -10,7 +10,7 @@ import "lib/pickers.mjs" as P
 NexusWindow {
     id: win
     property var theme
-    title: "Emoji"
+    title: I18n.t("Emoji")
     visible: false
     implicitWidth: 460; implicitHeight: 480
     color: "#05071A"

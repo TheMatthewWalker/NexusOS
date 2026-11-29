@@ -115,7 +115,30 @@ Item {
         }
     }
 
+    // Settings an organisation fixed for this computer (nexusos.managed.settings,
+    // /etc/nexus/managed.json): applied at login and never changed from here.
+    property var managed: ({})
+    property string managedNote: ""
+    // The organisation's values over the person's own (same type only); true when any changed.
+    function applyManaged() {
+        let changed = false;
+        for (const k of Object.keys(managed))
+            if ((k in store) && typeof store[k] === typeof managed[k] && store[k] !== managed[k]) { store[k] = managed[k]; changed = true }
+        return changed;
+    }
+    function isManaged(key) { return Object.prototype.hasOwnProperty.call(managed, key) }
+    FileView {
+        path: Quickshell.env("NEXUS_MANAGED_SETTINGS") || "/etc/nexus/managed.json"
+        blockLoading: true
+        onLoaded: {
+            try { const m = JSON.parse(text()); desktop.managed = (m && typeof m === "object" && !Array.isArray(m)) ? m : ({}) } catch (e) { desktop.managed = ({}) }
+            // Read after the person's own settings were applied: apply these on top.
+            if (desktop.applied && desktop.applyManaged()) { desktop.apply(); desktop.applyTheme() }
+        }
+    }
+    Timer { id: managedNoteClear; interval: 6000; onTriggered: desktop.managedNote = "" }
     function set(key, value, fromUndo) {
+        if (isManaged(key)) { managedNote = "This setting is set by your organisation."; managedNoteClear.restart(); return }
         if (store[key] === value) return;
         const wasTiling = store.windows === "tiling";
         const before = store[key];
@@ -259,6 +282,7 @@ Item {
     function applyAll() {
         if (applied) return;
         applied = true;
+        applyManaged();
         run(["--batch", (store.windows === "floating" ? [floatRules] : []).concat(keywords()).join(" ; ")]);
         if (store.cursorSize !== 24) run(["setcursor", "Adwaita", String(store.cursorSize)]);
         const keys = Shortcuts.allRebinds(Shortcuts.current(store.shortcuts));

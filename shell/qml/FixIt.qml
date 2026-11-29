@@ -13,7 +13,7 @@ NexusWindow {
     id: win
     property var theme
     property var bridge
-    title: "Fix it"
+    title: I18n.t("Fix it")
     visible: false
     implicitWidth: 760; implicitHeight: 640
     minimumSize: Qt.size(620, 520)
@@ -80,7 +80,7 @@ NexusWindow {
         Column {
             id: body
             width: parent.width; spacing: 14
-            Text { text: "Fix it"; color: win.theme.ink; font.pixelSize: 24; font.weight: 600 }
+            Text { text: I18n.t("Fix it"); color: win.theme.ink; font.pixelSize: 24; font.weight: 600 }
             Rectangle {
                 width: parent.width; height: 50; radius: 14; color: win.theme.glass
                 border.color: problemField.activeFocus ? win.theme.focus : win.theme.glassBorder
@@ -89,7 +89,7 @@ NexusWindow {
                     x: 16; width: parent.width - 130; anchors.verticalCenter: parent.verticalCenter
                     color: win.theme.ink; font.pixelSize: 15; clip: true
                     Text { visible: !problemField.text; color: win.theme.inkSecondary; font.pixelSize: 15
-                           text: "What is wrong? e.g. my sound stopped working" }
+                           text: I18n.t("What is wrong? e.g. my sound stopped working") }
                     onAccepted: { win.diagnose(text); text = "" }
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Describe the problem"
@@ -108,7 +108,7 @@ NexusWindow {
                 Column {
                     id: what
                     x: 18; y: 14; width: parent.width - 36; spacing: 6
-                    Text { text: "WHAT HAPPENED"; color: win.theme.inkSecondary; font.pixelSize: 11; font.letterSpacing: 1 }
+                    Text { text: I18n.t("WHAT HAPPENED"); color: win.theme.inkSecondary; font.pixelSize: 11; font.letterSpacing: 1 }
                     Text {
                         width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: win.theme.ink; font.pixelSize: 16; font.weight: 600
                         text: !win.diagnosis ? "" : win.diagnosis.cause || win.diagnosis.message || "Nexus did not find a known problem in what it checked."
@@ -119,7 +119,7 @@ NexusWindow {
             Column {
                 visible: !!win.diagnosis && (win.diagnosis.probes || []).length > 0
                 width: parent.width; spacing: 6
-                Text { text: "What Nexus checked (read-only)"; color: win.theme.ink; font.pixelSize: 14; font.weight: 600 }
+                Text { text: I18n.t("What Nexus checked (read-only)"); color: win.theme.ink; font.pixelSize: 14; font.weight: 600 }
                 Repeater {
                     model: win.diagnosis ? win.diagnosis.probes : []
                     delegate: Text {
@@ -145,7 +145,7 @@ NexusWindow {
             Column {
                 visible: !!win.diagnosis && (win.diagnosis.fixes || []).length > 0
                 width: parent.width; spacing: 8
-                Text { text: "FIXES"; color: win.theme.inkSecondary; font.pixelSize: 11; font.letterSpacing: 1 }
+                Text { text: I18n.t("FIXES"); color: win.theme.inkSecondary; font.pixelSize: 11; font.letterSpacing: 1 }
                 Repeater {
                     model: win.diagnosis ? win.diagnosis.fixes : []
                     delegate: SettingRow {
@@ -163,7 +163,7 @@ NexusWindow {
                    text: win.message; color: win.theme.inkSecondary; font.pixelSize: 13 }
             Text {
                 width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 12; topPadding: 8
-                text: "Fix it only reads allowed diagnostics and picks from known fixes. Nothing runs until you choose."
+                text: I18n.t("Fix it only reads allowed diagnostics and picks from known fixes. Nothing runs until you choose.")
             }
         }
     }

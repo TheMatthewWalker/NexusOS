@@ -206,6 +206,10 @@ To let a friend or a support person see your screen and help, as with Windows' Q
 
 Settings, About, **Start fresh** puts your desktop, language and Nexus settings back to how they came and restarts the desktop. Your files and apps stay, and the old settings are kept: **Put back** brings them back. For the system itself, every change makes a new version, and an earlier one can be chosen as the computer starts (hold Space). [Open Start fresh](settings:about/reset)
 
+## For schools and companies
+
+Whoever looks after a group of NexusOS computers can fix some desktop settings for everyone in the system's configuration, for example `nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };` in `/etc/nixos/local.nix`. Those settings are applied at every login, and Settings says "This setting is set by your organisation" instead of changing them.
+
 ## Where to learn more
 
 - Installing: [INSTALL.md](https://github.com/TheMatthewWalker/NexusOS/blob/main/docs/INSTALL.md)

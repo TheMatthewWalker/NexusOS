@@ -41,7 +41,7 @@ the owner agrees it is ready.**
 | NVIDIA, AMD, Intel graphics | P1 | 🟡 | NVIDIA driver and PRIME offload built; hardware checks outstanding |
 | Hardware video decoding (VA-API) in browsers and players | P2 | 🟡 | Intel and AMD drivers (0.4); check in Firefox and VLC on hardware |
 | Supported-hardware list, tested laptops | P1 | ⬜ | Needs real machines |
-| Mobile broadband (WWAN), NFC | P3 | ⬜ | ModemManager is present |
+| Mobile broadband (WWAN), NFC | P3 | 🟡 | Mobile broadband in Settings, Network: on or off and a set-up for the provider, when a modem is found (0.17); NFC still ⬜ |
 
 ## 2. The desktop
 
@@ -226,7 +226,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Language, formats, time zone, keyboard layouts | P1 | ✅ | |
-| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: Settings' navigation, every page's title and summary and every fixed label, button and choice (the shared components translate themselves, 0.16); longer explanations, Nexus's windows and more languages still to come |
+| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: all of Settings' titles, labels, buttons and choices (0.16), and the fixed text of Apps, Bring my stuff over, Code, Images, Welcome, Fix it, Search, the task manager, Guardian's windows, the clipboard, emoji and the calendar (0.17); longer explanations built from live values, and more languages, still to come |
 | Chinese, Japanese, Korean input (fcitx5) | P2 | ✅ | On for those languages, or chosen in Settings, Language (0.5) |
 | Right-to-left languages (Arabic, Hebrew) in the shell | P3 | ⬜ | |
 | Nexus answers in the person's language | P2 | 🟡 | Follows the language you write in |
@@ -236,7 +236,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Join a company or school directory (Active Directory, Entra ID) | P3 | ⬜ | SSSD |
-| Managed settings for an organisation | P3 | ⬜ | |
+| Managed settings for an organisation | P3 | 🟡 | nexusos.managed.settings fixes desktop settings for everyone; the shell applies them and Settings says they are set by the organisation (0.17); policies for apps and Nexus still ⬜ |
 | Microsoft 365 apps, Teams, OneDrive | P1 | ✅ | Web apps and OneDrive as a folder (0.4) |
 
 ## 16. Reliability and support

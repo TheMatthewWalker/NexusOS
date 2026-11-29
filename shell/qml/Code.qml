@@ -23,7 +23,7 @@ NexusWindow {
     property var theme
     property var bridge
     signal switchToImages()
-    title: "Code"
+    title: I18n.t("Code")
     visible: false
     implicitWidth: 1240; implicitHeight: 780
     minimumSize: Qt.size(960, 600)
@@ -192,12 +192,12 @@ NexusWindow {
                    text: rc.w.proposal ? rc.w.proposal.command : rc.w.testCommand
                    color: "#C9D4FF"; font.family: "JetBrains Mono"; font.pixelSize: 12; font.features: ({ "calt": 0, "liga": 0 }) }
             Text { width: parent.width; wrapMode: Text.Wrap; color: rc.w.theme.inkSecondary; font.pixelSize: 12
-                   text: "On a copy of the project with the staged changes, in a sandbox: no network, and nothing of your home folder but this project. At most 5 minutes." }
+                   text: I18n.t("On a copy of the project with the staged changes, in a sandbox: no network, and nothing of your home folder but this project. At most 5 minutes.") }
             Text { visible: !!rc.w.proposal && rc.w.proposal.affects.length > 0
                    width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: "#FFA65C"; font.pixelSize: 12
                    text: rc.w.proposal ? "The changes include " + rc.w.proposal.affects.join(", ") + ", which decide what this command does. Read the diff first." : "" }
             Text { visible: !rc.w.sandbox; width: parent.width; wrapMode: Text.Wrap; color: rc.w.theme.error; font.pixelSize: 12
-                   text: "Bubblewrap is not installed, so Nexus cannot run tests safely and will not run them." }
+                   text: I18n.t("Bubblewrap is not installed, so Nexus cannot run tests safely and will not run them.") }
             Row {
                 spacing: 8
                 Button { visible: !rc.w.testing; theme: rc.w.theme; primary: true; label: "Run"; enabled: !rc.w.working && rc.w.sandbox
@@ -260,7 +260,7 @@ NexusWindow {
             Text { text: win.folder ? "Code · " + win.folder : "Code"; color: win.theme.ink; font.pixelSize: 14; font.weight: 500
                    anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80 - splitToggle.width; elide: Text.ElideMiddle }
             ViewToggle { id: splitToggle; w: win; anchors.verticalCenter: parent.verticalCenter }
-            Text { text: "Images"; color: win.theme.focus; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter
+            Text { text: I18n.t("Images"); color: win.theme.focus; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter
                    TapHandler { onTapped: win.switchToImages() } }
         }
 
@@ -269,9 +269,9 @@ NexusWindow {
             visible: win.session === ""
             x: 18; y: 70; width: parent.width - 36; spacing: 12
             Text { width: parent.width; wrapMode: Text.Wrap; color: win.theme.ink; font.pixelSize: 15
-                   text: "Which project should Nexus work on?" }
+                   text: I18n.t("Which project should Nexus work on?") }
             Text { width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 13
-                   text: "A folder in your home. Nexus reads and edits files only inside it, shows you every change, and saves nothing until you accept." }
+                   text: I18n.t("A folder in your home. Nexus reads and edits files only inside it, shows you every change, and saves nothing until you accept.") }
             Rectangle {
                 width: parent.width; height: 42; radius: 12; color: "transparent"
                 border.color: folderField.activeFocus ? win.theme.focus : win.theme.glassBorder
@@ -338,7 +338,7 @@ NexusWindow {
                         }
                     }
                 }
-                Text { visible: win.working; text: "Working…"; color: "#FFA65C"; font.pixelSize: 13 }
+                Text { visible: win.working; text: I18n.t("Working…"); color: "#FFA65C"; font.pixelSize: 13 }
                 RunCard { w: win; width: parent.width }
                 TestOutput { w: win; width: parent.width }
                 Text { visible: win.error !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
@@ -456,7 +456,7 @@ NexusWindow {
             Rectangle {
                 height: 30; width: noSys.implicitWidth + 24; radius: 15; anchors.verticalCenter: parent.verticalCenter
                 color: "transparent"; border.color: win.theme.glassBorder
-                Text { id: noSys; anchors.centerIn: parent; text: "No system changes"; color: win.theme.inkSecondary; font.pixelSize: 12 }
+                Text { id: noSys; anchors.centerIn: parent; text: I18n.t("No system changes"); color: win.theme.inkSecondary; font.pixelSize: 12 }
             }
             }
             Row {
@@ -512,7 +512,7 @@ NexusWindow {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 12
                 ViewToggle { w: win; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: "Images"; color: win.theme.focus; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter
+                Text { text: I18n.t("Images"); color: win.theme.focus; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter
                        TapHandler { onTapped: win.switchToImages() } }
             }
             // What the person asked for, newest last: done, or being worked on.
@@ -522,9 +522,9 @@ NexusWindow {
                 Column {
                     id: asked
                     x: 18; y: 16; width: parent.width - 36; spacing: 10
-                    Text { text: "YOU ASKED"; color: win.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
+                    Text { text: I18n.t("YOU ASKED"); color: win.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
                     Text { visible: win.conversation.length === 0; width: parent.width; wrapMode: Text.Wrap
-                           color: win.theme.inkSecondary; font.pixelSize: 13; text: "Nothing yet. Ask for a change below." }
+                           color: win.theme.inkSecondary; font.pixelSize: 13; text: I18n.t("Nothing yet. Ask for a change below.") }
                     Repeater {
                         model: win.conversation.filter(c => c.role === "user").slice(-6)
                         delegate: Row {
@@ -585,7 +585,7 @@ NexusWindow {
                 width: lineView.width; spacing: 10
                 Text { visible: win.conversation.length === 0; width: parent.width; wrapMode: Text.Wrap
                        color: win.theme.inkSecondary; font.pixelSize: 13
-                       text: "Each step Nexus takes appears here, in order: what it read, what it would change, and any test run it asks for. Nothing is saved until you accept." }
+                       text: I18n.t("Each step Nexus takes appears here, in order: what it read, what it would change, and any test run it asks for. Nothing is saved until you accept.") }
                 Repeater {
                     model: win.conversation
                     delegate: Column {
@@ -650,7 +650,7 @@ NexusWindow {
                                     }
                                     Text { visible: card.modelData.diff.filter(l => l.mark !== " ").length > card.shown.length
                                            x: 16; height: 22; verticalAlignment: Text.AlignVCenter; color: win.theme.inkSecondary; font.pixelSize: 12
-                                           text: "More changes in the full diff" }
+                                           text: I18n.t("More changes in the full diff") }
                                 }
                             }
                             Row {
@@ -673,9 +673,9 @@ NexusWindow {
                 StepRow { visible: win.testResult !== null && !win.testing; w: win; width: parent.width
                           status: win.testResult && win.testResult.passed ? "Pass" : "Fail"
                           statusColour: win.testResult && win.testResult.passed ? "#7FE0B0" : "#FF8FA3"
-                          title: "Tests"; detail: win.testResult ? win.testResult.summary : "" }
+                          title: I18n.t("Tests"); detail: win.testResult ? win.testResult.summary : "" }
                 StepRow { visible: win.working; w: win; width: parent.width; dashed: true
-                          status: "Next"; statusColour: "#9AA9C9"; title: "Working…" }
+                          status: "Next"; statusColour: "#9AA9C9"; title: I18n.t("Working…") }
                 Text { visible: win.error !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
                        text: win.error; color: win.theme.error; font.pixelSize: 13 }
             }

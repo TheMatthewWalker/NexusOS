@@ -287,7 +287,7 @@ Scope {
 
     FloatingWindow {
         id: dialog
-        title: "System change"
+        title: I18n.t("System change")
         visible: false
         implicitWidth: 720; implicitHeight: 760
         minimumSize: Qt.size(600, 520)
@@ -348,7 +348,7 @@ Scope {
                     // Guardian's record and Nexus's summary name different changes: Guardian's is shown and approved.
                     Text {
                         visible: win.disagrees; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-                        text: "!  Guardian's record of this change is not what Nexus described. What is shown here is Guardian's record, and it is what you would approve. If you did not expect it, decline."
+                        text: I18n.t("!  Guardian's record of this change is not what Nexus described. What is shown here is Guardian's record, and it is what you would approve. If you did not expect it, decline.")
                         color: "#FFD166"; font.pixelSize: 13; font.weight: 500
                         Accessible.role: Accessible.AlertMessage
                     }
@@ -586,7 +586,7 @@ Scope {
     // password window with the request's action and message exactly as polkit sent them.
     FloatingWindow {
         id: other
-        title: "Password needed"
+        title: I18n.t("Password needed")
         visible: !!win.flow && !win.ownFlow
         implicitWidth: 520; implicitHeight: 300
         color: "#05071A"
@@ -601,7 +601,7 @@ Scope {
             // A Guardian approval that is not the one in the System change dialog.
             Text { visible: !!win.flow && win.flow.actionId === GD.APPROVE_ACTION; width: parent.width; wrapMode: Text.Wrap
                    textFormat: Text.PlainText; color: "#FFD166"; font.pixelSize: 13; font.weight: 500
-                   text: "!  This asks to approve a system change that is not the one shown in the System change window. If you did not start it, cancel." }
+                   text: I18n.t("!  This asks to approve a system change that is not the one shown in the System change window. If you did not start it, cancel.") }
             Text { visible: !!win.flow && win.flow.supplementaryMessage !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12
                    text: win.flow ? win.flow.supplementaryMessage : ""
                    color: win.flow && win.flow.supplementaryIsError ? win.theme.error : win.theme.inkSecondary }

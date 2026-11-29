@@ -229,8 +229,8 @@ PanelWindow {
             Row {
                 id: hintRow
                 anchors.centerIn: parent; spacing: 10
-                Text { text: "Explain mode"; color: card.theme.ink; font.pixelSize: 12; font.weight: 600 }
-                Text { text: "Click a window or drag over an area. Esc to leave."; color: card.theme.inkSecondary; font.pixelSize: 12 }
+                Text { text: I18n.t("Explain mode"); color: card.theme.ink; font.pixelSize: 12; font.weight: 600 }
+                Text { text: I18n.t("Click a window or drag over an area. Esc to leave."); color: card.theme.inkSecondary; font.pixelSize: 12 }
             }
         }
     }
@@ -262,7 +262,7 @@ PanelWindow {
                         PathAngleArc { centerX: 17; centerY: 17; radiusX: 17; radiusY: 17; sweepAngle: 360 }
                     }
                 }
-                Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: "WHAT THIS MEANS"
+                Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("WHAT THIS MEANS")
                        color: card.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
                 Rectangle {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }

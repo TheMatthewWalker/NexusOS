@@ -117,6 +117,7 @@ NexusWindow {
     // What the search box finds: [page, highlight id, label, words people might type].
     readonly property var index: [
         ["network", "vpn", "VPN", "vpn openvpn wireguard tunnel privacy work remote"],
+        ["network", "wwan", "Mobile broadband", "mobile broadband sim 4g 5g lte modem wwan cellular apn data"],
         ["network", "hotspot", "Mobile hotspot", "hotspot tethering share internet wifi phone"],
         ["network", "sharing", "Share folders from this computer", "share folder sharing samba network windows read only"],
         ["network", "wifidriver", "Wi-Fi driver", "wifi wi-fi driver broadcom bcm wireless not working no wifi adapter"],
@@ -529,6 +530,16 @@ NexusWindow {
         id: pageCard
         x: left.width; y: 24; width: parent.width - left.width - 24; height: parent.height - 48
         radius: 22; color: win.theme.glass; border.color: win.theme.glassBorder
+        // A change an organisation does not allow (DesktopSettings.managed).
+        Rectangle {
+            z: 2
+            visible: !!win.desktop && win.desktop.managedNote !== ""
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
+            width: managedText.implicitWidth + 32; height: 36; radius: 18
+            color: win.theme.chip; border.color: win.theme.glassBorder
+            Text { id: managedText; anchors.centerIn: parent; text: win.desktop ? I18n.t(win.desktop.managedNote) : ""
+                   color: win.theme.ink; font.pixelSize: 13 }
+        }
         Flickable {
             id: scroller
             anchors { fill: parent; margins: 28 }

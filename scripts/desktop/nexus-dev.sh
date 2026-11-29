@@ -58,7 +58,10 @@ detect() {
   { has global.json || hasglob '*.csproj' || hasglob '*.fsproj' || hasglob '*.sln'; } && found="$found dotnet"
   { has CMakeLists.txt meson.build Makefile configure.ac || hasglob '*.c' || hasglob '*.cpp'; } && found="$found c"
   has main.tf terraform.tf Chart.yaml kustomization.yaml && found="$found cloud"
-  { hasglob '*.ipynb' || grep -qsiE '^(torch|tensorflow|jax|scikit-learn|transformers)\b' "$dir/requirements.txt"; } && found="$(echo "$found" | sed 's/ python//') ml"
+  if hasglob '*.ipynb' || grep -qsiE '^(torch|tensorflow|jax|scikit-learn|transformers)\b' "$dir/requirements.txt"; then
+    rest=""; for l in $found; do [ "$l" = python ] || rest="$rest $l"; done   # ml brings its own Python
+    found="$rest ml"
+  fi
   echo "$found"
 }
 if [ "$lang" = auto ]; then

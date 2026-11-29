@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 
 // A segmented choice: options is a list of { value, label }.
 Row {
@@ -22,12 +23,12 @@ Row {
             activeFocusOnTab: true
             Keys.onSpacePressed: choice.chose(modelData.value)
             Keys.onReturnPressed: choice.chose(modelData.value)
-            Text { id: label; anchors.centerIn: parent; text: modelData.label; color: choice.theme.ink; font.pixelSize: 13 }
+            Text { id: label; anchors.centerIn: parent; text: I18n.t(modelData.label); color: choice.theme.ink; font.pixelSize: 13 }
             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: choice.chose(modelData.value) }
             Accessible.role: Accessible.RadioButton
             Accessible.checked: on
-            Accessible.name: choice.name + ": " + modelData.label
+            Accessible.name: I18n.t(choice.name) + ": " + I18n.t(modelData.label)
             Accessible.onPressAction: choice.chose(modelData.value)
         }
     }

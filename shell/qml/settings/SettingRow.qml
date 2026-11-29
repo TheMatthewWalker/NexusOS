@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 
 // One setting: a label and a plain sentence on the left, its control on the
 // right (the row's children). highlighted is set when search led here.
@@ -20,11 +21,11 @@ Rectangle {
         x: 16; anchors.verticalCenter: parent.verticalCenter
         width: parent.width - slot.width - 48
         spacing: 3
-        Text { width: parent.width; text: row.label; color: row.theme.ink; font.pixelSize: 14; font.weight: 500; elide: Text.ElideRight }
+        Text { width: parent.width; text: I18n.t(row.label); color: row.theme.ink; font.pixelSize: 14; font.weight: 500; elide: Text.ElideRight }
         Text {
             visible: row.detail !== ""
             width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-            text: row.detail; color: row.theme.inkSecondary; font.pixelSize: 12
+            text: I18n.t(row.detail); color: row.theme.inkSecondary; font.pixelSize: 12
         }
     }
     Item {

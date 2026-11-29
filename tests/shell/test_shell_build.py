@@ -413,6 +413,27 @@ class ShellBuild(unittest.TestCase):
         self.assertIn('export NEXUS_GREETER_HEARTBEAT="$runtime/nexus-greeter.alive"', nix)
         self.assertIn("nexus-greeter stopped answering; using the text login", nix)
 
+    def test_translation_catalogues_match_the_shell(self):
+        """Every catalogue has the same keys, each key is text the shell really shows, and {0} survives translation."""
+        import glob, json, re
+        source = "".join(Path(f).read_text(encoding="utf-8") for f in glob.glob(str(ROOT / "shell/qml/**/*.qml"), recursive=True))
+        catalogues = {p: json.loads(Path(p).read_text(encoding="utf-8")) for p in glob.glob(str(ROOT / "shell/qml/i18n/*.json"))}
+        self.assertGreaterEqual(len(catalogues), 3)
+        keys = None
+        for path, cat in catalogues.items():
+            if keys is None:
+                keys = set(cat)
+            self.assertEqual(set(cat), keys, path)
+            for en, tr in cat.items():
+                self.assertTrue(tr.strip(), (path, en))
+                self.assertEqual(sorted(re.findall(r"\{\d\}", en)), sorted(re.findall(r"\{\d\}", tr)), (path, en))
+        missing = [k for k in keys if '"' + k + '"' not in source and json.dumps(k) not in source]
+        self.assertEqual(missing, [], "catalogue keys the shell no longer shows")
+        # Settings' building blocks translate their own text.
+        for name in ("SettingRow", "PageHeader", "Button", "Choice", "TextField"):
+            self.assertIn("I18n.t(", (self.out / "settings" / (name + ".qml")).read_text(), name)
+        self.assertIn("pragma Singleton", (self.out / "I18n.qml").read_text())
+
     def test_first_run_bundles_and_matching(self):
         self.run_node_test("firstrun.test.mjs")
 

@@ -277,7 +277,8 @@ NexusWindow {
         function close(): void { win.visible = false }
         function state(): string {
             return JSON.stringify({ visible: win.visible, page: win.page, group: win.expandedGroup,
-                                    orbit: win.orbitItems.map(o => o.page ? o.page.id : "group:" + o.group.key) })
+                                    orbit: win.orbitItems.map(o => o.page ? o.page.id : "group:" + o.group.key),
+                                    language: I18n.language, translated: I18n.t("Volume") })
         }
         // Opens a group as its planet would (for tests and previews).
         function openGroup(key: string): void { win.openGroup(key) }

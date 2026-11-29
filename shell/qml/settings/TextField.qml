@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 
 // A labelled text box for Settings; with password, what is typed is hidden
 // and kept out of input-method predictions.
@@ -13,7 +14,7 @@ Column {
     function clear() { input.text = "" }
     width: 320
     spacing: 4
-    Text { text: field.label; color: field.theme.inkSecondary; font.pixelSize: 12 }
+    Text { text: I18n.t(field.label); color: field.theme.inkSecondary; font.pixelSize: 12 }
     Rectangle {
         width: parent.width; height: 36; radius: 10
         color: field.theme.chip
@@ -29,7 +30,7 @@ Column {
             Text { visible: !input.text; text: field.placeholder; color: field.theme.muted; font.pixelSize: 14 }
             Accessible.role: Accessible.EditableText
             Accessible.passwordEdit: field.password
-            Accessible.name: field.label
+            Accessible.name: I18n.t(field.label)
         }
     }
 }

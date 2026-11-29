@@ -567,5 +567,11 @@
   "Version {0} · running now": "Version {0} · läuft jetzt",
   "Empty old items from the trash": "Alte Elemente aus dem Papierkorb entfernen",
   "On: each day, what has been in the trash for more than 30 days is removed for good.": "An: Jeden Tag wird endgültig entfernt, was seit mehr als 30 Tagen im Papierkorb liegt.",
-  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Jeden Tag entfernen, was seit mehr als 30 Tagen im Papierkorb liegt, wie die Speicheroptimierung von Windows."
+  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Jeden Tag entfernen, was seit mehr als 30 Tagen im Papierkorb liegt, wie die Speicheroptimierung von Windows.",
+  "Your name in commits": "Ihr Name in Commits",
+  "Ports in use": "Belegte Ports",
+  "Nothing is listening for connections.": "Nichts wartet auf Verbindungen.",
+  "What is waiting for connections, such as a development server or database. The firewall still decides what other computers reach.": "Was auf Verbindungen wartet, etwa ein Entwicklungsserver oder eine Datenbank. Die Firewall entscheidet weiterhin, was andere Computer erreichen.",
+  "Git asks for a name and email before the first commit. Set them once here.": "Git fragt vor dem ersten Commit nach Name und E-Mail. Legen Sie sie hier einmal fest.",
+  "Stop": "Beenden"
 }

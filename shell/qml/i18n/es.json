@@ -567,5 +567,11 @@
   "Version {0} · running now": "Versión {0} · en uso ahora",
   "Empty old items from the trash": "Vaciar los elementos antiguos de la papelera",
   "On: each day, what has been in the trash for more than 30 days is removed for good.": "Activado: cada día se borra definitivamente lo que lleva más de 30 días en la papelera.",
-  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Cada día, borra lo que lleva más de 30 días en la papelera, como el Sensor de almacenamiento de Windows."
+  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Cada día, borra lo que lleva más de 30 días en la papelera, como el Sensor de almacenamiento de Windows.",
+  "Your name in commits": "Tu nombre en los commits",
+  "Ports in use": "Puertos en uso",
+  "Nothing is listening for connections.": "Nada está esperando conexiones.",
+  "What is waiting for connections, such as a development server or database. The firewall still decides what other computers reach.": "Lo que espera conexiones, como un servidor de desarrollo o una base de datos. El cortafuegos sigue decidiendo a qué llegan otros equipos.",
+  "Git asks for a name and email before the first commit. Set them once here.": "Git pide un nombre y un correo antes del primer commit. Configúralos aquí una vez.",
+  "Stop": "Detener"
 }

@@ -12,6 +12,11 @@
 #  - manuals offline: man pages for the system's commands, the C library
 #    and POSIX (man-pages, man-pages-posix), with the index `man -k` and
 #    `apropos` search;
+#  - the everyday command-line tools (ripgrep, fd, jq, yq, bat, fzf, btop,
+#    tmux, lazygit, gh, glab, delta, httpie, mkcert...) and programming fonts;
+#  - a command that is not installed says which package has it, and
+#    `, command` runs it once without installing (nix-index, comma; the index
+#    is downloaded once a week);
 #  - virtual machines (KVM, QEMU, virt-manager), off until turned on in
 #    Settings, Developer, through Guardian (nexusos.developer.virtualMachines).
 { config, lib, pkgs, ... }:
@@ -21,6 +26,19 @@ let
     name = "nexus-dev";
     runtimeInputs = with pkgs; [ coreutils git direnv ];
     text = builtins.readFile ../../scripts/desktop/nexus-dev.sh;
+  };
+  # nix-index-database's weekly index, into ~/.cache/nix-index (where nix-locate and comma look).
+  indexUpdate = pkgs.writeShellApplication {
+    name = "nexus-nix-index-update";
+    runtimeInputs = with pkgs; [ curl coreutils ];
+    text = ''
+      dir="''${XDG_CACHE_HOME:-$HOME/.cache}/nix-index"
+      mkdir -p "$dir"
+      curl -fsSL --retry 3 -o "$dir/files.new" \
+        https://github.com/nix-community/nix-index-database/releases/latest/download/index-x86_64-linux
+      mv -f "$dir/files.new" "$dir/files"
+      echo "The command index is up to date."
+    '';
   };
   windowsVm = pkgs.writeShellApplication {
     name = "nexus-windows-vm";
@@ -47,7 +65,40 @@ in
       programs.direnv = { enable = lib.mkDefault true; nix-direnv.enable = lib.mkDefault true; };
       environment.systemPackages = [ dev pkgs.android-tools pkgs.openssh pkgs.nodejs pkgs.pipx
                                      (pkgs.python3.withPackages (ps: [ ps.pip ps.virtualenv ]))
-                                     pkgs.man-pages pkgs.man-pages-posix ];
+                                     pkgs.man-pages pkgs.man-pages-posix
+                                     # The tools developers reach for on any system.
+                                     pkgs.ripgrep pkgs.fd pkgs.jq pkgs.yq-go pkgs.bat pkgs.fzf pkgs.btop pkgs.tree
+                                     pkgs.tmux pkgs.lazygit pkgs.gh pkgs.glab pkgs.delta pkgs.eza pkgs.zoxide
+                                     pkgs.shellcheck pkgs.httpie pkgs.wget pkgs.unzip pkgs.mkcert
+                                     pkgs.comma indexUpdate ];
+
+      # Fonts for code: JetBrains Mono and Fira Code (with ligatures), and the
+      # Nerd Font symbols prompts and file managers in the terminal use.
+      fonts.packages = [ pkgs.jetbrains-mono pkgs.fira-code pkgs.nerd-fonts.symbols-only ];
+
+      # git: "main" for new repositories, readable diffs (delta), and the
+      # three-way view of merge conflicts.
+      programs.git.config = {
+        init.defaultBranch = lib.mkDefault "main";
+        core.pager = lib.mkDefault "delta";
+        interactive.diffFilter = lib.mkDefault "delta --color-only";
+        delta.navigate = lib.mkDefault true;
+        merge.conflictStyle = lib.mkDefault "zdiff3";
+      };
+
+      # "command not found" says which package has it (nix-index), and
+      # `, command` runs it once (comma). The index comes ready-made from
+      # nix-index-database, each week, per person.
+      programs.command-not-found.enable = lib.mkForce false;
+      programs.nix-index = { enable = true; enableBashIntegration = true; enableZshIntegration = true; enableFishIntegration = true; };
+      systemd.user.services.nexus-nix-index = {
+        description = "Download the index of which package has which command";
+        serviceConfig = { Type = "oneshot"; Nice = 15; IOSchedulingClass = "idle"; ExecStart = "${indexUpdate}/bin/nexus-nix-index-update"; };
+      };
+      systemd.user.timers.nexus-nix-index = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = { OnStartupSec = "15min"; OnUnitActiveSec = "7d"; Persistent = true; RandomizedDelaySec = "1h"; };
+      };
 
       # Manuals with no internet: every command's man page, the C library's
       # and POSIX's, and the index that `man -k` and `apropos` search.

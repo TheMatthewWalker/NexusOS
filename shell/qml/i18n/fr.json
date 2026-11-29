@@ -567,5 +567,11 @@
   "Version {0} · running now": "Version {0} · en cours",
   "Empty old items from the trash": "Vider les anciens éléments de la corbeille",
   "On: each day, what has been in the trash for more than 30 days is removed for good.": "Activé : chaque jour, ce qui est dans la corbeille depuis plus de 30 jours est supprimé définitivement.",
-  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Chaque jour, supprimer ce qui est dans la corbeille depuis plus de 30 jours, comme l'Assistant de stockage de Windows."
+  "Each day, remove what has been in the trash for more than 30 days, as Windows' Storage Sense.": "Chaque jour, supprimer ce qui est dans la corbeille depuis plus de 30 jours, comme l'Assistant de stockage de Windows.",
+  "Your name in commits": "Votre nom dans les commits",
+  "Ports in use": "Ports utilisés",
+  "Nothing is listening for connections.": "Rien n'attend de connexion.",
+  "What is waiting for connections, such as a development server or database. The firewall still decides what other computers reach.": "Ce qui attend des connexions, comme un serveur de développement ou une base de données. Le pare-feu décide toujours de ce que les autres ordinateurs atteignent.",
+  "Git asks for a name and email before the first commit. Set them once here.": "Git demande un nom et une adresse e-mail avant le premier commit. Réglez-les ici une fois.",
+  "Stop": "Arrêter"
 }

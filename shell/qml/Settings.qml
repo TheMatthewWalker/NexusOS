@@ -230,6 +230,8 @@ NexusWindow {
         ["help", "", "Help", "help guide how do i manual instructions user guide learn tutorial"],
         ["feedback", "report", "Report a problem or an idea", "feedback report bug problem idea suggestion issue github send tell developers"],
         ["feedback", "crashnotices", "Crash notices", "crash crashed stopped unexpectedly crash report notify coredump"],
+        ["developer", "git", "Your name in commits", "git name email identity commit author user.name user.email"],
+        ["developer", "ports", "Ports in use", "ports listening server localhost 3000 8080 5432 netstat ss what is using port kill"],
         ["developer", "ssh", "SSH keys", "ssh key keys github gitlab server sign in public key ed25519"],
         ["developer", "projects", "Project tools", "programming project python node javascript rust go java dotnet c compiler toolchain direnv nix develop"],
         ["developer", "containers", "Containers", "docker compose podman containers dev containers"],

@@ -210,6 +210,10 @@ the owner agrees it is ready.**
 | Local AI coding help | P2 | ✅ | Code (Super+C) |
 | GitHub/GitLab sign-in for git (credential helper) | P2 | ✅ | SSH keys (0.3); Git Credential Manager with the keyring (0.4) |
 | man pages and documentation offline | P3 | ✅ | Every command's manual, the C library's and POSIX's, and the `man -k` / `apropos` index (0.18) |
+| Everyday CLI tools (ripgrep, fd, jq, fzf, bat, btop, tmux, lazygit, gh, glab, delta, HTTPie) and code fonts | P1 | ✅ | Installed, with git's diffs through delta and "main" for new repositories (0.24) |
+| A missing command says which package has it, and runs once without installing | P2 | ✅ | nix-index's command-not-found and comma (`, cmd`), the index downloaded weekly (0.24) |
+| Git name and email, and the ports in use, in Settings | P2 | ✅ | Settings, Developer: your name in commits; what is listening, who can reach it, Stop for your own (0.24) |
+| Local HTTPS for development | P3 | ✅ | mkcert (0.24) |
 
 ## 13. Accessibility
 

@@ -41,6 +41,32 @@ Column {
     PageHeader { theme: page.theme; title: "Developer"; summary: "Tools for writing software: keys, projects, containers, boards and virtual machines." }
     Text { visible: page.message !== ""; text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13; width: page.width; wrapMode: Text.Wrap }
 
+    // Your name and email in commits: git config --global, as you.
+    property string gitName: ""
+    property string gitEmail: ""
+    Process { id: gitRead; running: true; command: ["sh", "-c", "git config --global user.name; echo '\u0001'; git config --global user.email; true"]
+              stdout: StdioCollector { onStreamFinished: { const parts = text.split("\u0001"); page.gitName = (parts[0] || "").trim()
+                                                            page.gitEmail = (parts[1] || "").trim(); gitNameField.text = page.gitName; gitEmailField.text = page.gitEmail } } }
+    Process { id: gitWrite; onExited: code => { page.message = code === 0 ? "Saved: your commits are signed with this name and email." : "git could not save them."; gitRead.running = true } }
+    SettingRow {
+        theme: page.theme; label: "Your name in commits"; highlighted: page.host.highlight === "git"
+        detail: page.gitName ? page.gitName + " <" + page.gitEmail + ">" : "Git asks for a name and email before the first commit. Set them once here."
+    }
+    Column {
+        spacing: 8; leftPadding: 4
+        TextField { id: gitNameField; theme: page.theme; label: "Name, such as Ada Lovelace" }
+        TextField { id: gitEmailField; theme: page.theme; label: "Email, such as the one you use on GitHub" }
+        Text { readonly property string problem: D.identityProblem(gitNameField.text, gitEmailField.text)
+               visible: problem !== "" && (gitNameField.text !== "" || gitEmailField.text !== "")
+               text: problem; color: page.theme.error; font.pixelSize: 12 }
+        Button { theme: page.theme; label: "Save"
+                 enabled: !gitWrite.running && D.identityProblem(gitNameField.text, gitEmailField.text) === ""
+                          && (gitNameField.text.trim() !== page.gitName || gitEmailField.text.trim() !== page.gitEmail)
+                 onClicked: { gitWrite.command = ["sh", "-c", "git config --global user.name \"$1\" && git config --global user.email \"$2\"",
+                                                  "sh", gitNameField.text.trim(), gitEmailField.text.trim()]
+                              gitWrite.running = true } }
+    }
+
     SettingRow {
         theme: page.theme; label: "SSH keys"; highlighted: page.host.highlight === "ssh"
         detail: page.keys.length === 0 ? "None yet. A key lets you sign in to servers and push to GitHub or GitLab without a password."
@@ -88,5 +114,28 @@ Column {
         Button { visible: !page.vmsOn; theme: page.theme; label: "Turn on…"; onClicked: page.host.proposeSystem(D.VM_PLAN) }
         Button { visible: page.vmsOn; theme: page.theme; label: "Windows in a window…"; onClicked: Quickshell.execDetached(["nexus-windows-vm"]) }
         Button { visible: page.vmsOn; theme: page.theme; label: "Open"; onClicked: Quickshell.execDetached(["virt-manager"]) }
+    }
+
+    // What is listening: a dev server, a database, something left running. Your own can be stopped here.
+    property var ports: []
+    Process { id: portRead; command: ["ss", "-ltnupH"]; stdout: StdioCollector { onStreamFinished: page.ports = D.ports(text) } }
+    Timer { running: page.visible; repeat: true; interval: 5000; triggeredOnStart: true; onTriggered: if (!portRead.running) portRead.running = true }
+    Process { id: portStop; onExited: portRead.running = true }
+    SettingRow {
+        theme: page.theme; label: "Ports in use"; highlighted: page.host.highlight === "ports"
+        detail: page.ports.length === 0 ? "Nothing is listening for connections."
+              : "What is waiting for connections, such as a development server or database. The firewall still decides what other computers reach."
+    }
+    Repeater {
+        model: page.ports
+        delegate: Rectangle {
+            required property var modelData
+            width: page.width; height: 44; radius: 10; color: page.theme.chip
+            Text { x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 120; elide: Text.ElideRight; textFormat: Text.PlainText
+                   text: D.portText(modelData); color: page.theme.ink; font.pixelSize: 13 }
+            Button { visible: modelData.pid > 0; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                     theme: page.theme; label: "Stop"
+                     onClicked: { portStop.command = ["kill", String(modelData.pid)]; portStop.running = true } }
+        }
     }
 }

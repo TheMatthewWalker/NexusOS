@@ -5,7 +5,7 @@
   nexus-account disk       {disk, new}               the disk's password only (it differed from the login one)
   nexus-account add        {login, fullName, password, admin}
   nexus-account remove     {login, keepFiles}
-  nexus-account limits     {login, from, to, minutes}  a child's screen time (nexus-screen-time set)
+  nexus-account limits     {login, from, to, minutes, apps}  a child's screen time and apps (nexus-screen-time set)
   nexus-account tpm        {disk, on}                unlock the disk with the TPM at start-up, or stop
   nexus-account directory  {action, domain, admin, password}  join or leave a company directory (nexus-directory)
   nexus-account list                                  (no root needed)
@@ -189,7 +189,8 @@ def screen_time(login, folder=SCREEN_TIME):
     try:
         with open(os.path.join(folder, login + ".json")) as stream:
             data = json.load(stream)
-        return {"from": str(data.get("from") or ""), "to": str(data.get("to") or ""), "minutes": int(data.get("minutes") or 0)}
+        apps = [a for a in (data.get("apps") or []) if isinstance(a, str)][:30]
+        return {"from": str(data.get("from") or ""), "to": str(data.get("to") or ""), "minutes": int(data.get("minutes") or 0), "apps": apps}
     except (OSError, ValueError, TypeError, AttributeError):
         return None
 
@@ -363,7 +364,7 @@ def main(argv=None):
             elif command == "disk":
                 result = change_disk_password(str(request.get("disk", "")), request.get("new"))
             elif command == "limits":
-                result = set_screen_time({k: request.get(k) for k in ("login", "from", "to", "minutes")})
+                result = set_screen_time({k: request.get(k) for k in ("login", "from", "to", "minutes", "apps")})
             elif command == "directory":
                 result = directory(request)
             elif command == "tpm":

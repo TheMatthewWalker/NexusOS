@@ -7,7 +7,13 @@ child cannot change them.
   nexus-screen-time tick             each minute, as root: count the minute, warn, sign out when over
   nexus-screen-time status [LOGIN]   JSON: limits, minutes used and left today
   nexus-screen-time set              root (nexus-account limits, which an administrator approves):
-                                     {login, from, to, minutes} on stdin; no times and 0 minutes lifts them
+                                     {login, from, to, minutes, apps} on stdin; no times, 0 minutes and
+                                     no apps lifts them
+
+Apps a child may not use ("apps": names such as steam or discord) are closed
+each minute, with a notice saying why: a running program matches by its
+command's name, or a Flatpak app by its id or the last part of it
+(com.valvesoftware.Steam is "steam").
 
 Limits live in /var/lib/nexus/screen-time/limits/LOGIN.json, written only by
 root; minutes used in /var/lib/nexus/screen-time/used/LOGIN-DATE. An account
@@ -27,6 +33,9 @@ BASE = os.environ.get("NEXUS_SCREEN_TIME_DIR", "/var/lib/nexus/screen-time")
 LOGIN = re.compile(r"[a-z_][a-z0-9_-]{0,31}")
 CLOCK = re.compile(r"([01]\d|2[0-3]):([0-5]\d)")
 WARN_AT = 5          # minutes left when the child is told
+APP = re.compile(r"[a-z0-9][a-z0-9._+-]{0,79}")
+MAX_APPS = 30
+PROC = "/proc"
 
 
 class LimitError(Exception):
@@ -60,7 +69,8 @@ def read_limits(login, base=BASE):
     try:
         with open(limits_path(login, base)) as stream:
             data = json.load(stream)
-        out = {"from": data.get("from") or "", "to": data.get("to") or "", "minutes": int(data.get("minutes") or 0)}
+        apps = [a for a in (data.get("apps") or []) if isinstance(a, str) and APP.fullmatch(a)][:MAX_APPS]
+        out = {"from": data.get("from") or "", "to": data.get("to") or "", "minutes": int(data.get("minutes") or 0), "apps": apps}
         if out["from"] or out["to"]:
             if minutes_of(out["from"]) >= minutes_of(out["to"]):
                 return None
@@ -134,8 +144,17 @@ def set_limits(request, people, base=BASE):
         raise LimitError("Give both a start and an end time, or neither.")
     if start and minutes_of(start) >= minutes_of(end):
         raise LimitError("The end time comes after the start time, on the same day.")
+    apps = request.get("apps") or []
+    if isinstance(apps, str):
+        apps = [a for a in re.split(r"[,\s]+", apps) if a]
+    if not isinstance(apps, list) or len(apps) > MAX_APPS:
+        raise LimitError(f"List up to {MAX_APPS} apps.")
+    apps = sorted({str(a).strip().lower() for a in apps if str(a).strip()})
+    for a in apps:
+        if APP.fullmatch(a) is None:
+            raise LimitError(f"{a} is not an app's name: use names such as steam or discord.")
     path = limits_path(login, base)
-    if not start and minutes == 0:
+    if not start and minutes == 0 and not apps:
         try:
             os.unlink(path)
         except FileNotFoundError:
@@ -144,12 +163,14 @@ def set_limits(request, people, base=BASE):
     os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
     temp = path + ".new"
     with open(temp, "w") as stream:
-        json.dump({"from": start, "to": end, "minutes": minutes}, stream)
+        json.dump({"from": start, "to": end, "minutes": minutes, "apps": apps}, stream)
     os.chmod(temp, 0o644)
     os.replace(temp, path)
     parts = ([f"from {start} to {end}"] if start else []) + ([f"for {minutes} minutes a day"] if minutes else [])
-    return {"login": login, "limits": {"from": start, "to": end, "minutes": minutes},
-            "message": f"{login} can use this computer " + " and ".join(parts) + "."}
+    sentence = (f"{login} can use this computer " + " and ".join(parts) + ".") if parts else f"{login} has no time limits."
+    if apps:
+        sentence += " Not allowed: " + ", ".join(apps) + "."
+    return {"login": login, "limits": {"from": start, "to": end, "minutes": minutes, "apps": apps}, "message": sentence}
 
 
 def graphical_users(runner=run):
@@ -173,13 +194,78 @@ def notify(login, uid, text, runner=run):
             "notify-send", "--app-name=Screen time", "--urgency=critical", "Screen time", text])
 
 
-def tick(now=None, base=BASE, runner=run):
+def app_names(pid, proc=PROC):
+    """The names a running process answers to: its command, and a Flatpak app's id and last part."""
+    names = set()
+    try:
+        with open(os.path.join(proc, str(pid), "cmdline"), "rb") as stream:
+            argv0 = stream.read().split(b"\0")[0].decode("utf-8", "replace")
+        if argv0:
+            names.add(os.path.basename(argv0).lower())
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(proc, str(pid), "root", ".flatpak-info")) as stream:
+            for line in stream:
+                if line.startswith("name="):
+                    app = line.split("=", 1)[1].strip().lower()
+                    names.update({app, app.rsplit(".", 1)[-1]})
+                    break
+    except OSError:
+        pass
+    return names
+
+
+def blocked_processes(uid, apps, proc=PROC):
+    """(pid, app) for each of the uid's processes that is a blocked app."""
+    wanted = set(apps)
+    found = []
+    try:
+        entries = os.listdir(proc)
+    except OSError:
+        return found
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        try:
+            if os.stat(os.path.join(proc, entry)).st_uid != uid:
+                continue
+        except OSError:
+            continue
+        hit = app_names(entry, proc) & wanted
+        if hit:
+            found.append((int(entry), sorted(hit)[0]))
+    return found
+
+
+def close_apps(login, uid, apps, runner=run, proc=PROC, killer=None):
+    """Close the blocked apps a child has open, saying why once for each app."""
+    import signal
+    killer = killer or os.kill
+    closed = set()
+    for pid, app in blocked_processes(uid, apps, proc):
+        try:
+            killer(pid, signal.SIGTERM)
+            closed.add(app)
+        except OSError:
+            pass
+    for app in sorted(closed):
+        notify(login, uid, f"{app} is not allowed on this account. Ask a parent to change it in Settings, Accounts.", runner)
+    return sorted(closed)
+
+
+def tick(now=None, base=BASE, runner=run, proc=PROC, killer=None):
     """Count a minute for each limited child signed in; warn near the end; sign them out after."""
     now = now or datetime.datetime.now()
     done = []
     for login, uid in graphical_users(runner):
         limits = read_limits(login, base)
         if limits is None:
+            continue
+        if limits["apps"]:
+            for app in close_apps(login, uid, limits["apps"], runner, proc, killer):
+                done.append((login, "closed " + app))
+        if not limits["from"] and not limits["minutes"]:
             continue
         used = read_used(login, now.date(), base) + 1
         os.makedirs(os.path.join(base, "used"), mode=0o755, exist_ok=True)

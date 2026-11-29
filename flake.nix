@@ -206,6 +206,8 @@
             nexusos.gaming.xboxDongle.enable = true;
             nexusos.hardware.broadcomWifi.enable = true;
             nexusos.accessibility.stickyKeys.enable = true;
+            # Not a Guardian option, but an /etc file like the others: built here too.
+            nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };
           }];
         }).config.system.build.toplevel;
         guest = import ./nix/tests/guest.nix {

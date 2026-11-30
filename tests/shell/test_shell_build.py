@@ -164,6 +164,14 @@ class ShellBuild(unittest.TestCase):
     def test_game_detection(self):
         self.run_node_test("game.test.mjs")
 
+    def test_devices_without_a_driver(self):
+        """Settings, Health lists PCI and USB devices with no driver, with what to do."""
+        self.run_node_test("hardware.test.mjs")
+        page = (self.out / "settings/HealthPage.qml").read_text()
+        self.assertIn('import "../lib/hardware.mjs" as Hw', page)
+        self.assertIn('lspci -vmmnnk', page)
+        self.assertIn("Hw.USB_COMMAND", page)
+
     def test_wifi_list_logic(self):
         self.run_node_test("wifi.test.mjs")
 

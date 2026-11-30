@@ -290,7 +290,7 @@ Column {
     SettingRow {
         theme: page.theme; label: "App permissions"; highlighted: page.host.highlight === "permissions"
         detail: page.flatApps.length === 0
-            ? "Apps from Flathub show here, with what each may reach: the internet, your files, the camera and devices."
+            ? "Apps from Flathub show here, with what each may reach: the internet, your files, the camera, your location and devices."
             : "What each app from Flathub may reach. A change is for you only and applies the next time the app starts."
     }
     Flow {

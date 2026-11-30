@@ -233,7 +233,7 @@ The manuals are on the computer, with no internet needed: `man ls`, `man 3 print
 
 ## Privacy
 
-**App permissions**, in Settings, Privacy and AI, show what each app from Flathub may reach (the internet, your files, the camera and devices, running in the background) and let you turn each off, for you only. [Open App permissions](settings:privacy/permissions)
+**App permissions**, in Settings, Privacy and AI, show what each app from Flathub may reach (the internet, your files, the camera and devices, your location, running in the background) and let you turn each off, for you only. [Open App permissions](settings:privacy/permissions)
 
 Everything Nexus does stays on this computer unless you choose otherwise. Settings, Privacy and AI shows what Nexus remembers, how long, and which model answers; a cloud model is used only if you add one. The **Timeline** lists every change Nexus or you made, and most can be undone from there. [Open Privacy and AI](settings:privacy/notes)
 
@@ -244,6 +244,7 @@ Everything Nexus does stays on this computer unless you choose otherwise. Settin
 ## When something goes wrong
 
 - **Fix it**: Settings, Health checks the computer (disk, updates, network, sound, battery) and each problem has a Fix it button. You can also tell Nexus what is wrong. [Open Health](settings:health/)
+- **Devices that do not work**: Settings, Health lists any device in or plugged into the computer that Linux has no driver for, as Windows' Device Manager does, with what to do about each and **Ask Nexus**. [Open Devices without a driver](settings:health/drivers)
 - **What went wrong**: Settings, Health also lists the errors apps and the system reported since the computer started, as Windows' Event Viewer does, with a repeated one shown once. **Ask Nexus** explains one; **Copy** gives the list to someone helping you. [Open the errors](settings:health/logs)
 - **An app stopped**: turn on **Crash notices** in Settings, Feedback to be told when an app crashes.
 - **Tell the NexusOS project**: Settings, Feedback writes a report of the problem or idea. You see all of it first; sending opens it on GitHub, where you can still change it. Nothing is sent by itself. [Open Feedback](settings:feedback/report)
@@ -260,6 +261,12 @@ Settings, About, **Start fresh** puts your desktop, language and Nexus settings 
 ## For schools and companies
 
 Whoever looks after a group of NexusOS computers can fix some desktop settings for everyone in the system's configuration, for example `nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };` in `/etc/nixos/local.nix`. Those settings are applied at every login, and Settings says "This setting is set by your organisation" instead of changing them.
+
+They can also set policies the same way:
+
+- **Browsers** (`nexusos.managed.browser`): a start page (`homepage`), `bookmarks` on the bar, `blockedSites` that will not open, extensions installed for everyone (`firefoxExtensions`, `chromiumExtensions`), and whether private windows (`privateBrowsing`) and saving passwords (`savePasswords`) are allowed, in both Firefox and Chromium.
+- **Apps** (`nexusos.managed.apps.blocked`): apps nobody may use here, such as `[ "steam" ]`. One that is opened anyway is closed within a minute, with a notice saying the organisation does not allow it.
+- **Nexus** (`nexusos.managed.nexus`): `cloud = false` keeps every answer on the computer, `historyDays` limits how long conversations are kept, and `notes` tells Nexus about the organisation (where work is saved, who to call for help), which it follows before the person's own notes.
 
 **Joining a directory**: a computer a company or school looks after can join its Active Directory (or Samba acting as one), as a Windows computer joins a domain. In Settings, Accounts, **Work or school directory**, turn it on (through Guardian, which asks an administrator), then **Join…** with the domain's name, such as corp.example.com, and an IT administrator's name and password; the computer must be on the work or school network or its VPN. Then the directory's people log in as name@corp.example.com under "Someone else" on the login screen. Their home folder is made the first time, and once they have logged in here they can again with no network. **Leave…** takes the computer out of the directory again and keeps their home folders. Microsoft Entra ID (Azure AD) on its own, without an Active Directory, cannot be joined yet. [Open Work or school directory](settings:accounts/directory)
 

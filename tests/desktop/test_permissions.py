@@ -19,7 +19,7 @@ sockets=x11;pulseaudio;
 devices=all;
 filesystems=home;xdg-music:ro;
 """
-PORTAL = "Table\tObject\tApp\tPermissions\tData\ndevices\tcamera\tcom.spotify.Client\tno\t0x00\nbackground\tbackground\tcom.other.App\tno\t0x00\n"
+PORTAL = "Table\tObject\tApp\tPermissions\tData\ndevices\tcamera\tcom.spotify.Client\tno\t0x00\nbackground\tbackground\tcom.other.App\tno\t0x00\nlocation\tlocation\tcom.spotify.Client\tNONE,1700000000\t0x00\n"
 
 
 class Fake:
@@ -40,7 +40,7 @@ class AppPermissions(unittest.TestCase):
     def test_what_the_app_asked_for_with_overrides_on_top(self):
         r = P.show("com.spotify.Client", Fake())
         on = {p["kind"]: p["on"] for p in r["permissions"]}
-        self.assertEqual(on, {"network": True, "files": True, "devices": True, "camera": False, "background": True})
+        self.assertEqual(on, {"network": True, "files": True, "devices": True, "camera": False, "location": False, "background": True})
         r = P.show("com.spotify.Client", Fake("[Context]\nshared=!network;\nfilesystems=!home;\ndevices=!all;\n"))
         on = {p["kind"]: p["on"] for p in r["permissions"]}
         self.assertEqual((on["network"], on["files"], on["devices"]), (False, False, False))
@@ -55,6 +55,15 @@ class AppPermissions(unittest.TestCase):
         self.assertEqual(f.calls[-1], ["flatpak", "permission-set", "devices", "camera", "com.spotify.Client", "yes"])
         for cmd in f.calls:
             self.assertNotIn("--system", cmd)
+
+    def test_location_is_the_portal_accuracy(self):
+        f = Fake()
+        P.set_permission("com.spotify.Client", "location", True, f)
+        self.assertEqual(f.calls[-1], ["flatpak", "permission-set", "location", "location", "com.spotify.Client", "EXACT"])
+        P.set_permission("com.spotify.Client", "location", False, f)
+        self.assertEqual(f.calls[-1][-1], "NONE")
+        on = {p["kind"]: p["on"] for p in P.show("org.gimp.GIMP", Fake())["permissions"]}
+        self.assertTrue(on["location"])            # never asked yet: the app will ask
 
     def test_bad_ids_and_kinds_are_refused(self):
         for bad in ["../x", "spotify", "com.spotify.Client;rm -rf ~", ""]:

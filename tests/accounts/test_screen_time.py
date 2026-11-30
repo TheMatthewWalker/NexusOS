@@ -139,5 +139,23 @@ class AppLimits(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.base, "used")))   # no time limits: no minutes counted
 
 
+    def test_the_organisation_closes_its_blocked_apps_for_everyone(self):
+        path = os.path.join(self.base, "managed-apps.json")
+        Path(path).write_text(json.dumps({"apps": ["Steam", "rm -rf", 5, "discord"]}))
+        self.assertEqual(T.organisation_apps(path), ["discord", "steam"])
+        self.process(301, "/usr/bin/steam")
+        killed = []
+        fake = Fake([{"user": "parent", "uid": os.getuid(), "class": "user"}])
+        done = T.organisation_tick(path, fake, self.proc, lambda pid, sig: killed.append(pid))
+        self.assertEqual((done, killed), ([("parent", "closed steam")], [301]))
+        notice = [c for c in fake.calls if "notify-send" in c][0]
+        self.assertIn("by your organisation", notice[-1])
+        self.assertIn("Your organisation", notice)
+        for broken in ["", "[]", "{\"apps\": \"steam\"}"]:
+            Path(path).write_text(broken)
+            self.assertEqual(T.organisation_apps(path), [])
+        self.assertEqual(T.organisation_apps(os.path.join(self.base, "missing.json")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

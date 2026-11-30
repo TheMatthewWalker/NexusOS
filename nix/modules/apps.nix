@@ -132,6 +132,11 @@ in
         extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
         config.common.default = [ "hyprland" "gtk" ];
       };
+      # Apps that ask where the computer is (maps, weather, the browser) go
+      # through the location portal, which asks the person first and is
+      # switched per app in Settings, Privacy. geoclue finds it from the
+      # Wi-Fi networks nearby (beaconDB) only while an allowed app asks.
+      services.geoclue2.enable = true;
       # Flatpak apps appear in the launcher.
       environment.sessionVariables.XDG_DATA_DIRS = [ "/var/lib/flatpak/exports/share" "$HOME/.local/share/flatpak/exports/share" ];
     })

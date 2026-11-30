@@ -215,6 +215,17 @@
             nexusos.accessibility.bounceKeys.enable = true;
             # Not a Guardian option, but an /etc file like the others: built here too.
             nexusos.managed.settings = { appTheme = "light"; screenOffMinutes = 10; };
+            nexusos.managed.browser = {
+              homepage = "https://intranet.example.com";
+              bookmarks = [{ name = "Timetable"; url = "https://school.example.com/timetable"; }];
+              blockedSites = [ "example.net" ];
+              privateBrowsing = false;
+              savePasswords = false;
+              firefoxExtensions."uBlock0@raymondhill.net" = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+              chromiumExtensions = [ "cjpalhdlnbpafiamejdnhcphjbkeiagm" ];
+            };
+            nexusos.managed.apps.blocked = [ "steam" ];
+            nexusos.managed.nexus = { cloud = false; historyDays = 7; notes = "IT help: extension 4000."; };
           }];
         }).config.system.build.toplevel;
         guest = import ./nix/tests/guest.nix {

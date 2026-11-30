@@ -407,7 +407,7 @@
   "A keyboard on the screen, for a touchscreen or for typing with the mouse.": "Eine Tastatur auf dem Bildschirm, für einen Touchscreen oder zum Tippen mit der Maus.",
   "Add a folder below. Search finds text in documents, notes, spreadsheets, code and saved mail.": "Fügen Sie unten einen Ordner hinzu. Die Suche findet Text in Dokumenten, Notizen, Tabellen, Code und gespeicherten E-Mails.",
   "Apps can stop working when the disk is full. The ways below free space without touching your files.": "Apps können aufhören zu funktionieren, wenn die Festplatte voll ist. Die Möglichkeiten unten schaffen Platz, ohne Ihre Dateien anzurühren.",
-  "Apps from Flathub show here, with what each may reach: the internet, your files, the camera and devices.": "Apps von Flathub erscheinen hier, mit dem, worauf jede zugreifen darf: Internet, Ihre Dateien, Kamera und Geräte.",
+  "Apps from Flathub show here, with what each may reach: the internet, your files, the camera, your location and devices.": "Apps von Flathub erscheinen hier, mit dem, worauf jede zugreifen darf: Internet, Ihre Dateien, Kamera, Ihr Standort und Geräte.",
   "Apps playing sound appear here, each with its own volume.": "Apps, die Ton abspielen, erscheinen hier, jede mit eigener Lautstärke.",
   "Balanced suits most things. Power saver makes the battery last longer.": "Ausgewogen passt für das meiste. Energiesparen lässt den Akku länger halten.",
   "Captions for anything you hear, a video or a call, as Windows' Live captions. Speech is turned into text on this computer; English only.": "Untertitel für alles, was Sie hören, ein Video oder einen Anruf, wie die Liveuntertitel von Windows. Sprache wird auf diesem Computer in Text umgewandelt; nur Englisch.",
@@ -685,5 +685,16 @@
   "Modified": "Geändert",
   "Deleted": "Gelöscht",
   "Original location": "Ursprünglicher Ort",
-  "Folder": "Ordner"
+  "Folder": "Ordner",
+  "Devices without a driver": "Geräte ohne Treiber",
+  "Looking at the devices in and plugged into this computer…": "Die Geräte in diesem Computer und daran angeschlossene werden geprüft …",
+  "None: every device that needs a driver has one.": "Keine: Jedes Gerät, das einen Treiber braucht, hat einen.",
+  "Linux has no driver loaded for these, so they may not work. Each says what to do.": "Linux hat für diese keinen Treiber geladen, daher funktionieren sie vielleicht nicht. Bei jedem steht, was zu tun ist.",
+  "Look again": "Erneut suchen",
+  "USB device": "USB-Gerät",
+  "Broadcom Wi-Fi: Settings, Network explains the choices.": "Broadcom-WLAN: Einstellungen, Netzwerk erklärt die Möglichkeiten.",
+  "NVIDIA graphics use NVIDIA's own driver, set up when NexusOS finds the card at install. Ask Nexus how to add it for a card fitted since.": "NVIDIA-Grafik nutzt NVIDIAs eigenen Treiber, der eingerichtet wird, wenn NexusOS die Karte bei der Installation findet. Fragen Sie Nexus, wie Sie ihn für eine später eingebaute Karte hinzufügen.",
+  "Probably a fingerprint reader: Settings, Accounts says whether it works. Many work through an app rather than a driver.": "Wahrscheinlich ein Fingerabdruckleser: Einstellungen, Konten zeigt, ob er funktioniert. Viele funktionieren über eine App statt über einen Treiber.",
+  "Some devices (scanners, fingerprint readers, phones, controllers) are used by an app directly and need no driver. If it works, there is nothing to do.": "Manche Geräte (Scanner, Fingerabdruckleser, Telefone, Controller) werden direkt von einer App genutzt und brauchen keinen Treiber. Wenn es funktioniert, ist nichts zu tun.",
+  "This version of Linux has no driver for it. Look its id up on linux-hardware.org, or ask Nexus what to do.": "Diese Linux-Version hat keinen Treiber dafür. Suchen Sie seine Kennung auf linux-hardware.org oder fragen Sie Nexus, was zu tun ist."
 }

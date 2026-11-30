@@ -6,6 +6,8 @@ using System.Text.Json;
 // /chat/stream; the JSON-only prompts for suggestions and plans carry their
 // own instructions):
 //  - who it is and what NexusOS can do: the built-in guide (assistant/nexus-guide.md);
+//  - the organisation's notes, when a school or company manages the computer
+//    (nexusos.managed.nexus.notes, /etc/nexus/organisation-notes.md);
 //  - the person's own notes: Markdown or text files in ~/.config/nexusos/assistant
 //    (NEXUS_ASSISTANT_NOTES), read on every question, so editing one takes effect at once;
 //  - this computer: date, time, machine, memory, the apps set up for each role;
@@ -28,6 +30,7 @@ public sealed class AssistantContextBuilder
     private const double CharsPerToken = 3.5;
     public const int MaxNoteFiles = 20;
     public const int MaxNotesChars = 8000;
+    public const int MaxOrganisationNotesChars = 4000;
     public const int MaxEarlierTurns = 3;
     public const int MaxEarlierAnswerChars = 1500;
     public static readonly TimeSpan EarlierWindow = TimeSpan.FromMinutes(30);
@@ -44,6 +47,7 @@ public sealed class AssistantContextBuilder
     private readonly InferenceTokenSettings _tokens;
     private readonly string _notesDir;
     private readonly string _desktopApps;
+    private readonly string _organisationNotes;
     private readonly TimeProvider _time;
 
     public AssistantContextBuilder(ConversationStore history, InferenceTokenSettings tokens, IConfiguration config,
@@ -57,6 +61,7 @@ public sealed class AssistantContextBuilder
             configHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
         _notesDir = config["NEXUS_ASSISTANT_NOTES"] ?? Path.Combine(configHome, "nexusos", "assistant");
         _desktopApps = config["NEXUS_DESKTOP_APPS"] ?? "/etc/nexus/desktop-apps.json";
+        _organisationNotes = config["NEXUS_ORGANISATION_NOTES"] ?? "/etc/nexus/organisation-notes.md";
     }
 
     public static string Guide => BuiltInGuide.Value;
@@ -66,6 +71,10 @@ public sealed class AssistantContextBuilder
     {
         var system = new StringBuilder(Guide);
         system.Append("\n\nThis computer\n").Append(Facts());
+        var organisation = OrganisationNotes();
+        if (organisation.Length > 0)
+            system.Append("\n\nNotes from the organisation that manages this computer (follow them; they come before the person's notes)\n")
+                  .Append(organisation);
         var notes = Notes();
         if (notes.Length > 0)
             system.Append("\n\nNotes from the person (follow them unless they ask for something unsafe)\n").Append(notes);
@@ -136,6 +145,18 @@ public sealed class AssistantContextBuilder
         {
             return "";
         }
+    }
+
+    // Written by the system's configuration (root), so a link into the store is expected here.
+    private string OrganisationNotes()
+    {
+        try
+        {
+            if (!File.Exists(_organisationNotes)) return "";
+            var body = File.ReadAllText(_organisationNotes).Trim();
+            return body.Length <= MaxOrganisationNotesChars ? body : body[..MaxOrganisationNotesChars] + "…";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
     }
 
     private string Notes()

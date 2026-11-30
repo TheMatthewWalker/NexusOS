@@ -176,7 +176,7 @@ the owner agrees it is ready.**
 | Automatic security updates | P1 | ✅ | Guardian |
 | Firewall, with a simple Settings page | P2 | ✅ | On; Settings, Network says in words what is let in (0.8) |
 | Camera, microphone and screen-sharing in use: indicators | P1 | ✅ | Top bar, with the app's name (0.3) |
-| App permissions (Flatpak: files, camera, location) | P2 | ✅ | Settings, Privacy: internet, files, devices, camera, background (0.4); location later |
+| App permissions (Flatpak: files, camera, location) | P2 | ✅ | Settings, Privacy: internet, files, devices, camera, background (0.4); location, through geoclue and the location portal, asked for first (0.27) |
 | Passkeys and security keys (FIDO2, YubiKey) | P2 | 🟡 | libfido2's udev rules (0.4); check with a real key |
 | Smart cards: national ID cards, work badges (PIV/CAC), signing cards | P2 | ✅ | pcscd and OpenSC, registered with Firefox (policy) and Chromium (p11-kit) (0.23); check with a real reader |
 | Password manager | P2 | ✅ | Browsers' own; Bitwarden and KeePassXC in the Browsing bundle (0.15) |
@@ -190,7 +190,7 @@ the owner agrees it is ready.**
 | System updates with rollback, channels | P1 | ✅ | |
 | AppImage files run by double-click | P2 | ✅ | (0.2) |
 | .deb packages (Ubuntu/Debian software) | P2 | ✅ | `apt` in a container |
-| Drivers for unusual hardware (Broadcom Wi-Fi, etc.) found and offered | P2 | 🟡 | Broadcom Wi-Fi with no driver: Settings, Network says so, advises a supported card, and offers Broadcom's driver through Guardian as elevated (0.13); other hardware still ⬜ |
+| Drivers for unusual hardware (Broadcom Wi-Fi, etc.) found and offered | P2 | 🟡 | Broadcom Wi-Fi with no driver: Settings, Network says so, advises a supported card, and offers Broadcom's driver through Guardian as elevated (0.13); Settings, Health lists every PCI and USB device with no driver, as Device Manager does, with what to do and Ask Nexus (0.27); more drivers offered from there still ⬜ |
 
 ## 12. Developer tools
 
@@ -248,7 +248,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Join a company or school directory (Active Directory, Entra ID) | P3 | 🟡 | Active Directory (or Samba as one) from Settings, Accounts, through Guardian: adcli joins, SSSD logs its people in, offline too (0.18); Entra ID on its own still ⬜ |
-| Managed settings for an organisation | P3 | 🟡 | nexusos.managed.settings fixes desktop settings for everyone; the shell applies them and Settings says they are set by the organisation (0.17); policies for apps and Nexus still ⬜ |
+| Managed settings for an organisation | P3 | ✅ | nexusos.managed.settings fixes desktop settings for everyone; the shell applies them and Settings says they are set by the organisation (0.17); browser policies for Firefox and Chromium (start page, bookmarks, blocked sites, extensions, private windows, saved passwords), apps blocked for everyone, and Nexus's cloud use, history and the organisation's notes (0.27) |
 | Microsoft 365 apps, Teams, OneDrive | P1 | ✅ | Web apps and OneDrive as a folder (0.4) |
 
 ## 16. Reliability and support

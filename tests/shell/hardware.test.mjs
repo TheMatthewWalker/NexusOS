@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as H from "./hardware.mjs";
+
+const LSPCI = `Slot:	00:02.0
+Class:	VGA compatible controller [0300]
+Vendor:	Intel Corporation [8086]
+Device:	Alder Lake-P GT2 [46a6]
+Driver:	i915
+Module:	i915
+
+Slot:	00:1f.4
+Class:	SMBus [0c05]
+Vendor:	Intel Corporation [8086]
+Device:	Alder Lake PCH-P SMBus [51a3]
+
+Slot:	00:00.0
+Class:	Host bridge [0600]
+Vendor:	Intel Corporation [8086]
+Device:	12th Gen Core Processor Host Bridge [4621]
+
+Slot:	01:00.0
+Class:	3D controller [0302]
+Vendor:	NVIDIA Corporation [10de]
+Device:	GA107M [GeForce RTX 3050 Mobile] [25a2]
+
+Slot:	02:00.0
+Class:	Network controller [0280]
+Vendor:	Broadcom Inc. and subsidiaries [14e4]
+Device:	BCM4360 802.11ac Dual Band Wireless Network Adapter [43a0]
+
+Slot:	03:00.0
+Class:	Card reader [ff00]
+Vendor:	Realtek [10ec]
+Device:	Something [5260]
+
+Slot:	04:00.0
+Class:	Multimedia controller [0480]
+Vendor:	Acme [1234]
+Device:	Capture card [abcd]
+`;
+
+const USB = [
+  "1d6b:0002|09||xHCI Host Controller",
+  "046d:c52b|03|usbhid|USB Receiver",
+  "046d:c52b|03||USB Receiver",
+  "06cb:00bd|ff||",
+  "04a9:1913|ff||CanoScan",
+  "0bda:b812|ff||",
+  "1234:5678|0e||Webcam",
+  "garbage line",
+].join("\n");
+
+test("PCI devices that need a driver and have none", () => {
+  const p = H.pciMissing(LSPCI);
+  assert.deepEqual(p.map(d => d.id), ["10de:25a2", "14e4:43a0", "1234:abcd"]);
+  assert.equal(p[0].name, "GA107M [GeForce RTX 3050 Mobile]");
+  assert.equal(p[0].kind, "3D controller");
+  assert.match(p[0].advice, /NVIDIA/);
+  assert.match(p[1].advice, /Settings, Network/);
+  assert.match(p[2].advice, /linux-hardware\.org/);
+});
+
+test("USB devices with no driver on any interface; hubs left out", () => {
+  const u = H.usbMissing(USB);
+  assert.deepEqual(u.map(d => d.id), ["06cb:00bd", "04a9:1913", "0bda:b812", "1234:5678"]);
+  assert.match(u[0].advice, /fingerprint/);
+  assert.match(u[1].advice, /used by an app directly/);
+  assert.equal(u[2].name, "Unknown USB device");
+  assert.match(u[3].advice, /no driver/);
+  assert.equal(u[3].vendorOnly, false);
+});
+
+test("nothing in, nothing out", () => {
+  assert.deepEqual(H.missing("", ""), []);
+  assert.deepEqual(H.missing(null, undefined), []);
+  assert.equal(H.USB_COMMAND[0], "sh");
+});

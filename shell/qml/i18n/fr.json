@@ -407,7 +407,7 @@
   "A keyboard on the screen, for a touchscreen or for typing with the mouse.": "Un clavier à l'écran, pour un écran tactile ou pour taper avec la souris.",
   "Add a folder below. Search finds text in documents, notes, spreadsheets, code and saved mail.": "Ajoutez un dossier ci-dessous. La recherche trouve le texte des documents, notes, tableurs, du code et du courrier enregistré.",
   "Apps can stop working when the disk is full. The ways below free space without touching your files.": "Les applications peuvent cesser de fonctionner quand le disque est plein. Les moyens ci-dessous libèrent de l'espace sans toucher à vos fichiers.",
-  "Apps from Flathub show here, with what each may reach: the internet, your files, the camera and devices.": "Les applications de Flathub s'affichent ici, avec ce à quoi chacune peut accéder : internet, vos fichiers, la caméra et les appareils.",
+  "Apps from Flathub show here, with what each may reach: the internet, your files, the camera, your location and devices.": "Les applications de Flathub s'affichent ici, avec ce à quoi chacune peut accéder : internet, vos fichiers, la caméra, votre position et les appareils.",
   "Apps playing sound appear here, each with its own volume.": "Les applications qui jouent du son apparaissent ici, chacune avec son propre volume.",
   "Balanced suits most things. Power saver makes the battery last longer.": "Équilibré convient à presque tout. Économie d'énergie fait durer la batterie plus longtemps.",
   "Captions for anything you hear, a video or a call, as Windows' Live captions. Speech is turned into text on this computer; English only.": "Des sous-titres pour tout ce que vous entendez, une vidéo ou un appel, comme les sous-titres en direct de Windows. La parole est transcrite sur cet ordinateur ; anglais uniquement.",
@@ -685,5 +685,16 @@
   "Modified": "Modifié",
   "Deleted": "Supprimé",
   "Original location": "Emplacement d’origine",
-  "Folder": "Dossier"
+  "Folder": "Dossier",
+  "Devices without a driver": "Périphériques sans pilote",
+  "Looking at the devices in and plugged into this computer…": "Examen des périphériques de cet ordinateur et de ceux qui y sont branchés…",
+  "None: every device that needs a driver has one.": "Aucun : chaque périphérique qui a besoin d'un pilote en a un.",
+  "Linux has no driver loaded for these, so they may not work. Each says what to do.": "Linux n'a chargé aucun pilote pour ceux-ci, ils risquent donc de ne pas fonctionner. Chacun indique quoi faire.",
+  "Look again": "Chercher à nouveau",
+  "USB device": "Périphérique USB",
+  "Broadcom Wi-Fi: Settings, Network explains the choices.": "Wi-Fi Broadcom : Paramètres, Réseau explique les choix possibles.",
+  "NVIDIA graphics use NVIDIA's own driver, set up when NexusOS finds the card at install. Ask Nexus how to add it for a card fitted since.": "Les cartes graphiques NVIDIA utilisent le pilote de NVIDIA, installé quand NexusOS trouve la carte à l'installation. Demandez à Nexus comment l'ajouter pour une carte montée depuis.",
+  "Probably a fingerprint reader: Settings, Accounts says whether it works. Many work through an app rather than a driver.": "Sans doute un lecteur d'empreintes : Paramètres, Comptes indique s'il fonctionne. Beaucoup passent par une application plutôt que par un pilote.",
+  "Some devices (scanners, fingerprint readers, phones, controllers) are used by an app directly and need no driver. If it works, there is nothing to do.": "Certains périphériques (scanners, lecteurs d'empreintes, téléphones, manettes) sont utilisés directement par une application et n'ont pas besoin de pilote. S'il fonctionne, il n'y a rien à faire.",
+  "This version of Linux has no driver for it. Look its id up on linux-hardware.org, or ask Nexus what to do.": "Cette version de Linux n'a pas de pilote pour lui. Cherchez son identifiant sur linux-hardware.org, ou demandez à Nexus quoi faire."
 }

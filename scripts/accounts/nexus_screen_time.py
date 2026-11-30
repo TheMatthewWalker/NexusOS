@@ -6,6 +6,8 @@ child cannot change them.
   nexus-screen-time check            PAM (account): may PAM_USER log in now? exit 1 if not
   nexus-screen-time tick             each minute, as root: count the minute, warn, sign out when over
   nexus-screen-time status [LOGIN]   JSON: limits, minutes used and left today
+  nexus-screen-time organisation     each minute, as root: close apps the organisation does not allow
+                                     on this computer (nexusos.managed.apps.blocked), for everyone
   nexus-screen-time set              root (nexus-account limits, which an administrator approves):
                                      {login, from, to, minutes, apps} on stdin; no times, 0 minutes and
                                      no apps lifts them
@@ -36,6 +38,7 @@ WARN_AT = 5          # minutes left when the child is told
 APP = re.compile(r"[a-z0-9][a-z0-9._+-]{0,79}")
 MAX_APPS = 30
 PROC = "/proc"
+ORGANISATION = os.environ.get("NEXUS_MANAGED_APPS", "/etc/nexus/managed-apps.json")
 
 
 class LimitError(Exception):
@@ -189,9 +192,9 @@ def graphical_users(runner=run):
     return [(u, uid) for u, uid in seen.items() if u]
 
 
-def notify(login, uid, text, runner=run):
+def notify(login, uid, text, runner=run, title="Screen time"):
     runner(["runuser", "-u", login, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus",
-            "notify-send", "--app-name=Screen time", "--urgency=critical", "Screen time", text])
+            "notify-send", f"--app-name={title}", "--urgency=critical", title, text])
 
 
 def app_names(pid, proc=PROC):
@@ -238,8 +241,9 @@ def blocked_processes(uid, apps, proc=PROC):
     return found
 
 
-def close_apps(login, uid, apps, runner=run, proc=PROC, killer=None):
-    """Close the blocked apps a child has open, saying why once for each app."""
+def close_apps(login, uid, apps, runner=run, proc=PROC, killer=None,
+               why="{app} is not allowed on this account. Ask a parent to change it in Settings, Accounts.", title="Screen time"):
+    """Close the blocked apps someone has open, saying why once for each app."""
     import signal
     killer = killer or os.kill
     closed = set()
@@ -250,8 +254,34 @@ def close_apps(login, uid, apps, runner=run, proc=PROC, killer=None):
         except OSError:
             pass
     for app in sorted(closed):
-        notify(login, uid, f"{app} is not allowed on this account. Ask a parent to change it in Settings, Accounts.", runner)
+        notify(login, uid, why.format(app=app), runner, title)
     return sorted(closed)
+
+
+def organisation_apps(path=ORGANISATION):
+    """The apps the organisation blocks ({"apps": [...]}); none when the file is missing or broken."""
+    try:
+        with open(path) as stream:
+            data = json.load(stream)
+    except (OSError, ValueError):
+        return []
+    apps = data.get("apps") if isinstance(data, dict) else None
+    if not isinstance(apps, list):
+        return []
+    return sorted({a.lower() for a in apps if isinstance(a, str) and APP.fullmatch(a.lower())})
+
+
+def organisation_tick(path=ORGANISATION, runner=run, proc=PROC, killer=None):
+    """Close the apps the organisation does not allow, for everyone signed in."""
+    apps = organisation_apps(path)
+    done = []
+    if not apps:
+        return done
+    for login, uid in graphical_users(runner):
+        for app in close_apps(login, uid, apps, runner, proc, killer,
+                              why="{app} is not allowed on this computer by your organisation.", title="Your organisation"):
+            done.append((login, "closed " + app))
+    return done
 
 
 def tick(now=None, base=BASE, runner=run, proc=PROC, killer=None):
@@ -296,6 +326,9 @@ def main(argv=None):
         return check(os.environ.get("PAM_USER", ""))
     if command == "tick":
         tick()
+        return 0
+    if command == "organisation":
+        organisation_tick()
         return 0
     if command == "set":
         if os.geteuid() != 0:

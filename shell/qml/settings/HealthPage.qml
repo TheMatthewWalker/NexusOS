@@ -3,6 +3,7 @@ import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/logs.mjs" as Logs
+import "../lib/hardware.mjs" as Hw
 
 // Settings, Health (feature 14, Health report card): how the system is, from
 // Core's read-only probes, with the real figures; each problem links to Fix it.
@@ -64,6 +65,52 @@ Column {
                 Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: modelData.text
                        color: page.theme.inkSecondary; font.pixelSize: 12 }
             }
+        }
+    }
+
+    // Devices with no driver: PCI from lspci, USB from sysfs (lib/hardware.mjs).
+    property string pciText: ""
+    property var devices: []
+    property bool devicesRead: false
+    function readDevices() { devicesRead = false; if (!pciRead.running) pciRead.running = true }
+    Process {
+        id: pciRead
+        running: true
+        command: ["sh", "-c", "lspci -vmmnnk 2>/dev/null; true"]       // no lspci: USB alone
+        stdout: StdioCollector { onStreamFinished: { page.pciText = text; usbRead.running = true } }
+    }
+    Process {
+        id: usbRead
+        command: Hw.USB_COMMAND
+        stdout: StdioCollector { onStreamFinished: { page.devices = Hw.missing(page.pciText, text); page.devicesRead = true } }
+    }
+    SettingRow {
+        theme: page.theme; label: "Devices without a driver"; highlighted: page.host.highlight === "drivers"
+        detail: !page.devicesRead ? "Looking at the devices in and plugged into this computer…"
+              : page.devices.length === 0 ? "None: every device that needs a driver has one."
+              : "Linux has no driver loaded for these, so they may not work. Each says what to do."
+        Button { theme: page.theme; label: "Look again"; onClicked: page.readDevices() }
+    }
+    Repeater {
+        model: page.devices
+        delegate: Rectangle {
+            required property var modelData
+            width: page.width; height: devText.implicitHeight + 20; radius: 10; color: page.theme.chip
+            Column {
+                id: devText
+                x: 16; y: 10; width: parent.width - askDev.width - 44; spacing: 2
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.ink; font.pixelSize: 13; font.weight: 500
+                       text: (modelData.vendor ? modelData.vendor + " " : "") + modelData.name }
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.muted; font.pixelSize: 11
+                       text: I18n.t(modelData.kind) + " · " + modelData.bus.toUpperCase() + " " + modelData.id }
+                Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
+                       text: I18n.t(modelData.advice); color: page.theme.inkSecondary; font.pixelSize: 12 }
+            }
+            Button { id: askDev; theme: page.theme; label: "Ask Nexus"
+                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                     onClicked: page.host.askNexus("This device has no driver on my computer. How can I make it work? "
+                                                   + modelData.bus.toUpperCase() + " " + modelData.id + ": "
+                                                   + (modelData.vendor ? modelData.vendor + " " : "") + modelData.name) }
         }
     }
 

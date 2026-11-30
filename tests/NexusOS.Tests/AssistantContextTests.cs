@@ -63,6 +63,24 @@ public sealed class AssistantContextTests : IDisposable
     }
 
     [Fact]
+    public async Task The_organisations_notes_come_before_the_persons()
+    {
+        var notes = Directory.CreateDirectory(Path.Combine(_dir, "notes")).FullName;
+        File.WriteAllText(Path.Combine(notes, "me.md"), "Call me Sam.");
+        var organisation = Path.Combine(_dir, "organisation-notes.md");
+        File.WriteAllText(organisation, "Staff save work to the S: drive, mounted at ~/Shared.");
+        var stub = ChatStub();
+        using var factory = new CoreApiFactory(("NEXUS_ASSISTANT_NOTES", notes), ("NEXUS_ORGANISATION_NOTES", organisation)) { AiHandler = stub };
+        (await factory.Authorized().PostAsJsonAsync("/chat/stream", new { prompt = "hello" })).EnsureSuccessStatusCode();
+
+        var system = Messages(stub, 0)[0].GetProperty("content").GetString()!;
+        var org = system.IndexOf("Notes from the organisation", StringComparison.Ordinal);
+        Assert.True(org > 0);
+        Assert.Contains("mounted at ~/Shared", system);
+        Assert.True(org < system.IndexOf("Notes from the person", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task A_follow_up_question_carries_the_earlier_exchange()
     {
         var stub = ChatStub();

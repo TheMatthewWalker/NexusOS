@@ -10,6 +10,7 @@ words, and switches that change them, for this person only:
   devices   cameras, controllers, USB     --device / --nodevice=all
   camera    camera through the portal     permission store: devices/camera
   background  running with no window      permission store: background/background
+  location  where the computer is         permission store: location/location (geoclue)
 
   nexus-permissions apps                 JSON: id, name of each app
   nexus-permissions show APP             JSON: each permission and whether it is on
@@ -25,9 +26,10 @@ import subprocess
 import sys
 
 APP = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}(\.[A-Za-z0-9_-]{1,64}){2,6}")
-KINDS = ("network", "files", "devices", "camera", "background")
+KINDS = ("network", "files", "devices", "camera", "location", "background")
 LABELS = {"network": "The internet", "files": "Your files", "devices": "Cameras, controllers and USB devices",
-          "camera": "The camera (when it asks)", "background": "Running in the background"}
+          "camera": "The camera (when it asks)", "location": "Your location (when it asks)",
+          "background": "Running in the background"}
 
 
 def run(cmd, **kw):
@@ -68,6 +70,7 @@ def state(ctx, portal):
             "files": any(f in FILES or f.startswith("~") or f.startswith("/home") for f in files),
             "devices": "all" in ctx.get("devices", []),
             "camera": portal.get(("devices", "camera"), "yes") != "no",
+            "location": portal.get(("location", "location"), "EXACT").upper() != "NONE",
             "background": portal.get(("background", "background"), "yes") != "no"}
 
 
@@ -117,6 +120,9 @@ def set_permission(app, kind, on, runner=run):
             cmd = ["flatpak", "override", "--user"] + ["--filesystem=" + f for f in files_asked(app, runner)] + [app]
         else:
             cmd = ["flatpak", "override", "--user"] + ["--nofilesystem=" + f for f in FILES + ("xdg-download", "xdg-documents")] + [app]
+    elif kind == "location":
+        # The location portal keeps an accuracy: EXACT, or NONE for never.
+        cmd = ["flatpak", "permission-set", "location", "location", app, "EXACT" if on else "NONE"]
     else:
         table, obj = ("devices", "camera") if kind == "camera" else ("background", "background")
         cmd = ["flatpak", "permission-set", table, obj, app, "yes" if on else "no"]

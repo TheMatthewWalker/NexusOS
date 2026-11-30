@@ -244,7 +244,7 @@ Only after a confirmed restart is `/etc/nixos/flake.lock` updated, so `nixos-reb
 ## Not in this alpha
 
 - Choosing partitions by hand, or shrinking a partition to make room (do that in Windows).
-- A Files app of its own: Thunar is the file manager. System-wide settings (software, services) are changed in `local.nix`.
+- A settings page for system-wide software and services: those are changed in `local.nix`.
 
 ## How the installer is tested
 

@@ -122,7 +122,7 @@ public sealed class AssistantContextBuilder
     }
 
     // /etc/nexus/desktop-apps.json maps orbit roles to desktop entries,
-    // for example {"terminal":"kitty","files":"thunar"}.
+    // for example {"terminal":"kitty","files":"nexus-files"}.
     private string DesktopApps()
     {
         try

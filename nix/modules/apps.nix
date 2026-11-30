@@ -76,7 +76,7 @@ in
       # An iPhone asks "Trust this computer?" the first time.
       services.usbmuxd.enable = lib.mkDefault true;
       services.nexus-desktop.apps = lib.mkDefault {
-        terminal = "kitty"; files = "thunar"; browser = "firefox";
+        terminal = "kitty"; files = "nexus-files"; browser = "firefox";
       };
     })
 

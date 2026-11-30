@@ -71,6 +71,32 @@ Click the date and time in the top bar for a month calendar, with week numbers; 
 
 To change the keys that open Nexus, Settings, Apps, Search, All windows, Code or Images, go to Settings, Desktop, Keyboard shortcuts, choose Change beside one and press the new keys (with Super, Ctrl or Alt). Keys the desktop already uses are refused, and Reset puts one back. [Open Keyboard shortcuts](settings:desktop/shortcuts)
 
+## Files
+
+**Files** (Super+E) shows your folders, drives and the Trash. Click a folder in the sidebar, or the parts of the path at the top to go back up; click beside the path (or press Ctrl+L) to type a place, such as `~/Documents/Taxes`. **Find or ask** searches names under the folder you are in; a question ("where are my tax forms?") goes to Nexus. The panel on the right shows a picture or the start of a text file, its details, and Nexus, who can summarise a file or say what is in a folder.
+
+To work on two places at once, as in Dolphin:
+
+| Keys | What they do |
+| --- | --- |
+| Ctrl+T / Ctrl+W | A new tab / close the tab (middle-click a folder to open it in a new tab) |
+| Ctrl+Tab | The next tab (Ctrl+Shift+Tab: the one before) |
+| F3 | Split view: two folders side by side; drag files from one to the other |
+| Ctrl+1 / 2 / 3 | Icons, compact list or details (click a column title to sort) |
+| Ctrl+Plus / Ctrl+Minus | Bigger or smaller (or Ctrl and the mouse wheel) |
+| Ctrl+H | Show hidden files |
+| Ctrl+I | Filter: only names containing what you type |
+| Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste, also between Files and other apps |
+| F2 | Rename; with several chosen, one name for all: "Holiday #" makes Holiday 1, Holiday 2… |
+| Del / Shift+Del | To the Trash / delete for good |
+| Ctrl+Z | Undo the last copy, move, rename or move to the Trash |
+| Ctrl+Shift+N | New folder |
+| F4 | A terminal in this folder |
+| F9 / F11 | Hide or show the sidebar / the panel on the right |
+| Alt+Left / Alt+Up | Back / up a folder (Backspace also goes back) |
+
+Drag with the mouse from empty space to choose several items; Ctrl-click adds one, Shift-click a run. Dragging files moves them on the same drive and copies them onto another; hold Ctrl to copy. Right-click for everything else: Open with, Compress to zip, Extract here, Copy path, Add to Places, Use as wallpaper. Copying and moving show their progress at the bottom, and can be stopped. USB sticks, other drives and phones appear under Drives: click one to open it, and the eject button when you are done. In the Trash, Put back returns a file to where it was. Files opens again with the tabs and view you left.
+
 ## Windows programs and games
 
 NexusOS does not run Windows programs by itself, but most have a version or an equivalent here. Open a `.exe` or `.msi` you downloaded and NexusOS says what it is and offers the app to use instead (Spotify's installer offers Spotify; Photoshop offers GIMP). For anything else, Bottles runs many Windows programs with Wine.

@@ -49,7 +49,31 @@ let
   '';
   hyprland = "${session}";
   terminal = cfg.apps.terminal or "kitty";
-  files = cfg.apps.files or "thunar";
+  files = cfg.apps.files or "nexus-files";
+  # Files (shell/qml/Files.qml) is part of the shell; its work on files is
+  # done by this helper, as the person (scripts/desktop/nexus_files.py).
+  filesHelper = pkgs.writeShellScriptBin "nexus-files-helper" ''
+    export PATH=${lib.makeBinPath [ pkgs.glib.bin pkgs.udisks pkgs.fd pkgs.libarchive pkgs.file pkgs.util-linux pkgs.gtk3 pkgs.coreutils ]}:$PATH
+    exec ${pkgs.python3}/bin/python3 -I ${../../scripts/desktop/nexus_files.py} "$@"
+  '';
+  # Folders opened from other apps (a browser's "Show in folder", xdg-open) come to Files.
+  filesOpener = pkgs.writeShellScriptBin "nexus-files" ''
+    [ $# -eq 0 ] && set -- ""
+    for target in "$@"; do
+      ${cfg.shellPackage}/bin/nexus-shell-ipc call files open "$target"
+    done
+  '';
+  filesEntry = pkgs.makeDesktopItem {
+    name = "nexus-files";
+    desktopName = "Files";
+    genericName = "File Manager";
+    comment = "Your files, folders and drives";
+    exec = "nexus-files %U";
+    icon = "system-file-manager";
+    categories = [ "System" "FileTools" "FileManager" ];
+    keywords = [ "folder" "explorer" "finder" "documents" "trash" ];
+    mimeTypes = [ "inode/directory" ];
+  };
   hyprctl = "${config.programs.hyprland.package}/bin/hyprctl";
   hyprbars = pkgs.hyprlandPlugins.hyprbars;
   # Title bars with close, minimise and maximise (Desktop B). Minimise moves
@@ -194,7 +218,8 @@ let
     bind = SUPER, L, exec, ${config.programs.hyprlock.package}/bin/hyprlock --config /etc/nexus/hyprlock.conf
     bind = SUPER, Return, exec, ${pkgs.gtk3}/bin/gtk-launch ${terminal}
     bind = CTRL ALT, T, exec, ${pkgs.gtk3}/bin/gtk-launch ${terminal}
-    ${lib.optionalString (!cfg.live) "bind = SUPER, E, exec, ${pkgs.gtk3}/bin/gtk-launch ${files}"}
+    ${lib.optionalString (!cfg.live) (if files == "nexus-files" then "bind = SUPER, E, global, nexus:files"
+                                      else "bind = SUPER, E, exec, ${pkgs.gtk3}/bin/gtk-launch ${files}")}
     bind = SUPER, Q, killactive
     # As on Windows: Alt+Tab between windows, Super+D the desktop (an empty
     # workspace), Super+arrows snap a window to half the screen or maximise it,
@@ -377,7 +402,7 @@ in
     };
     apps = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
-      default = { terminal = "kitty"; files = "thunar"; browser = "firefox"; };
+      default = { terminal = "kitty"; files = "nexus-files"; browser = "firefox"; };
       example = { terminal = "foot"; files = "org.gnome.Nautilus"; browser = "firefox"; };
       description = ''
         Desktop entry ids for the Nexus orbit roles: files, browser, terminal,
@@ -388,7 +413,7 @@ in
     installDefaultApps = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Install the default terminal (kitty) and file manager (Thunar).";
+      description = "Install the default terminal (kitty). Files, the file manager, is part of the shell.";
     };
     reducedMotion = lib.mkOption {
       type = lib.types.bool;
@@ -514,7 +539,10 @@ in
                                    pkgs.libnotify
                                    # gdbus: the shell watches logind to lock the screen before sleep (Idle.qml).
                                    pkgs.glib.bin ]
-      ++ lib.optionals cfg.installDefaultApps [ pkgs.kitty pkgs.thunar ];
+      ++ lib.optionals (!cfg.live) [ filesHelper filesOpener filesEntry ]
+      ++ lib.optionals cfg.installDefaultApps [ pkgs.kitty ];
+    # Folders open in Files unless another file manager was chosen.
+    xdg.mime.defaultApplications = lib.mkIf (!cfg.live && files == "nexus-files") { "inode/directory" = lib.mkDefault "nexus-files.desktop"; };
 
     # The shell is Nexus, the top bar and the session's polkit agent (the
     # Guardian password prompt), so it is supervised: a crash brings it back

@@ -22,7 +22,7 @@ pkgs.testers.runNixOSTest {
       reducedMotion = true;
       blur = false;
       coreDetail = 16;
-      apps = { terminal = "kitty"; files = "thunar"; browser = "firefox"; };
+      apps = { terminal = "kitty"; files = "nexus-files"; browser = "firefox"; };
       extraHyprlandConfig = ''
         input {
           accel_profile = flat

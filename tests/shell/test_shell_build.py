@@ -1033,6 +1033,33 @@ class ShellBuild(unittest.TestCase):
         self.assertIn("nexusos.developer.virtualMachines.enable", _j.loads((ROOT / "schema/guardian-options.json").read_text())["options"])
         self.run_node_test("developer.test.mjs")
 
+    def test_files_is_the_file_manager(self):
+        """Files (Files.qml) is the default file manager, with Dolphin's ways of working, as the person."""
+        files = (self.out / "Files.qml").read_text()
+        pane = (self.out / "files/FilePane.qml").read_text()
+        shell = (self.out / "shell.qml").read_text()
+        desktop = (ROOT / "nix/modules/desktop.nix").read_text()
+        self.assertIn('target: "files"', files)
+        self.assertIn('Files { id: filesWin', shell)
+        self.assertIn('GlobalShortcut { appid: "nexus"; name: "files"', shell)
+        self.assertIn("bind = SUPER, E, global, nexus:files", desktop)
+        self.assertIn('"inode/directory" = lib.mkDefault "nexus-files.desktop"', desktop)
+        self.assertIn('files = "nexus-files"', desktop)
+        self.assertNotIn("pkgs.thunar", desktop)
+        # Tabs, split view, views, zoom, hidden files, filter, location, undo, clipboard, trash.
+        for key in ['"Ctrl+T"', '"Ctrl+W"', '"F3"', '"F9"', '"F11"', '"F4"', '"F2"', '"Del"', '"Shift+Del"', '"Ctrl+Z"',
+                    '"Ctrl+C"', '"Ctrl+X"', '"Ctrl+V"', '"Ctrl+I"', '"Ctrl+1"', '"Ctrl+3"', '"Ctrl+-"', '"Ctrl+Shift+N"']:
+            self.assertIn(key, files)
+        self.assertIn('"wl-copy", "--type", "text/uri-list"', files)
+        self.assertIn("Qt.labs.folderlistmodel", pane)
+        self.assertIn("Drag.dragType: Drag.Automatic", (self.out / "files/PaneMouse.qml").read_text())
+        # The work is the helper's, as the person: no root, no shell strings built from names.
+        helper = (ROOT / "scripts/desktop/nexus_files.py").read_text()
+        for word in ["sudo", "pkexec", "shell=True"]:
+            self.assertNotIn(word, helper)
+        self.assertIn("nexus_files.py", desktop)
+        self.run_node_test("files.test.mjs")
+
     def test_windows_programs_get_an_answer_and_controllers_work(self):
         win = (self.out / "WindowsProgram.qml").read_text()
         self.assertIn('bridge.api("POST", "/windows-program", { fileName: fileName })', win)

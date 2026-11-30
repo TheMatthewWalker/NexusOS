@@ -242,6 +242,9 @@ ShellRoot {
     Code { id: codeWin; theme: root.dark; bridge: bridge; onSwitchToImages: imagesWin.open() }
     Images { id: imagesWin; theme: root.dark; bridge: bridge; onSwitchToCode: codeWin.open("")
              onUseAsWallpaper: path => wallpaper.set(path) }
+    // Files, the file manager (Super+E; folders opened from other apps come here too).
+    Files { id: filesWin; theme: root.dark; bridge: bridge; onUseAsWallpaper: path => wallpaper.set(path)
+            onAskNexus: text => { root.open(); input.text = text; root.ask(text) } }
     // System changes waiting for approval, and how they are going (Guardian.qml).
     Guardian { id: guardianWin; theme: root.dark; bridge: bridge }
     // Notifications from apps: cards, and the centre behind the bell in the top bar.
@@ -276,6 +279,8 @@ ShellRoot {
     GlobalShortcut { appid: "nexus"; name: "code"; onPressed: codeWin.open("") }
     // Super+G (bind = SUPER, G, global, nexus:images): image generation.
     GlobalShortcut { appid: "nexus"; name: "images"; onPressed: imagesWin.open() }
+    // Super+E (bind = SUPER, E, global, nexus:files): Files.
+    GlobalShortcut { appid: "nexus"; name: "files"; onPressed: filesWin.open("") }
     // Super+A (bind = SUPER, A, global, nexus:apps): every app, and getting new ones.
     GlobalShortcut { appid: "nexus"; name: "apps"; onPressed: appsWin.visible ? appsWin.visible = false : appsWin.open("all") }
     // Super+S (bind = SUPER, S, global, nexus:search): private search over the chosen folders.

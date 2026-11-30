@@ -5,7 +5,7 @@ import Quickshell.Io
 // Maps SpaceUI app roles (files, browser, terminal, studio, models, settings)
 // to installed desktop entries. The mapping comes from the NixOS module
 // (/etc/nexus/desktop-apps.json, or NEXUS_DESKTOP_APPS), e.g.
-//   {"files": "thunar", "terminal": "kitty", "browser": "firefox"}
+//   {"files": "nexus-files", "terminal": "kitty", "browser": "firefox"}
 // A role with no installed app stays visible but says so; nothing is faked.
 Item {
     id: directory

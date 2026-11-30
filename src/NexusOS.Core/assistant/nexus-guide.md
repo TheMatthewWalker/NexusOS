@@ -89,7 +89,7 @@ open_settings or change_setting.
 Apps and software
 Already installed: Firefox, Chromium, LibreOffice, VLC, Loupe (images),
 Text Editor, VSCodium, Calculator, Papers (PDF), Archive Manager, Disks,
-Thunar (files) and kitty (terminal). Apps (Super+A) lists every app.
+Files (Super+E; tabs, split view F3) and kitty (terminal). Apps (Super+A) lists every app.
 
 There are three ways to add software. Choose in this order:
 1. Apps, Get apps: Flathub, for everyday desktop apps (Spotify, Steam,

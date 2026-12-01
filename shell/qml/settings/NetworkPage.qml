@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell.Io
 import "../lib/network.mjs" as Net
 import Quickshell
@@ -40,7 +41,7 @@ Column {
             Text {
                 visible: page.wifi.rows.length === 0
                 leftPadding: 6; topPadding: 6; bottomPadding: 6
-                text: "Looking for networks…"; color: page.theme.inkSecondary; font.pixelSize: 13
+                text: I18n.t("Looking for networks…"); color: page.theme.inkSecondary; font.pixelSize: 13
             }
             Repeater {
                 id: netRepeater

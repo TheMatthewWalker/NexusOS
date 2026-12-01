@@ -360,7 +360,7 @@ NexusWindow {
                 id: query
                 x: 42; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter
                 color: win.theme.ink; font.pixelSize: 14; clip: true
-                Text { visible: !query.text; text: "Search or ask, e.g. make text bigger"; color: win.theme.inkSecondary; font.pixelSize: 14 }
+                Text { visible: !query.text; text: I18n.t("Search or ask, e.g. make text bigger"); color: win.theme.inkSecondary; font.pixelSize: 14 }
                 Keys.onEscapePressed: text = ""
                 onAccepted: {
                     const r = win.search(text);

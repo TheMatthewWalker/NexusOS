@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/firmware.mjs" as F
@@ -105,7 +106,7 @@ Column {
     Text {
         visible: page.message !== ""
         width: page.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-        text: page.message; color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
+        text: I18n.t(page.message); color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
     }
     Button {
         visible: page.needsRestart

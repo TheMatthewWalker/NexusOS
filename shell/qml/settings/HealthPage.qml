@@ -39,7 +39,7 @@ Column {
         Button { theme: page.theme; label: page.loading ? "Checking…" : "Check again"; enabled: !page.loading; onClicked: page.refresh() }
         Button { theme: page.theme; primary: true; label: "Fix a problem…"; onClicked: page.host.fixIt("") }
     }
-    Text { visible: page.message !== ""; text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13 }
+    Text { visible: page.message !== ""; text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13 }
     Text { visible: !!page.report; color: page.theme.inkSecondary; font.pixelSize: 12
            text: page.report ? "Checked " + Qt.formatDateTime(new Date(page.report.generatedAt), "ddd d MMM, HH:mm") : "" }
 
@@ -98,7 +98,7 @@ Column {
             width: page.width; height: devText.implicitHeight + 20; radius: 10; color: page.theme.chip
             Column {
                 id: devText
-                x: 16; y: 10; width: parent.width - askDev.width - 44; spacing: 2
+                x: 16; y: 10; width: parent.width - devButtons.width - 44; spacing: 2
                 Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.ink; font.pixelSize: 13; font.weight: 500
                        text: (modelData.vendor ? modelData.vendor + " " : "") + modelData.name }
                 Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: page.theme.muted; font.pixelSize: 11
@@ -106,11 +106,19 @@ Column {
                 Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
                        text: I18n.t(modelData.advice); color: page.theme.inkSecondary; font.pixelSize: 12 }
             }
-            Button { id: askDev; theme: page.theme; label: "Ask Nexus"
-                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            Row {
+                id: devButtons
+                spacing: 8
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                // A driver NexusOS can add, through Guardian (the same plan as Network and Bluetooth).
+                Button { visible: !!modelData.offer; theme: page.theme; primary: true
+                         label: modelData.offer ? modelData.offer.label : ""
+                         onClicked: page.host.proposeSystem(modelData.offer.plan) }
+                Button { theme: page.theme; label: "Ask Nexus"
                      onClicked: page.host.askNexus("This device has no driver on my computer. How can I make it work? "
                                                    + modelData.bus.toUpperCase() + " " + modelData.id + ": "
                                                    + (modelData.vendor ? modelData.vendor + " " : "") + modelData.name) }
+            }
         }
     }
 

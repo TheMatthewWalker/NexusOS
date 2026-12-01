@@ -209,6 +209,7 @@
             nexusos.chromium.widevine.enable = true;
             nexusos.gaming.xboxDongle.enable = true;
             nexusos.hardware.broadcomWifi.enable = true;
+            nexusos.hardware.facetimeCamera.enable = true;
             nexusos.accessibility.stickyKeys.enable = true;
             nexusos.directory.enable = true;
             nexusos.accessibility.slowKeys.enable = true;

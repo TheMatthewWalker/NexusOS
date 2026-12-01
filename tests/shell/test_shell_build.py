@@ -171,6 +171,11 @@ class ShellBuild(unittest.TestCase):
         self.assertIn('import "../lib/hardware.mjs" as Hw', page)
         self.assertIn('lspci -vmmnnk', page)
         self.assertIn("Hw.USB_COMMAND", page)
+        # A driver NexusOS can add goes to Guardian as a plan, like Network's and Bluetooth's.
+        self.assertIn("page.host.proposeSystem(modelData.offer.plan)", page)
+        schema = (ROOT / "schema/guardian-options.json").read_text()
+        self.assertIn('"nexusos.hardware.facetimeCamera.enable"', schema)
+        self.assertIn("nexusos.hardware.facetimeCamera.enable = true;", (ROOT / "flake.nix").read_text())
 
     def test_wifi_list_logic(self):
         self.run_node_test("wifi.test.mjs")
@@ -954,7 +959,8 @@ class ShellBuild(unittest.TestCase):
         self.assertEqual(sorted(c.stem for c in (self.out / "i18n").glob("*.json")), ["ar", "de", "es", "fr", "he"])
         for catalogue in (self.out / "i18n").glob("*.json"):
             for text in json.loads(catalogue.read_text()):
-                self.assertTrue('"%s"' % text in sources, "%s translates %r, which the shell does not have" % (catalogue.name, text))
+                # As written in the source, where a backslash is escaped: json.dumps spells it that way.
+                self.assertTrue('"%s"' % text in sources or json.dumps(text) in sources, "%s translates %r, which the shell does not have" % (catalogue.name, text))
         self.run_node_test("region.test.mjs")
 
     def test_screens_are_arranged_with_a_way_back(self):

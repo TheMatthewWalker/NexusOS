@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/backups.mjs" as B
@@ -83,7 +84,7 @@ Column {
     Text {
         visible: page.message !== ""
         width: page.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-        text: page.message; color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
+        text: I18n.t(page.message); color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
     }
     Button {
         visible: page.restoredFolder !== ""
@@ -133,7 +134,7 @@ Column {
         spacing: 8
         Text {
             width: page.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 13
-            text: "The backup password locks the backup. Write it down and keep it somewhere other than this computer: without it, the backup cannot be opened if this computer is lost. If the drive already has a NexusOS backup, use its password."
+            text: I18n.t("The backup password locks the backup. Write it down and keep it somewhere other than this computer: without it, the backup cannot be opened if this computer is lost. If the drive already has a NexusOS backup, use its password.")
         }
         TextField { id: password; theme: page.theme; label: "Backup password (10 characters or more)"; password: true }
         TextField { id: again; theme: page.theme; label: "Backup password again"; password: true; onAccepted: setupButton.clicked() }

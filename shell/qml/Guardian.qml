@@ -287,6 +287,7 @@ Scope {
 
     FloatingWindow {
         id: dialog
+        Mirroring { item: dialog.contentItem }
         title: I18n.t("System change")
         visible: false
         implicitWidth: 720; implicitHeight: 760
@@ -586,6 +587,7 @@ Scope {
     // password window with the request's action and message exactly as polkit sent them.
     FloatingWindow {
         id: other
+        Mirroring { item: other.contentItem }
         title: I18n.t("Password needed")
         visible: !!win.flow && !win.ownFlow
         implicitWidth: 520; implicitHeight: 300

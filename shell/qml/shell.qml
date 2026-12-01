@@ -319,6 +319,7 @@ ShellRoot {
 
     PanelWindow {
         id: panel
+        Mirroring { item: panel.contentItem }
         anchors.bottom: true
         implicitWidth: Math.round(root.lay.surface.width * fit)
         implicitHeight: Math.round(root.lay.surface.height * fit)

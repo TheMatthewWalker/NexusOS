@@ -55,9 +55,10 @@ Scope {
     // The cards, top right, under the top bar.
     PanelWindow {
         id: cards
+        Mirroring { item: cards.contentItem }
         visible: notifications.popups.length > 0
-        anchors { top: true; right: true }
-        margins { top: 56; right: 14 }
+        anchors { top: true; right: !I18n.rtl; left: I18n.rtl }     // the bell's side of the top bar
+        margins { top: 56; right: 14; left: 14 }
         implicitWidth: 380
         implicitHeight: stack.implicitHeight
         color: "transparent"
@@ -90,9 +91,11 @@ Scope {
 
     // The centre: what came in, newest first.
     PanelWindow {
+        id: centreWindow
+        Mirroring { item: centreWindow.contentItem }
         visible: notifications.centreOpen
-        anchors { top: true; right: true }
-        margins { top: 56; right: 14 }
+        anchors { top: true; right: !I18n.rtl; left: I18n.rtl }     // the bell's side of the top bar
+        margins { top: 56; right: 14; left: 14 }
         implicitWidth: 400
         implicitHeight: Math.min(560, centre.implicitHeight + 32)
         color: "transparent"

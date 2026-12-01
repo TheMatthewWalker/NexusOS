@@ -58,6 +58,8 @@ Scope {
     GlobalShortcut { appid: "nexus"; name: "switchdone"; onPressed: sw.done() }
 
     PanelWindow {
+        id: switcherWindow
+        Mirroring { item: switcherWindow.contentItem }
         visible: sw.open && sw.index >= 0
         color: "transparent"
         implicitWidth: Math.min(row.implicitWidth + 32, 1100); implicitHeight: 170

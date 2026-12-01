@@ -187,6 +187,8 @@ For someone just borrowing the computer, turn on the **Guest account** in Settin
 
 Settings, Language and region sets your language, how dates, numbers and money are written, and your time zone; they take effect when you log in again. **Keyboard layouts** can be added there to type in more than one language: Alt+Shift switches between them. **Chinese, Japanese and Korean** typing (Pinyin, Mozc and Hangul) is on by itself when your language is one of them, and can be turned on for anyone; Ctrl+Space switches. [Open Language and region](settings:language/language)
 
+The desktop itself is in **English, German, Spanish, French, Arabic and Hebrew**; it follows your language at the next login, and anything not translated yet stays in English. In **Arabic and Hebrew** the desktop is laid out right to left: the top bar, Settings and every Nexus window mirror, and notifications appear on the left, by the bell.
+
 ## Backups
 
 Plug in a USB drive or an external disk, open Settings, Backups and choose **Set up backups**. NexusOS then backs up your home folder **once a day by itself** whenever the drive is plugged in, keeping each day for a week, each week for a month and each month for a year. Each backup only adds what changed.
@@ -237,7 +239,7 @@ The manuals are on the computer, with no internet needed: `man ls`, `man 3 print
 
 Everything Nexus does stays on this computer unless you choose otherwise. Settings, Privacy and AI shows what Nexus remembers, how long, and which model answers; a cloud model is used only if you add one. The **Timeline** lists every change Nexus or you made, and most can be undone from there. [Open Privacy and AI](settings:privacy/notes)
 
-**Smart cards** work with a USB card reader: a national ID card, a work or government badge (PIV, CAC) or a signing card. A website that asks for the card's certificate, in Firefox or Chromium, gets it once you type the card's PIN; `pcsc_scan` in a terminal shows what the reader sees.
+**Smart cards** work with a USB card reader: a national ID card, a work or government badge (PIV, CAC) or a signing card. A website that asks for the card's certificate, in Firefox or Chromium, gets it once you type the card's PIN; `pcsc_scan` in a terminal shows what the reader sees. **NFC readers** on USB (such as the ACS ACR122U or ACR1252U) are card readers too: contactless ID cards work the same way, and `pcsc_scan` shows a card's or tag's id when you hold it to the reader. The NFC built into some laptops is not supported yet.
 
 **Scan for viruses** in Settings, Privacy adds ClamAV (through Guardian) and then checks Downloads, or a folder you choose, when you ask. It never deletes anything: it tells you which files it found, and you remove them in Files. [Open Scan for viruses](settings:privacy/virusscan)
 

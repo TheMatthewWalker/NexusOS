@@ -17,6 +17,8 @@ function pciWanted(cls) {
   return cls === "0c03" || cls === "0c00";
 }
 
+// ACS (ACR122U, ACR1252U), whose NFC readers are smart card readers.
+const CARD_READER_VENDORS = ["072f"];
 const FINGERPRINT_VENDORS = ["06cb", "27c6", "138a", "04f3", "10a5", "1c7a", "2808"];
 
 function bracket(text) {
@@ -70,6 +72,8 @@ export function advise(bus, vendor, cls, vendorOnly) {
     return "Broadcom Wi-Fi: Settings, Network explains the choices.";
   if (bus === "pci" && vendor === "10de" && cls.startsWith("03"))
     return "NVIDIA graphics use NVIDIA's own driver, set up when NexusOS finds the card at install. Ask Nexus how to add it for a card fitted since.";
+  if (bus === "usb" && (String(cls).split(",").includes("0b") || CARD_READER_VENDORS.includes(vendor)))
+    return "A smart card or NFC reader: it needs no driver, as apps reach it through the smart card service. Hold a card or tag to it and run pcsc_scan in a terminal to check.";
   if (bus === "usb" && vendorOnly && FINGERPRINT_VENDORS.includes(vendor))
     return "Probably a fingerprint reader: Settings, Accounts says whether it works. Many work through an app rather than a driver.";
   if (bus === "usb" && vendorOnly)

@@ -17,6 +17,7 @@ import "lib/weather.mjs" as Weather
 // status opens its page in Settings. Windows keep clear of it.
 PanelWindow {
     id: bar
+    Mirroring { item: bar.contentItem }
     property var theme
     property var settings
     property var guardian: null      // Guardian.qml: a system change waiting, under way, or needing a restart
@@ -293,6 +294,8 @@ PanelWindow {
     function moveMonth(by) { const m = Cal.shift(calYear, calMonth, by); calYear = m.year; calMonth = m.month }
     readonly property int firstDay: Qt.locale().firstDayOfWeek % 7
     PanelWindow {
+        id: calendarWindow
+        Mirroring { item: calendarWindow.contentItem }
         visible: bar.calendarOpen && !bar.live
         anchors.top: true
         margins.top: 56

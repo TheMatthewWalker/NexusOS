@@ -17,6 +17,7 @@ import "settings"
 // below lock screens, and takes the keyboard only while it is open.
 PanelWindow {
     id: ov
+    Mirroring { item: ov.contentItem }
     property var theme
     property var bridge
     property var apps

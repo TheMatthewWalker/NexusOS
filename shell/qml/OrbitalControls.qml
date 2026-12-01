@@ -18,6 +18,7 @@ import "lib/describe.mjs" as D
 // (binding rule 2: never fake status).
 PanelWindow {
     id: win
+    Mirroring { item: win.contentItem }
     property var theme
     property var settings
     property bool reduced: false

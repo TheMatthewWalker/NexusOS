@@ -4,7 +4,11 @@
 // anything not translated yet. "{0}" in a text is replaced by args[0].
 // Tested with Node (tests/shell/i18n.test.mjs).
 
-export const LANGUAGES = ["de", "es", "fr"];
+export const LANGUAGES = ["ar", "de", "es", "fr", "he"];
+
+// Languages written right to left: the shell mirrors its windows for them (Mirroring.qml).
+export const RTL = ["ar", "he", "fa", "ur", "yi"];
+export function rtl(language) { return RTL.includes(String(language || "")) }
 
 // LANGUAGE ("fr_CA:fr:en") or LANG ("fr_CA.UTF-8") -> the first language with a catalogue, or "".
 export function pick(language, lang, available) {

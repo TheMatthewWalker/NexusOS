@@ -443,6 +443,22 @@ class ShellBuild(unittest.TestCase):
             self.assertIn("I18n.t(", (self.out / "settings" / (name + ".qml")).read_text(), name)
         self.assertIn("pragma Singleton", (self.out / "I18n.qml").read_text())
 
+    def test_windows_mirror_for_right_to_left_languages(self):
+        """Arabic and Hebrew lay every shell window out right to left, through one Mirroring per window."""
+        import re
+        mirroring = (self.out / "Mirroring.qml").read_text()
+        self.assertIn('property: "LayoutMirroring.enabled"; value: I18n.rtl', mirroring)
+        self.assertIn('property: "LayoutMirroring.childrenInherit"; value: true', mirroring)
+        self.assertIn("readonly property bool rtl: I.rtl(language)", (self.out / "I18n.qml").read_text())
+        for f in sorted(self.out.glob("*.qml")):
+            text = f.read_text()
+            for m in re.finditer(r"^(\s*)(PanelWindow|FloatingWindow) \{\n\s*id: (\w+)\n", text, re.M):
+                if f.name in ("greeter.qml", "live.qml", "Wallpaper.qml"):
+                    continue
+                self.assertTrue("Mirroring { item: %s.contentItem }" % m.group(3) in text, (f.name, m.group(3)))
+        self.assertIn("Mirroring { item: nexusWindow.contentItem }", (self.out / "NexusWindow.qml").read_text())
+        self.assertIn("left: I18n.rtl", (self.out / "Notifications.qml").read_text())
+
     def test_first_run_bundles_and_matching(self):
         self.run_node_test("firstrun.test.mjs")
 
@@ -935,7 +951,7 @@ class ShellBuild(unittest.TestCase):
         self.assertIn('"keyword input:kb_layout " + kb.layout', settings)
         # Every catalogue translates only texts the shell has, and is valid JSON.
         sources = "".join(p.read_text() for p in list(self.out.rglob("*.qml")) + list((self.out / "lib").glob("*.mjs")))
-        self.assertEqual(sorted(c.stem for c in (self.out / "i18n").glob("*.json")), ["de", "es", "fr"])
+        self.assertEqual(sorted(c.stem for c in (self.out / "i18n").glob("*.json")), ["ar", "de", "es", "fr", "he"])
         for catalogue in (self.out / "i18n").glob("*.json"):
             for text in json.loads(catalogue.read_text()):
                 self.assertTrue('"%s"' % text in sources, "%s translates %r, which the shell does not have" % (catalogue.name, text))

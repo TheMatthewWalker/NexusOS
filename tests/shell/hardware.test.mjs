@@ -48,6 +48,7 @@ const USB = [
   "04a9:1913|ff||CanoScan",
   "0bda:b812|ff||",
   "1234:5678|0e||Webcam",
+  "072f:2200|0b||ACR122U PICC Interface",
   "garbage line",
 ].join("\n");
 
@@ -63,12 +64,14 @@ test("PCI devices that need a driver and have none", () => {
 
 test("USB devices with no driver on any interface; hubs left out", () => {
   const u = H.usbMissing(USB);
-  assert.deepEqual(u.map(d => d.id), ["06cb:00bd", "04a9:1913", "0bda:b812", "1234:5678"]);
+  assert.deepEqual(u.map(d => d.id), ["06cb:00bd", "04a9:1913", "0bda:b812", "1234:5678", "072f:2200"]);
   assert.match(u[0].advice, /fingerprint/);
   assert.match(u[1].advice, /used by an app directly/);
   assert.equal(u[2].name, "Unknown USB device");
   assert.match(u[3].advice, /no driver/);
   assert.equal(u[3].vendorOnly, false);
+  assert.match(u[4].advice, /smart card or NFC reader/);
+  assert.match(H.advise("usb", "1234", "0b"), /pcsc_scan/);
 });
 
 test("nothing in, nothing out", () => {

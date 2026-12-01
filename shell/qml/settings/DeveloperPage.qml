@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/developer.mjs" as D
@@ -39,7 +40,7 @@ Column {
     Process { running: true; command: ["sh", "-c", "command -v nexus-windows-vm"]; onExited: (code) => page.vmsOn = code === 0 }
 
     PageHeader { theme: page.theme; title: "Developer"; summary: "Tools for writing software: keys, projects, containers, boards and virtual machines." }
-    Text { visible: page.message !== ""; text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13; width: page.width; wrapMode: Text.Wrap }
+    Text { visible: page.message !== ""; text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13; width: page.width; wrapMode: Text.Wrap }
 
     // Your name and email in commits: git config --global, as you.
     property string gitName: ""

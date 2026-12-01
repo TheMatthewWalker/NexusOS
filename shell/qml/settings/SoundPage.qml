@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
@@ -92,7 +93,7 @@ Column {
             Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: page.deviceName(modelData)
                    color: page.theme.ink; font.pixelSize: 13; width: parent.width - 100; elide: Text.ElideRight }
             Text { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                   visible: on; text: "In use"; color: page.theme.inkSecondary; font.pixelSize: 12 }
+                   visible: on; text: I18n.t("In use"); color: page.theme.inkSecondary; font.pixelSize: 12 }
             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: Pipewire.preferredDefaultAudioSink = modelData }
             Accessible.role: Accessible.RadioButton

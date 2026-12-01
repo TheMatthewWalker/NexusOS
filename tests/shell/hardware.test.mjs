@@ -38,6 +38,11 @@ Slot:	04:00.0
 Class:	Multimedia controller [0480]
 Vendor:	Acme [1234]
 Device:	Capture card [abcd]
+
+Slot:	05:00.0
+Class:	Multimedia controller [0480]
+Vendor:	Broadcom Inc. and subsidiaries [14e4]
+Device:	720p FaceTime HD Camera [1570]
 `;
 
 const USB = [
@@ -49,28 +54,39 @@ const USB = [
   "0bda:b812|ff||",
   "1234:5678|0e||Webcam",
   "072f:2200|0b||ACR122U PICC Interface",
+  "045e:02fe|ff||XBOX ACC",
   "garbage line",
 ].join("\n");
 
 test("PCI devices that need a driver and have none", () => {
   const p = H.pciMissing(LSPCI);
-  assert.deepEqual(p.map(d => d.id), ["10de:25a2", "14e4:43a0", "1234:abcd"]);
+  assert.deepEqual(p.map(d => d.id), ["10de:25a2", "14e4:43a0", "1234:abcd", "14e4:1570"]);
   assert.equal(p[0].name, "GA107M [GeForce RTX 3050 Mobile]");
   assert.equal(p[0].kind, "3D controller");
   assert.match(p[0].advice, /NVIDIA/);
-  assert.match(p[1].advice, /Settings, Network/);
+  assert.match(p[1].advice, /safest fix/);
   assert.match(p[2].advice, /linux-hardware\.org/);
+  // Drivers NexusOS can add through Guardian: the same plans Network and Bluetooth offer.
+  assert.equal(p[0].offer, null);
+  assert.deepEqual(p[1].offer.plan.changes, [{ option: "nexusos.hardware.broadcomWifi.enable", enabled: true }]);
+  assert.equal(p[2].offer, null);
+  assert.match(p[3].advice, /FaceTime HD camera/);
+  assert.equal(p[3].offer.label, "Add the camera driver…");
+  assert.deepEqual(p[3].offer.plan.changes, [{ option: "nexusos.hardware.facetimeCamera.enable", enabled: true }]);
 });
 
 test("USB devices with no driver on any interface; hubs left out", () => {
   const u = H.usbMissing(USB);
-  assert.deepEqual(u.map(d => d.id), ["06cb:00bd", "04a9:1913", "0bda:b812", "1234:5678", "072f:2200"]);
+  assert.deepEqual(u.map(d => d.id), ["06cb:00bd", "04a9:1913", "0bda:b812", "1234:5678", "072f:2200", "045e:02fe"]);
   assert.match(u[0].advice, /fingerprint/);
   assert.match(u[1].advice, /used by an app directly/);
   assert.equal(u[2].name, "Unknown USB device");
   assert.match(u[3].advice, /no driver/);
   assert.equal(u[3].vendorOnly, false);
   assert.match(u[4].advice, /smart card or NFC reader/);
+  assert.equal(u[4].offer, null);
+  assert.match(u[5].advice, /Xbox Wireless Adapter/);
+  assert.deepEqual(u[5].offer.plan.changes, [{ option: "nexusos.gaming.xboxDongle.enable", enabled: true }]);
   assert.match(H.advise("usb", "1234", "0b"), /pcsc_scan/);
 });
 

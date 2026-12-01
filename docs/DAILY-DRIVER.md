@@ -190,7 +190,7 @@ the owner agrees it is ready.**
 | System updates with rollback, channels | P1 | ✅ | |
 | AppImage files run by double-click | P2 | ✅ | (0.2) |
 | .deb packages (Ubuntu/Debian software) | P2 | ✅ | `apt` in a container |
-| Drivers for unusual hardware (Broadcom Wi-Fi, etc.) found and offered | P2 | 🟡 | Broadcom Wi-Fi with no driver: Settings, Network says so, advises a supported card, and offers Broadcom's driver through Guardian as elevated (0.13); Settings, Health lists every PCI and USB device with no driver, as Device Manager does, with what to do and Ask Nexus (0.27); more drivers offered from there still ⬜ |
+| Drivers for unusual hardware (Broadcom Wi-Fi, etc.) found and offered | P2 | ✅ | Broadcom Wi-Fi with no driver: Settings, Network says so, advises a supported card, and offers Broadcom's driver through Guardian as elevated (0.13); Settings, Health lists every PCI and USB device with no driver, as Device Manager does, with what to do and Ask Nexus (0.27); from there, a button adds the drivers NexusOS can: the FaceTime HD camera of older MacBooks (facetimehd, Apple's firmware; new), Broadcom Wi-Fi and the Xbox Wireless Adapter, through Guardian (0.29) |
 
 ## 12. Developer tools
 
@@ -238,7 +238,7 @@ the owner agrees it is ready.**
 | Item | P | Status | Notes |
 |---|---|---|---|
 | Language, formats, time zone, keyboard layouts | P1 | ✅ | |
-| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: all of Settings' titles, labels, buttons and choices (0.16), and the fixed text of Apps, Bring my stuff over, Code, Images, Welcome, Fix it, Search, the task manager, Guardian's windows, the clipboard, emoji and the calendar (0.17); Settings' explanations too, 549 texts in each (0.21), and Settings' text built from live values, through {0} templates (0.22); Arabic and Hebrew, every text (0.28); more languages still to come |
+| Whole shell translated (not only Settings' navigation) | P2 | 🟡 | German, Spanish and French: all of Settings' titles, labels, buttons and choices (0.16), and the fixed text of Apps, Bring my stuff over, Code, Images, Welcome, Fix it, Search, the task manager, Guardian's windows, the clipboard, emoji and the calendar (0.17); Settings' explanations too, 549 texts in each (0.21), and Settings' text built from live values, through {0} templates (0.22); Arabic and Hebrew, every text (0.28); the last English left in Settings (status messages, hints, buttons and headings), 118 texts in each (0.29); more languages still to come |
 | Chinese, Japanese, Korean input (fcitx5) | P2 | ✅ | On for those languages, or chosen in Settings, Language (0.5) |
 | Right-to-left languages (Arabic, Hebrew) in the shell | P3 | ✅ | Every shell window mirrors (Mirroring.qml, LayoutMirroring), Settings' planets and page swap sides and notifications open by the bell, with Arabic and Hebrew catalogues (0.28) |
 | Nexus answers in the person's language | P2 | ✅ | Follows the language you write in; otherwise the computer's language from Settings, Language, which Nexus is told with every question (0.20) |

@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/printers.mjs" as P
@@ -44,7 +45,7 @@ Column {
 
     Text {
         visible: page.message !== ""
-        width: page.width; wrapMode: Text.Wrap; text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13
+        width: page.width; wrapMode: Text.Wrap; text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13
     }
     SettingRow {
         theme: page.theme; label: "Printers"; highlighted: page.host.highlight === "printers"

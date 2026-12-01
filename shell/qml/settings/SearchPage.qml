@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 
 // Settings, Search: which folders private search may read (feature 8). Only
@@ -58,7 +59,7 @@ Column {
         detail: "Search needs Nexus Core. " + page.bridge.offlineReason
     }
 
-    Text { text: "Searched folders"; color: page.theme.ink; font.pixelSize: 14; font.weight: 600; topPadding: 4 }
+    Text { text: I18n.t("Searched folders"); color: page.theme.ink; font.pixelSize: 14; font.weight: 600; topPadding: 4 }
     SettingRow {
         theme: page.theme; visible: !!page.status && page.sources.length === 0
         label: "None yet"; detail: "Add a folder below. Search finds text in documents, notes, spreadsheets, code and saved mail."
@@ -74,7 +75,7 @@ Column {
         }
     }
 
-    Text { text: "Add a folder"; color: page.theme.ink; font.pixelSize: 14; font.weight: 600; topPadding: 8 }
+    Text { text: I18n.t("Add a folder"); color: page.theme.ink; font.pixelSize: 14; font.weight: 600; topPadding: 8 }
     Flow {
         width: parent.width; spacing: 8
         Repeater {
@@ -90,7 +91,7 @@ Column {
             id: pathField
             x: 14; width: parent.width - addButton.width - 40; anchors.verticalCenter: parent.verticalCenter
             color: page.theme.ink; font.pixelSize: 13; clip: true
-            Text { visible: !pathField.text; text: "Another folder, e.g. ~/Work/Reports"; color: page.theme.inkSecondary; font.pixelSize: 13 }
+            Text { visible: !pathField.text; text: I18n.t("Another folder, e.g. ~/Work/Reports"); color: page.theme.inkSecondary; font.pixelSize: 13 }
             onAccepted: { page.add(text); text = "" }
             Accessible.role: Accessible.EditableText
             Accessible.name: "Folder to search"
@@ -100,7 +101,7 @@ Column {
                  onClicked: { page.add(pathField.text); pathField.text = "" } }
     }
 
-    Text { text: "The index"; color: page.theme.ink; font.pixelSize: 14; font.weight: 600; topPadding: 8 }
+    Text { text: I18n.t("The index"); color: page.theme.ink; font.pixelSize: 14; font.weight: 600; topPadding: 8 }
     SettingRow {
         theme: page.theme; label: "What is indexed"
         detail: !page.status ? "…" : page.status.files + " files, " + page.status.chunks + " passages" +
@@ -133,5 +134,5 @@ Column {
         }
     }
     Text { visible: page.message !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-           text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13 }
+           text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13 }
 }

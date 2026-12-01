@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
@@ -41,7 +42,7 @@ Column {
             Text { width: parent.width; text: dev.device.name || dev.device.address; textFormat: Text.PlainText
                    color: page.theme.ink; font.pixelSize: 14; elide: Text.ElideRight }
             Text {
-                text: dev.device.pairing ? "Pairing…" : dev.device.connected
+                text: dev.device.pairing ? I18n.t("Pairing…") : dev.device.connected
                       ? "Connected" + (dev.device.batteryAvailable ? " · battery " + Math.round(dev.device.battery * 100) + "%" : "")
                       : dev.device.paired ? "Paired" : "Nearby"
                 color: page.theme.inkSecondary; font.pixelSize: 12
@@ -60,10 +61,10 @@ Column {
         }
     }
 
-    Text { visible: page.on && page.paired.length > 0; text: "Your devices"; color: page.theme.inkSecondary
+    Text { visible: page.on && page.paired.length > 0; text: I18n.t("Your devices"); color: page.theme.inkSecondary
            font.pixelSize: 12; font.weight: 600; topPadding: 6 }
     Repeater { model: page.on ? page.paired : []; delegate: DeviceRow { required property var modelData; device: modelData } }
-    Text { visible: page.on; text: page.nearby.length ? "Nearby devices" : "Looking for nearby devices…"
+    Text { visible: page.on; text: page.nearby.length ? I18n.t("Nearby devices") : I18n.t("Looking for nearby devices…")
            color: page.theme.inkSecondary; font.pixelSize: 12; font.weight: 600; topPadding: 6 }
     Repeater { model: page.on ? page.nearby.slice(0, 10) : []; delegate: DeviceRow { required property var modelData; device: modelData } }
 

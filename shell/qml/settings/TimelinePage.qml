@@ -69,9 +69,9 @@ Column {
                  summary: "Everything that changed, newest first. Personal settings and app installs and removals can be undone; your files are never touched here." }
 
     Text { visible: page.message !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-           text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13 }
+           text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13 }
     Text { visible: page.entries.length === 0; color: page.theme.inkSecondary; font.pixelSize: 13
-           text: page.bridge.online ? "Nothing recorded yet." : "Nexus Core is not running, so the timeline cannot be read." }
+           text: page.bridge.online ? I18n.t("Nothing recorded yet.") : I18n.t("Nexus Core is not running, so the timeline cannot be read.") }
 
     Repeater {
         model: page.entries
@@ -108,7 +108,7 @@ Column {
         }
     }
 
-    Text { text: "Versions of the system"; color: page.theme.ink; font.pixelSize: 15; font.weight: 600; topPadding: 14 }
+    Text { text: I18n.t("Versions of the system"); color: page.theme.ink; font.pixelSize: 15; font.weight: 600; topPadding: 14 }
     Text {
         width: parent.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 12
         text: "Every system change makes a new version and keeps the old ones. To go back, restart and choose the version in the boot menu; " +

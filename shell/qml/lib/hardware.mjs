@@ -2,6 +2,9 @@
 // and chips) and a line per USB interface read from sysfs (USB_COMMAND), the
 // ones Linux has not bound a driver to, with what to do about each.
 
+import { BROADCOM_PLAN } from "./network.mjs";
+import { XBOX_DONGLE_PLAN, hasXboxDongle } from "./game.mjs";
+
 // Each USB interface: "vendor:product|interface class|driver|product name".
 export const USB_COMMAND = ["sh", "-c",
   "for i in /sys/bus/usb/devices/*-*:*; do [ -e \"$i\" ] || continue; d=${i%:*}; " +
@@ -38,8 +41,9 @@ export function pciMissing(text) {
     if (!f.Slot || f.Driver) continue;
     const cls = bracket(f.Class), vendor = bracket(f.Vendor), device = bracket(f.Device);
     if (!pciWanted(cls.id)) continue;
-    out.push({ bus: "pci", id: vendor.id + ":" + device.id, kind: cls.name, vendor: vendor.name,
-               name: device.name, advice: advise("pci", vendor.id, cls.id) });
+    const id = vendor.id + ":" + device.id;
+    out.push({ bus: "pci", id, kind: cls.name, vendor: vendor.name,
+               name: device.name, advice: advise("pci", vendor.id, cls.id, false, id), offer: offer("pci", id, cls.id) });
   }
   return out;
 }
@@ -62,14 +66,35 @@ export function usbMissing(text) {
     const vendor = d.id.slice(0, 4);
     out.push({ bus: "usb", id: d.id, kind: "USB device", vendor: "",
                name: d.name || "Unknown USB device", vendorOnly,
-               advice: advise("usb", vendor, d.classes.join(","), vendorOnly) });
+               advice: advise("usb", vendor, d.classes.join(","), vendorOnly, d.id), offer: offer("usb", d.id, "") });
   }
   return out;
 }
 
-export function advise(bus, vendor, cls, vendorOnly) {
+// The FaceTime HD camera in MacBooks of about 2013 to 2017.
+export const FACETIME_PLAN = {
+  description: "Use the FaceTime HD camera (Apple's firmware)",
+  changes: [{ option: "nexusos.hardware.facetimeCamera.enable", enabled: true }]
+};
+
+// A driver NexusOS can add for this device through Guardian -> { label, plan },
+// or null. The same plans Settings, Network and Bluetooth offer.
+export function offer(bus, id, cls) {
+  id = String(id || "").toLowerCase();
+  if (bus === "pci" && id === "14e4:1570") return { label: "Add the camera driver…", plan: FACETIME_PLAN };
+  if (bus === "pci" && id.startsWith("14e4:") && cls === "0280") return { label: "Use Broadcom's driver…", plan: BROADCOM_PLAN };
+  if (bus === "usb" && hasXboxDongle(id)) return { label: "Turn on…", plan: XBOX_DONGLE_PLAN };
+  return null;
+}
+
+export function advise(bus, vendor, cls, vendorOnly, id) {
+  id = String(id || "").toLowerCase();
+  if (bus === "pci" && id === "14e4:1570")
+    return "The FaceTime HD camera of a MacBook. Its driver is not part of Linux; NexusOS can add it, with Apple's own firmware, which is downloaded when you turn it on. Restart afterwards.";
+  if (bus === "usb" && hasXboxDongle(id))
+    return "The Xbox Wireless Adapter, for Xbox controllers and headsets. It needs Microsoft's own firmware, which is downloaded when you turn it on.";
   if (bus === "pci" && vendor === "14e4" && cls === "0280")
-    return "Broadcom Wi-Fi: Settings, Network explains the choices.";
+    return "Broadcom Wi-Fi: Linux has no driver for this chip. A supported USB or M.2 Wi-Fi card is the safest fix. Broadcom's own driver makes it work, but it is unmaintained and has known security flaws.";
   if (bus === "pci" && vendor === "10de" && cls.startsWith("03"))
     return "NVIDIA graphics use NVIDIA's own driver, set up when NexusOS finds the card at install. Ask Nexus how to add it for a card fitted since.";
   if (bus === "usb" && (String(cls).split(",").includes("0b") || CARD_READER_VENDORS.includes(vendor)))

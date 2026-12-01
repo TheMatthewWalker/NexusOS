@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/storage.mjs" as S
@@ -48,7 +49,7 @@ Column {
     Text {
         visible: page.message !== ""
         width: page.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-        text: page.message; color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
+        text: I18n.t(page.message); color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
     }
 
     // The disk as a bar: each kind of file its own share.

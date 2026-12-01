@@ -96,7 +96,7 @@ Rectangle {
                     id: askField
                     x: 50; width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter
                     color: box.theme.ink; font.pixelSize: 16; clip: true
-                    Text { visible: !askField.text; text: "What do you want? e.g. make text bigger"
+                    Text { visible: !askField.text; text: I18n.t("What do you want? e.g. make text bigger")
                            color: box.theme.inkSecondary; font.pixelSize: 16 }
                     onAccepted: box.ask(text)
                     Keys.onEscapePressed: box.close()
@@ -117,12 +117,12 @@ Rectangle {
             Column {
                 visible: box.question !== ""
                 x: 20; width: parent.width - 40; spacing: 10; topPadding: 16; bottomPadding: 16
-                Text { text: "NEXUS SUGGESTS"; color: box.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
-                Text { visible: box.thinking && box.reply === ""; text: "Thinking…"; color: "#FFA65C"; font.pixelSize: 13 }
+                Text { text: I18n.t("NEXUS SUGGESTS"); color: box.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
+                Text { visible: box.thinking && box.reply === ""; text: I18n.t("Thinking…"); color: "#FFA65C"; font.pixelSize: 13 }
                 Text { visible: box.reply !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
                        text: box.reply.trim(); color: box.theme.ink; font.pixelSize: 14; lineHeight: 1.35 }
                 Text { visible: box.error !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-                       text: box.error; color: box.theme.error; font.pixelSize: 13 }
+                       text: I18n.t(box.error); color: box.theme.error; font.pixelSize: 13 }
                 // Personal settings: "Do it" or "Not now"; system changes: "Review the change" (Guardian).
                 ActionCards {
                     id: cards
@@ -146,7 +146,7 @@ Rectangle {
                 }
                 Text {
                     visible: !box.thinking && box.bridge && box.bridge.online
-                    text: "Continue in Nexus"; color: box.theme.focus; font.pixelSize: 12
+                    text: I18n.t("Continue in Nexus"); color: box.theme.focus; font.pixelSize: 12
                     TapHandler { onTapped: { const q = box.question; box.close(); box.host.askNexus(q) } }
                     Accessible.role: Accessible.Button
                     Accessible.name: "Continue in Nexus"
@@ -158,7 +158,7 @@ Rectangle {
             Column {
                 visible: box.matches.length > 0
                 x: 12; width: parent.width - 24; spacing: 2; topPadding: 12; bottomPadding: 12
-                Text { leftPadding: 10; bottomPadding: 6; text: "MATCHING SETTINGS"; color: box.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
+                Text { leftPadding: 10; bottomPadding: 6; text: I18n.t("MATCHING SETTINGS"); color: box.theme.inkSecondary; font.pixelSize: 12; font.letterSpacing: 0.5 }
                 Repeater {
                     model: box.matches
                     delegate: Rectangle {
@@ -182,7 +182,7 @@ Rectangle {
             Text {
                 width: parent.width; horizontalAlignment: Text.AlignHCenter; topPadding: 4; bottomPadding: 14
                 color: "#7885A3"; font.pixelSize: 12; wrapMode: Text.Wrap
-                text: "Nexus only suggests. Nothing changes until you choose Do it."
+                text: I18n.t("Nexus only suggests. Nothing changes until you choose Do it.")
             }
         }
     }

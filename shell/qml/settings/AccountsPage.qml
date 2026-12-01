@@ -95,7 +95,7 @@ Column {
     Text {
         visible: page.message !== ""
         width: page.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-        text: page.message; color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
+        text: I18n.t(page.message); color: page.messageIsError ? page.theme.error : page.theme.inkSecondary; font.pixelSize: 13
     }
 
     SettingRow {
@@ -124,7 +124,7 @@ Column {
         visible: page.diskDiffers
         spacing: 8; leftPadding: 4
         Text { width: page.width - 8; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 13
-               text: "Enter the password the disk asks for at start-up, then your new password, to make them the same." }
+               text: I18n.t("Enter the password the disk asks for at start-up, then your new password, to make them the same.") }
         TextField { id: diskPassword; theme: page.theme; label: "The disk's current password"; password: true }
         TextField { id: diskNew; theme: page.theme; label: "Your new password"; password: true }
         Button { theme: page.theme; label: "Change the disk's password"
@@ -309,7 +309,7 @@ Column {
         Row {
             spacing: 8
             Switch { id: admin; theme: page.theme; name: "Administrator"; checked: false; onToggled: checked = !checked }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Administrator (can approve system changes)"
+            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Administrator (can approve system changes)")
                    color: page.theme.inkSecondary; font.pixelSize: 12 }
         }
         Text {
@@ -406,7 +406,7 @@ Column {
         detail: "OneDrive, Google Drive, Dropbox or Nextcloud as a folder in your home folder and in Files, as on Windows. Files open from a copy kept on this computer and changes upload by themselves."
     }
     Text { visible: page.cloudNote !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-           text: page.cloudNote; color: page.theme.inkSecondary; font.pixelSize: 12; leftPadding: 4 }
+           text: I18n.t(page.cloudNote); color: page.theme.inkSecondary; font.pixelSize: 12; leftPadding: 4 }
     Repeater {
         model: page.drives
         delegate: SettingRow {

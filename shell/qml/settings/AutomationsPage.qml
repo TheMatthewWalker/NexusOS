@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 
 // Settings, Automations (feature 9, Automations in plain words). Say what
 // should happen and when; Nexus turns the sentence into a rule from a fixed
@@ -81,7 +82,7 @@ Column {
         Column {
             id: draftCol
             x: 16; y: 14; width: parent.width - 32; spacing: 10
-            Text { text: "The rule, as Nexus understood it"; color: page.theme.inkSecondary; font.pixelSize: 12 }
+            Text { text: I18n.t("The rule, as Nexus understood it"); color: page.theme.inkSecondary; font.pixelSize: 12 }
             Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: page.theme.ink; font.pixelSize: 15
                    text: page.draft ? page.draft.sentence : "" }
             Row {
@@ -92,9 +93,9 @@ Column {
         }
     }
     Text { visible: page.message !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-           text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13 }
+           text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13 }
 
-    Text { visible: page.rules.length > 0; text: "Your automations"; color: page.theme.inkSecondary; font.pixelSize: 12
+    Text { visible: page.rules.length > 0; text: I18n.t("Your automations"); color: page.theme.inkSecondary; font.pixelSize: 12
            font.weight: 600; topPadding: 6 }
     Repeater {
         model: page.rules

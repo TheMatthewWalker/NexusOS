@@ -93,13 +93,13 @@ Column {
             spacing: 6
             Row {
                 visible: page.hasBattery; spacing: 8
-                Text { width: 90; anchors.verticalCenter: parent.verticalCenter; text: "On battery"; color: page.theme.inkSecondary; font.pixelSize: 12 }
+                Text { width: 90; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("On battery"); color: page.theme.inkSecondary; font.pixelSize: 12 }
                 Choice { theme: page.theme; name: "Sleep on battery after"; current: page.desktop.sleepBatteryMinutes
                          options: P.options(P.SLEEP); onChose: v => page.desktop.set("sleepBatteryMinutes", v) }
             }
             Row {
                 spacing: 8
-                Text { width: 90; anchors.verticalCenter: parent.verticalCenter; text: page.hasBattery ? "Plugged in" : "After"
+                Text { width: 90; anchors.verticalCenter: parent.verticalCenter; text: page.hasBattery ? I18n.t("Plugged in") : I18n.t("After")
                        color: page.theme.inkSecondary; font.pixelSize: 12 }
                 Choice { theme: page.theme; name: "Sleep plugged in after"; current: page.desktop.sleepPluggedMinutes
                          options: P.options(P.SLEEP); onChose: v => page.desktop.set("sleepPluggedMinutes", v) }

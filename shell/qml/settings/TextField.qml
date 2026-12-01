@@ -27,7 +27,7 @@ Column {
             inputMethodHints: field.password ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNone
             activeFocusOnTab: true
             onAccepted: field.accepted()
-            Text { visible: !input.text; text: field.placeholder; color: field.theme.muted; font.pixelSize: 14 }
+            Text { visible: !input.text; text: I18n.t(field.placeholder); color: field.theme.muted; font.pixelSize: 14 }
             Accessible.role: Accessible.EditableText
             Accessible.passwordEdit: field.password
             Accessible.name: I18n.t(field.label)

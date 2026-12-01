@@ -62,7 +62,7 @@ Column {
     Text {
         visible: page.pending
         width: page.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 13
-        text: "Log out and back in to use the new language, formats or time zone everywhere."
+        text: I18n.t("Log out and back in to use the new language, formats or time zone everywhere.")
     }
 
     SettingRow {

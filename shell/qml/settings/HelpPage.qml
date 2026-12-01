@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import Quickshell
 import Quickshell.Io
 import "../lib/help.mjs" as H
@@ -39,7 +40,7 @@ Column {
     Text {
         visible: page.all.length > 0 && page.found.length === 0
         width: page.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 13
-        text: "Nothing in the guide about that. Ask Nexus: it can look at this computer too."
+        text: I18n.t("Nothing in the guide about that. Ask Nexus: it can look at this computer too.")
     }
     Repeater {
         model: page.found

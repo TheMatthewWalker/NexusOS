@@ -260,7 +260,7 @@ Column {
     Text {
         visible: page.message !== ""
         width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-        text: page.message; color: page.theme.inkSecondary; font.pixelSize: 13
+        text: I18n.t(page.message); color: page.theme.inkSecondary; font.pixelSize: 13
     }
 
     // ---- app permissions (Flathub apps) ----
@@ -305,7 +305,7 @@ Column {
         }
     }
     Text { visible: page.permNote !== "" && page.permApp !== ""; width: page.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-           text: page.permNote; color: page.theme.inkSecondary; font.pixelSize: 12 }
+           text: I18n.t(page.permNote); color: page.theme.inkSecondary; font.pixelSize: 12 }
     Repeater {
         model: page.permApp ? page.perms : []
         delegate: SettingRow {

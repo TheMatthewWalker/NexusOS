@@ -71,8 +71,9 @@ public sealed class NexusChatFollowUpTests : IDisposable
 
     // ---- 1. fewer tokens per question ----
 
-    // Includes inspect_system, offered with every question so Nexus can look before it acts.
-    public const int SimpleQuestionBudget = 700;
+    // Includes inspect_system, offered with every question so Nexus can look before it acts,
+    // and change_system_option, whose list grows by a few tokens with each Guardian option.
+    public const int SimpleQuestionBudget = 720;
 
     public static TheoryData<string, string[]> Representative => new()
     {

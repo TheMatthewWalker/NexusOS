@@ -12,6 +12,8 @@ import "lib/i18n.mjs" as I
 Singleton {
     id: i18n
     readonly property string language: I.pick(Quickshell.env("LANGUAGE"), Quickshell.env("LANG"))
+    // Arabic and Hebrew: every window lays out right to left (Mirroring.qml).
+    readonly property bool rtl: I.rtl(language)
     property var catalogue: ({})
     function t(text, args) { return I.t(catalogue, text, args) }
 

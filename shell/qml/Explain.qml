@@ -24,6 +24,7 @@ import "settings"
 // `nexus-shell-ipc call explain start` (or `text "<title>" "<text>"`).
 PanelWindow {
     id: card
+    Mirroring { item: card.contentItem }
     property var theme
     property var bridge
     signal tellMeMore()
@@ -216,6 +217,7 @@ PanelWindow {
     // While pointing: a small hint at the top.
     PanelWindow {
         id: hint
+        Mirroring { item: hint.contentItem }
         visible: false
         anchors.top: true
         margins.top: 60

@@ -7,6 +7,8 @@ import Quickshell
 // nothing until the shell restarted. Marking it hidden when it is closed lets
 // it open again.
 FloatingWindow {
+    id: nexusWindow
+    Mirroring { item: nexusWindow.contentItem }
     onClosed: visible = false
     onBackingWindowVisibleChanged: if (!backingWindowVisible && visible) visible = false
 }

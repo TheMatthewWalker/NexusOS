@@ -40,6 +40,10 @@ test("translations: the language is picked and missing texts stay English", () =
   assert.equal(I.pick("en_GB:en", "en_GB.UTF-8"), "");
   assert.equal(I.pick("", "ja_JP.UTF-8"), "");
   assert.equal(I.pick("pt_BR:fr", ""), "fr");
+  assert.equal(I.pick("ar_EG:ar:en", "ar_EG.UTF-8"), "ar");
+  assert.equal(I.pick("", "he_IL.UTF-8"), "he");
+  assert.ok(I.rtl("ar") && I.rtl("he"));
+  assert.ok(!I.rtl("fr") && !I.rtl("") && !I.rtl(undefined));
   assert.equal(I.t({ Network: "Réseau" }, "Network"), "Réseau");
   assert.equal(I.t({ Network: "" }, "Network"), "Network");
   assert.equal(I.t({}, "Sound"), "Sound");

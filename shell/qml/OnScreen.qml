@@ -91,6 +91,7 @@ Scope {
 
     PanelWindow {
         id: card
+        Mirroring { item: card.contentItem }
         visible: false
         anchors.bottom: true
         margins.bottom: 72

@@ -339,12 +339,13 @@ NexusWindow {
 
     Item {
         id: left
-        x: 0; y: 0; width: Math.min(470, win.width * 0.42); height: parent.height
+        // On the right for a language written right to left (LayoutMirroring does not move x).
+        x: I18n.rtl ? parent.width - width : 0; y: 0; width: Math.min(470, win.width * 0.42); height: parent.height
 
         Column {
-            x: 36; y: 28; spacing: 4
-            Text { text: "Settings"; color: win.theme.ink; font.pixelSize: 26; font.weight: 600 }
-            Text { text: "Pick a planet, or type to search"; color: win.theme.inkSecondary; font.pixelSize: 13 }
+            x: 36; y: 28; width: left.width - 72; spacing: 4
+            Text { width: parent.width; text: I18n.t("Settings"); color: win.theme.ink; font.pixelSize: 26; font.weight: 600 }
+            Text { width: parent.width; text: I18n.t("Pick a planet, or type to search"); color: win.theme.inkSecondary; font.pixelSize: 13 }
         }
 
         // Search, with the results under it.
@@ -543,7 +544,7 @@ NexusWindow {
     // The chosen page.
     Rectangle {
         id: pageCard
-        x: left.width; y: 24; width: parent.width - left.width - 24; height: parent.height - 48
+        x: I18n.rtl ? 24 : left.width; y: 24; width: parent.width - left.width - 24; height: parent.height - 48
         radius: 22; color: win.theme.glass; border.color: win.theme.glassBorder
         // A change an organisation does not allow (DesktopSettings.managed).
         Rectangle {
@@ -584,7 +585,7 @@ NexusWindow {
     AskBox {
         id: askBox
         z: 5
-        x: 24; y: 90; width: left.width - 32; maxHeight: win.height - 114
+        x: left.x + 24; y: 90; width: left.width - 32; maxHeight: win.height - 114
         theme: win.theme; bridge: win.bridge; host: win; cardHost: win.cardHost
     }
 }

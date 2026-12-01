@@ -160,6 +160,8 @@ Item {
 
     // The microphone is open: always shown while it is, at the top of the screen.
     PanelWindow {
+        id: voiceWindow
+        Mirroring { item: voiceWindow.contentItem }
         visible: voice.state_ !== "idle"
         anchors.top: true
         margins.top: 12

@@ -108,6 +108,20 @@ class CloudDrives(unittest.TestCase):
         self.assertNotIn("GoogleDrive", C.bookmarks_path().read_text())
         self.assertIn("error", C.remove("Nope", fake))
 
+    def test_a_drive_left_broken_does_not_stop_the_others_starting(self):
+        folders = []
+        def mkdir(path, *a, **kw):
+            folders.append(path.name)
+            if len(folders) == 1:
+                raise FileExistsError(17, "File exists")         # Transport endpoint is not connected
+        two = [{"name": "Broken"}, {"name": "Works"}]
+        calls = []
+        with mock.patch.object(C, "listing", lambda: two), mock.patch.object(C.Path, "mkdir", mkdir):
+            C.start_all(lambda cmd, **kw: calls.append(cmd[-1]))
+        self.assertEqual(calls, ["nexus-cloud@Broken.service", "nexus-cloud@Works.service"])
+        unit = (ROOT / "nix/modules/online.nix").read_text()
+        self.assertIn('"-/run/wrappers/bin/fusermount3 -uzq %h/%i"', unit)      # and that one lets go of the dead mount
+
     def test_start_all_mounts_each_drive_at_login(self):
         fake = Fake()
         C.add("onedrive", "OneDrive", fake)

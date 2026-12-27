@@ -10,7 +10,9 @@ if [ "$(jq -r '.floating' <<<"$win")" != true ]; then
   exec hyprctl dispatch movewindow "$d"
 fi
 mon="$(hyprctl -j monitors | jq -c --argjson id "$(jq '.monitor' <<<"$win")" '.[] | select(.id == $id)')"
-read -r mx my mw mh scale top bottom left right < <(jq -r '[.x, .y, .width, .height, .scale, .reserved[1], .reserved[3], .reserved[0], .reserved[2]] | @tsv' <<<"$mon")
+# Width and height are the panel's own; a screen turned to portrait (a quarter turn: 1, 3, 5, 7) has them swapped.
+read -r mx my mw mh scale top bottom left right < <(jq -r '(if (.transform // 0) % 2 == 1 then [.height, .width] else [.width, .height] end) as $size
+  | [.x, .y, $size[0], $size[1], .scale, .reserved[1], .reserved[3], .reserved[0], .reserved[2]] | @tsv' <<<"$mon")
 # Logical size: the screen's pixels divided by its scale, less the top bar.
 w=$(awk -v a="$mw" -v s="$scale" -v l="$left" -v r="$right" 'BEGIN { printf "%d", a / s - l - r }')
 h=$(awk -v a="$mh" -v s="$scale" -v t="$top" -v b="$bottom" 'BEGIN { printf "%d", a / s - t - b }')

@@ -23,12 +23,12 @@ PORTAL = "Table\tObject\tApp\tPermissions\tData\ndevices\tcamera\tcom.spotify.Cl
 
 
 class Fake:
-    def __init__(self, override=""):
-        self.calls, self.override = [], override
+    def __init__(self, override="", meta=META):
+        self.calls, self.override, self.meta = [], override, meta
 
     def __call__(self, cmd, **kw):
         self.calls.append(cmd)
-        out = {"--show-metadata": META, "--show": self.override}.get(cmd[-2] if len(cmd) > 2 else "", "")
+        out = {"--show-metadata": self.meta, "--show": self.override}.get(cmd[-2] if len(cmd) > 2 else "", "")
         if cmd[:2] == ["flatpak", "permission-show"]:
             out = PORTAL
         if cmd[:2] == ["flatpak", "list"]:
@@ -55,6 +55,19 @@ class AppPermissions(unittest.TestCase):
         self.assertEqual(f.calls[-1], ["flatpak", "permission-set", "devices", "camera", "com.spotify.Client", "yes"])
         for cmd in f.calls:
             self.assertNotIn("--system", cmd)
+
+    def test_files_off_takes_all_the_app_asked_for_and_on_gives_exactly_that_back(self):
+        meta = META.replace("home;xdg-music:ro;", "~/Games:create;xdg-download:ro;xdg-music:ro;")
+        f = Fake(meta=meta)
+        P.set_permission("com.spotify.Client", "files", False, f)
+        off = f.calls[-1]
+        for taken in ("home", "host", "~/Games", "xdg-download"):
+            self.assertIn("--nofilesystem=" + taken, off)
+        self.assertNotIn("--nofilesystem=xdg-music", off)       # not what the switch is about
+        P.set_permission("com.spotify.Client", "files", True, f)
+        self.assertEqual(f.calls[-1], ["flatpak", "override", "--user", "--filesystem=~/Games:create", "--filesystem=xdg-download:ro", "com.spotify.Client"])
+        gone = Fake("[Context]\nfilesystems=!home;!~/Games;\n", meta)
+        self.assertFalse({p["kind"]: p["on"] for p in P.show("com.spotify.Client", gone)["permissions"]}["files"])
 
     def test_location_is_the_portal_accuracy(self):
         f = Fake()

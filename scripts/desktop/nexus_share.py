@@ -6,6 +6,11 @@ is on (nexusos.sharing.enable, through Guardian). Shares are read-only:
 others can open and copy, never change or delete. Only folders in the
 person's home folder can be shared.
 
+Someone with no password is Samba's guest, the user "nobody", and home folders
+are closed to everyone else. So sharing a folder also lets nobody read that
+folder (an ACL), and pass through the folders above it without seeing what is
+in them; stopping takes both away again.
+
   nexus-share list            JSON: name, path of each shared folder
   nexus-share add PATH        share it (its name is the folder's)
   nexus-share remove NAME     stop sharing it
@@ -53,6 +58,41 @@ def listing(runner=run):
     return parse_info(r.stdout) if r.returncode == 0 else []
 
 
+GUEST = "u:nobody"
+
+
+def above(path):
+    """The folders to pass through on the way to a shared one: home first."""
+    h = home()
+    return [h] + [p for p in reversed(Path(path).parents) if h in p.parents]
+
+
+def open_to_guests(path, runner):
+    # The folder: read it all, and what is put in it later (the default ACL). -P: links are not followed.
+    for cmd in (["setfacl", "-R", "-P", "-m", f"{GUEST}:rX,d:{GUEST}:rX", str(path)],
+                ["setfacl", "-m", f"{GUEST}:--x"] + [str(p) for p in above(path)]):
+        r = runner(cmd)
+        if r.returncode != 0:
+            return (r.stderr or "").strip()[:200] or "setfacl failed"
+    return ""
+
+
+def close_to_guests(path, still_shared, runner):
+    """Take the ACLs away, except where another shared folder needs them."""
+    path = Path(path)
+    others = [Path(p) for p in still_shared if p]
+    keep_reading = any(o == path or o in path.parents for o in others)
+    if not keep_reading and path.is_dir():
+        runner(["setfacl", "-R", "-P", "-x", f"{GUEST},d:{GUEST}", str(path)])
+        for o in others:                          # a shared folder inside this one goes on
+            if path in o.parents:
+                open_to_guests(o, runner)
+    needed = {p for o in others for p in above(o)}
+    done = [p for p in above(path) if p not in needed and not any(o == p or o in p.parents for o in others)]
+    if done:
+        runner(["setfacl", "-x", GUEST] + [str(p) for p in done])
+
+
 def add(path, runner=run):
     try:
         p = Path(path).resolve(strict=True)
@@ -70,9 +110,15 @@ def add(path, runner=run):
         return {"error": "That folder's name cannot be used for sharing."}
     if any(s["name"].lower() == name.lower() for s in listing(runner)):
         return {"error": f"A shared folder called {name} already exists."}
-    # Everyone may read; guests (no password) are allowed: read-only either way.
-    r = runner(["net", "usershare", "add", name, str(p), "Shared from NexusOS", "Everyone:R", "guest_ok=y"])
+    shared = [s["path"] for s in listing(runner)]
+    problem = open_to_guests(p, runner)
+    if problem:
+        close_to_guests(p, shared, runner)
+        return {"error": "The folder could not be opened to others: " + problem}
+    # Everyone (its fixed ID, so no lookup is needed) may read; guests (no password) are allowed: read-only either way.
+    r = runner(["net", "usershare", "add", name, str(p), "Shared from NexusOS", "S-1-1-0:R", "guest_ok=y"])
     if r.returncode != 0:
+        close_to_guests(p, shared, runner)
         msg = (r.stderr or r.stdout or "").strip()
         if "not allowed" in msg or "usershare" in msg and "permission" in msg.lower():
             return {"error": "Sharing is not turned on yet. Turn it on in Settings, Network."}
@@ -81,11 +127,15 @@ def add(path, runner=run):
 
 
 def remove(name, runner=run):
-    if not NAME.fullmatch(str(name or "")) or not any(s["name"] == name for s in listing(runner)):
+    shares = listing(runner)
+    if not NAME.fullmatch(str(name or "")) or not any(s["name"] == name for s in shares):
         return {"error": "That folder is not shared."}
     r = runner(["net", "usershare", "delete", name])
     if r.returncode != 0:
         return {"error": "It could not be stopped: " + (r.stderr or "").strip()[:200]}
+    path = next(s["path"] for s in shares if s["name"] == name)
+    if home() in Path(path).parents:
+        close_to_guests(path, [s["path"] for s in shares if s["name"] != name], runner)
     return {"message": f"{name} is no longer shared."}
 
 

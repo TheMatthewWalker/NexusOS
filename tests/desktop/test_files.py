@@ -1,5 +1,6 @@
 """Files' helper: copying and moving never overwrite, the trash can be undone, names are checked, archives stay inside."""
 import datetime
+import errno
 import importlib.util
 import json
 import os
@@ -8,6 +9,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("nexus_files", ROOT / "scripts/desktop/nexus_files.py")
@@ -114,7 +116,80 @@ class Transfer(Base):
         self.assertEqual(Path(r["done"][0]).name, "Report (copy).pdf")
 
 
+class AwkwardCopies(Base):
+    """USB sticks and phones that keep no permissions, pipes, full disks, unreadable files."""
+
+    def test_a_disk_that_keeps_no_permissions_still_gets_the_files(self):
+        self.file(self.a / "folder" / "inner.txt", "hello")
+        with mock.patch.object(F.shutil, "copystat", side_effect=PermissionError(1, "Operation not permitted")):
+            r = F.transfer("copy", self.b, [self.a / "folder"], emit=self.events.append)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual((self.b / "folder" / "inner.txt").read_text(), "hello")
+
+    def test_one_bad_item_does_not_stop_the_folder_and_a_move_keeps_the_original(self):
+        self.file(self.a / "folder" / "a.txt", "a")
+        os.mkfifo(self.a / "folder" / "b-pipe")
+        self.file(self.a / "folder" / "c.txt", "c")
+        r = F.transfer("copy", self.b, [self.a / "folder"], emit=self.events.append)
+        self.assertEqual(sorted(os.listdir(self.b / "folder")), ["a.txt", "c.txt"])
+        self.assertEqual(len(r["errors"]), 1)
+        self.assertIn("b-pipe", r["errors"][0])
+        with mock.patch.object(F.os, "rename", side_effect=OSError(errno.EXDEV, "another disk")):
+            r = F.transfer("move", self.b, [self.a / "folder"], emit=self.events.append)
+        self.assertTrue((self.a / "folder" / "a.txt").exists())
+        self.assertIn("the original was kept", " ".join(r["errors"]))
+        self.assertEqual(r["pairs"], [])                    # nothing to undo: it was not moved
+
+    def test_a_full_disk_leaves_no_half_copy(self):
+        self.file(self.a / "folder" / "a.txt", "a")
+        self.file(self.a / "folder" / "b.txt", "b")
+        class Full(F.Progress):
+            def add(self, n, name):
+                if name == "b.txt":
+                    raise OSError(errno.ENOSPC, "No space left on device")
+        with mock.patch.object(F, "Progress", Full):
+            r = F.transfer("copy", self.b, [self.a / "folder"], emit=self.events.append)
+        self.assertEqual(r["errors"], ["folder: No space left on device"])
+        self.assertEqual(os.listdir(self.b), [])
+        self.assertTrue((self.a / "folder" / "b.txt").exists())
+
+    def test_a_copy_whose_original_cannot_be_removed_is_kept(self):
+        self.file(self.a / "doc.txt", "hello")
+        with mock.patch.object(F.os, "rename", side_effect=OSError(errno.EXDEV, "another disk")), \
+             mock.patch.object(F, "remove", side_effect=PermissionError(13, "Permission denied")):
+            r = F.transfer("move", self.b, [self.a / "doc.txt"], emit=self.events.append)
+        self.assertEqual((self.b / "doc.txt").read_text(), "hello")
+        self.assertIn("could not be removed", r["errors"][0])
+
+    def test_renaming_to_another_case_never_replaces_another_file(self):
+        self.file(self.a / "Readme", "mine")
+        self.file(self.a / "README", "yours")
+        with self.assertRaisesRegex(F.FilesError, "already something"):
+            F.rename(self.a / "Readme", "README")
+        self.assertEqual((self.a / "README").read_text(), "yours")
+        F.rename(self.a / "Readme", "readme")
+
+    def test_a_bulk_rename_that_cannot_start_hides_nothing(self):
+        paths = [self.file(self.a / n) for n in ("x", "y", "z")]
+        real = os.rename
+        def rename(src, dst):
+            if Path(src).name == "z":
+                raise PermissionError(13, "Permission denied")
+            real(src, dst)
+        with mock.patch.object(F.os, "rename", rename), self.assertRaisesRegex(F.FilesError, "Nothing was renamed"):
+            F.bulk_rename("Holiday #", paths)
+        self.assertEqual(sorted(os.listdir(self.a)), ["x", "y", "z"])
+
+
 class Trash(Base):
+    def test_names_with_spaces_at_the_ends_come_back(self):
+        trash_dir = self.tmp / "Trash"
+        doc = self.file(self.a / " draft ", "keep me")
+        name = F.trash([doc], trash_dir)["trashed"][0]["name"]
+        self.assertEqual(F.restore([name], trash_dir), {"restored": [str(doc)], "errors": []})
+        with self.assertRaises(F.FilesError):
+            F.restore(["../x"], trash_dir)
+
     def test_trash_restore_and_list(self):
         trash_dir = self.tmp / "Trash"
         doc = self.file(self.a / "doc.txt", "keep me")
@@ -187,6 +262,40 @@ class Archives(Base):
             pass
         self.assertFalse((self.tmp / "escaped.txt").exists())
         self.assertFalse((self.tmp.parent / "escaped.txt").exists())
+
+    def test_a_tar_that_leads_outside_is_refused_and_leaves_nothing(self):
+        import io
+        import tarfile
+        for how in ("dots", "link"):
+            evil = self.a / f"{how}.tar.gz"
+            with tarfile.open(evil, "w:gz") as t:
+                if how == "link":
+                    link = tarfile.TarInfo("way-out")
+                    link.type, link.linkname = tarfile.SYMTYPE, str(self.tmp)
+                    t.addfile(link)
+                member = tarfile.TarInfo("way-out/escaped.txt" if how == "link" else "../escaped.txt")
+                member.size = 1
+                t.addfile(member, io.BytesIO(b"x"))
+            with self.assertRaisesRegex(F.FilesError, "outside its folder"):
+                F.extract(evil)
+            self.assertFalse((self.a / "escaped.txt").exists() or (self.tmp / "escaped.txt").exists())
+            self.assertFalse((self.a / how).exists())
+
+    def test_compress_keeps_empty_folders_old_dates_and_reports_what_it_left_out(self):
+        (self.a / "pics" / "empty").mkdir(parents=True)
+        old = self.file(self.a / "pics" / "old.jpg", "1")
+        os.utime(old, (0, 0))                                 # 1970: before zip's first year
+        (self.a / "pics" / "broken").symlink_to(self.a / "gone")
+        r = F.compress(self.b / "bundle", [self.a / "pics"])
+        self.assertEqual(sorted(zipfile.ZipFile(r["path"]).namelist()), ["pics/empty/", "pics/old.jpg"])
+        self.assertEqual(len(r["errors"]), 1)
+        self.assertIn("broken", r["errors"][0])
+
+    def test_a_damaged_archive_leaves_no_empty_folder(self):
+        bad = self.file(self.a / "bad.tar.gz", "not a tar")
+        with mock.patch.object(F, "run", return_value=(1, "", "Unrecognized archive format")), self.assertRaisesRegex(F.FilesError, "could not be opened"):
+            F.extract(bad)
+        self.assertFalse((self.a / "bad").exists())
 
 
 class LookUps(Base):

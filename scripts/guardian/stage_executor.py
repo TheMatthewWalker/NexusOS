@@ -196,7 +196,7 @@ def main():
     parser.add_argument("--config", type=Path, default=Path("/etc/nexus-guardian/config.json"))
     parser.add_argument("--decision", required=True)
     parser.add_argument("--bootloader", choices=BOOTLOADERS, default="grub")
-    parser.add_argument("--esp", default=ESP, help="systemd-boot: the EFI system partition's mount point")
+    parser.add_argument("--esp", default=ESP, help="systemd-boot: where its entries are mounted (the EFI system partition, or XBOOTLDR)")
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("Root UID required")

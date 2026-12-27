@@ -54,7 +54,8 @@ in
       path = [ "/run/wrappers" ];
       serviceConfig = {
         Type = "notify";
-        ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p %h/%i";
+        # What is left of a mount whose rclone died would keep it from starting again: let go of it first.
+        ExecStartPre = [ "-/run/wrappers/bin/fusermount3 -uzq %h/%i" "${pkgs.coreutils}/bin/mkdir -p %h/%i" ];
         ExecStart = "${pkgs.rclone}/bin/rclone mount %i: %h/%i --vfs-cache-mode full --vfs-cache-max-size 10G "
           + "--vfs-cache-max-age 720h --dir-cache-time 5m --poll-interval 1m --volname %i";
         ExecStop = "/run/wrappers/bin/fusermount3 -uz %h/%i";

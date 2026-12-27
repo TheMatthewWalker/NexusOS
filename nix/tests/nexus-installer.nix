@@ -4,12 +4,19 @@
 # installer runs from a small second disk, and the target machine boots the
 # same main disk image afterwards. The VM has no network, so everything the
 # install builds must already be in its store.
-{ pkgs, nexusSource, nixpkgsSource, referenceSystem, nexusInstall, referenceInitrdInputs ? [ ], nexusRelease ? null }:
+#
+# With onPartition the disk is a Windows computer's instead (its usual 100 MB EFI
+# partition, a data partition, and one to give NexusOS): NexusOS replaces that
+# one partition, with its kernels on a start-up partition of its own, and
+# everything else on the disk must come out unchanged.
+{ pkgs, onPartition ? false, nexusSource, nixpkgsSource, referenceSystem, nexusInstall, referenceInitrdInputs ? [ ], nexusRelease ? null }:
 let
+  target = if onPartition then "--partition /dev/vda4" else "--disk /dev/vda";
+  esp = if onPartition then "/efi" else "/boot";
   common = {
     # The smallest partition the installer accepts is 32 GB (docs/INSTALL.md);
     # NexusOS with its everyday apps no longer fits in 16. The image is sparse.
-    virtualisation.diskSize = 32 * 1024;
+    virtualisation.diskSize = (if onPartition then 36 else 32) * 1024;
     virtualisation.diskImage = "./target.qcow2";
     virtualisation.memorySize = 4096;
     virtualisation.cores = 4;
@@ -32,7 +39,7 @@ let
   };
 in
 pkgs.testers.runNixOSTest {
-  name = "nexus-installer";
+  name = "nexus-installer${pkgs.lib.optionalString onPartition "-partition"}";
   # Installing builds the hardware-specific parts with no network, which takes
   # under an hour with KVM but longer under software emulation.
   globalTimeout = 4 * 3600;
@@ -79,8 +86,28 @@ pkgs.testers.runNixOSTest {
   };
 
   testScript = ''
+    import json
+    import re
+
+    on_partition = ${if onPartition then "True" else "False"}
+
     installer.start()
     installer.wait_for_unit("multi-user.target")
+
+    if on_partition:
+        with subtest("a disk as Windows lays it out"):
+            installer.succeed("""printf '%s\\n' 'label: gpt' \
+              'size=100MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="EFI system partition"' \
+              'size=16MiB, type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE, name="Microsoft reserved partition"' \
+              'size=512MiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Basic data partition"' \
+              'size=34GiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Basic data partition"' | sfdisk /dev/vda >&2""")
+            installer.succeed("udevadm settle; mkfs.fat -F 32 /dev/vda1; mkfs.ext4 -q -L keepme /dev/vda3; mkfs.ext4 -q -L giveaway /dev/vda4; udevadm settle")
+            installer.succeed("mkdir -p /tmp/esp; mount /dev/vda1 /tmp/esp; mkdir -p /tmp/esp/EFI/Microsoft/Boot;"
+                              " echo windows > /tmp/esp/EFI/Microsoft/Boot/bootmgfw.efi; umount /tmp/esp")
+            table = installer.succeed("sfdisk -d /dev/vda")
+            kept = installer.succeed("sha256sum /dev/vda2 /dev/vda3")
+            out = installer.succeed("nexus-install --probe-json")
+            assert '"ownBoot":true' in out, out
 
     with subtest("the installer refuses a partition and an unknown option"):
         installer.fail("nexus-install --disk /dev/vda1 --user alice --yes")
@@ -89,26 +116,35 @@ pkgs.testers.runNixOSTest {
         out = installer.fail("echo 'nexus-test-pw' | nexus-install --disk /dev/vda --user alice --password-file - --keyboard xx --yes 2>&1")
         assert "unknown keyboard layout xx" in out, out
 
-    with subtest("the graphical installer's probe sees the disk, and alongside needs room beside something"):
-        out = installer.succeed("nexus-install --probe-json")
-        assert '"event":"probe"' in out and '"path":"/dev/vda"' in out, out
-        assert '"possible":false' in out and "no partitions" in out, out
-        installer.fail("nexus-install --alongside --user alice --yes")
-        out = installer.fail("echo 'nexus-test-pw' | nexus-install --progress-json --alongside --disk /dev/vda"
-                             " --user alice --password-file - --yes")
-        assert '"event":"error"' in out and "no partitions" in out, out
+    if not on_partition:
+        with subtest("the graphical installer's probe sees the disk, and alongside needs room beside something"):
+            out = installer.succeed("nexus-install --probe-json")
+            assert '"event":"probe"' in out and '"path":"/dev/vda"' in out, out
+            assert '"possible":false' in out and "no partitions" in out, out
+            installer.fail("nexus-install --alongside --user alice --yes")
+            out = installer.fail("echo 'nexus-test-pw' | nexus-install --progress-json --alongside --disk /dev/vda"
+                                 " --user alice --password-file - --yes")
+            assert '"event":"error"' in out and "no partitions" in out, out
 
     with subtest("after a failed attempt, trying again works"):
         installer.succeed("echo 'nexus-test-pw' > /tmp/pw")
         installer.succeed("echo '{ ... }: throw \"a failed first attempt\"' > /tmp/broken.nix")
         installer.fail(
-            "nexus-install --disk /dev/vda --user alice --password-file /tmp/pw"
+            "nexus-install ${target} --user alice --password-file /tmp/pw"
             " --extra-module /tmp/broken.nix --yes >&2",
             timeout=1800)
-        # That attempt left the disk mounted at /mnt; the next one must not refuse it.
-        installer.succeed("findmnt /mnt")
+        if on_partition:
+            # That attempt put the partitions back: the same ones, the same sizes.
+            installer.fail("findmnt /mnt")
+            sizes = "sfdisk -J /dev/vda | jq -c '[.partitiontable.partitions[] | [.node, .start, .size]]'"
+            before = re.findall(r"^(/dev/vda\d+) : start= *(\d+), size= *(\d+)", table, re.M)
+            now = [(n, str(s), str(z)) for n, s, z in json.loads(installer.succeed(sizes))]
+            assert now == before, (now, before)
+        else:
+            # That attempt left the disk mounted at /mnt; the next one must not refuse it.
+            installer.succeed("findmnt /mnt")
 
-    with subtest("nexus-install puts NexusOS on the blank disk"):
+    with subtest("nexus-install puts NexusOS on the disk"):
         installer.succeed("echo 'nexus-test-pw' > /tmp/pw")
         # The test talks to the installed system through the test backdoor,
         # as nixpkgs' installer tests do.
@@ -126,7 +162,7 @@ pkgs.testers.runNixOSTest {
     }
     EOF""")
         installer.succeed(
-            "nexus-install --disk /dev/vda --user alice --full-name 'Alice Test'"
+            "nexus-install ${target} --user alice --full-name 'Alice Test'"
             " --password-file /tmp/pw --hostname nexus-test --timezone Europe/London --keyboard gb"
             " --extra-module /tmp/test.nix --model nexus-test:tiny --yes >&2",
             timeout=7200)
@@ -146,7 +182,17 @@ pkgs.testers.runNixOSTest {
         installer.succeed("grep -qE 'nexusos.hardware.memoryGiB = [0-9]+;' /mnt/etc/nixos/local.nix")
         installer.succeed("grep -q 'services.nexus-core.ollamaModel = \"nexus-test:tiny\"' /mnt/etc/nixos/local.nix")
         installer.succeed("test -f /mnt/var/lib/nexus-model-seed/manifests/registry.ollama.ai/library/nexus-test/tiny")
+        if on_partition:
+            installer.succeed("grep -q 'xbootldrMountPoint = \"/boot\"' /mnt/etc/nixos/local.nix")
+            installer.succeed("grep -q 'hardwareClockInLocalTime = true' /mnt/etc/nixos/local.nix")
         installer.succeed("umount -R /mnt")
+        if on_partition:
+            # Windows' partitions are as they were, and its start-up files are beside NexusOS's.
+            assert installer.succeed("sha256sum /dev/vda2 /dev/vda3") == kept
+            after = installer.succeed("sfdisk -d /dev/vda")
+            for line in [l for l in table.splitlines() if l.startswith(("/dev/vda1 ", "/dev/vda2 ", "/dev/vda3 "))]:
+                assert line in after, (line, after)
+            installer.succeed("mount -o ro /dev/vda1 /tmp/esp; grep -qx windows /tmp/esp/EFI/Microsoft/Boot/bootmgfw.efi; umount /tmp/esp")
         installer.succeed("sync")
         installer.shutdown()
 
@@ -162,7 +208,16 @@ pkgs.testers.runNixOSTest {
         target.wait_for_unit("multi-user.target")
         target.succeed("grep -q '^NAME=NexusOS' /etc/os-release")
         assert "nexus-test" in target.succeed("hostname")
-        target.succeed("test -e /boot/loader/loader.conf")
+        target.succeed("test -e ${esp}/loader/loader.conf")
+        if on_partition:
+            # The kernels are on NexusOS's own start-up partition; only the menu is on the shared one.
+            target.succeed("findmnt -no SOURCE /boot | grep -qx /dev/vda5 && findmnt -no SOURCE /efi | grep -qx /dev/vda1")
+            target.succeed("ls /boot/EFI/nixos/*-bzImage.efi && ! ls /efi/EFI/nixos")
+            target.succeed("test -e /efi/EFI/Microsoft/Boot/bootmgfw.efi")
+            # Windows is in the start-up menu.
+            target.succeed("bootctl list --json=short | grep -q auto-windows")
+            # Guardian looks for trial entries where they are.
+            target.succeed("systemctl cat nexus-guardian-stage.service | grep -q -- '--esp /boot'")
         # The root filesystem is inside LUKS2, which the hardware scan wrote down.
         target.succeed("cryptsetup status nexusos-root | grep -q 'type:    LUKS2'")
         target.succeed("findmnt -no SOURCE / | grep -qx /dev/mapper/nexusos-root")
@@ -222,7 +277,7 @@ pkgs.testers.runNixOSTest {
         trial_entry = "/boot/loader/entries/nixos-generation-1-specialisation-guardian-trial.conf"
         target.succeed("grep -qw panic=10 /run/current-system/specialisation/guardian-trial/kernel-params")
         target.succeed(f"grep '^options' {trial_entry} | grep -qw panic=10")
-        target.succeed("grep -qx 'default nixos-generation-1.conf' /boot/loader/loader.conf")
+        target.succeed("grep -qx 'default nixos-generation-1.conf' ${esp}/loader/loader.conf")
         target.fail("grep -qw panic=10 /run/current-system/kernel-params")
         target.fail("grep -qw panic=10 /boot/loader/entries/nixos-generation-1.conf")
         target.succeed("journalctl -b -u nexus-guardian-boot-check | grep -q nothing-pending")

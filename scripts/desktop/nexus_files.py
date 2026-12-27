@@ -31,10 +31,12 @@ per line on standard output.
 Nothing here needs root: it is the person's files, with the person's rights.
 """
 import datetime
+import errno
 import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -143,28 +145,102 @@ class Progress:
             self.emit({"progress": self.done, "total": self.total, "file": name})
 
 
+# What stops a whole copy, not just one file of it: a full or read-only disk, or one that went away.
+STOPS = {errno.ENOSPC, errno.EDQUOT, errno.EROFS, errno.EIO, errno.ENODEV, errno.ENOTCONN, errno.ESTALE}
+
+
+def keep_dates(src, dst):
+    """The dates and permissions too, where the disk can hold them (USB sticks and phones often cannot)."""
+    try:
+        shutil.copystat(src, dst, follow_symlinks=False)
+    except OSError:
+        pass
+
+
+def remove(path):
+    if os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path)
+    else:
+        os.unlink(path)
+
+
+def clear(path):
+    """Take away an unfinished copy, as far as possible."""
+    if os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
 def copy_file(src, dst, progress):
     if os.path.islink(src):
         os.symlink(os.readlink(src), dst)
         return
-    with open(src, "rb") as fin, open(dst, "wb") as fout:
-        while True:
-            block = fin.read(CHUNK)
-            if not block:
-                break
-            fout.write(block)
-            progress.add(len(block), os.path.basename(src))
-    shutil.copystat(src, dst, follow_symlinks=False)
+    if not stat.S_ISREG(os.stat(src).st_mode):
+        raise OSError(errno.EINVAL, "is not a file that can be copied (a device or a pipe)")
+    with open(src, "rb") as fin, open(dst, "xb") as fout:
+        try:
+            while True:
+                block = fin.read(CHUNK)
+                if not block:
+                    break
+                fout.write(block)
+                progress.add(len(block), os.path.basename(src))
+            fout.flush()
+        except BaseException:              # half a file must not look like the file
+            clear(dst)
+            raise
+    keep_dates(src, dst)
 
 
-def copy_tree(src, dst, progress):
+def copy_tree(src, dst, progress, problems=None):
+    """Copy a file or a folder. In a folder, a file that cannot be copied is added to problems and the rest goes on."""
     if os.path.isdir(src) and not os.path.islink(src):
+        entries = sorted(os.listdir(src))
         os.mkdir(dst)
-        for entry in sorted(os.listdir(src)):
-            copy_tree(os.path.join(src, entry), os.path.join(dst, entry), progress)
-        shutil.copystat(src, dst)
+        for entry in entries:
+            try:
+                copy_tree(os.path.join(src, entry), os.path.join(dst, entry), progress, problems)
+            except OSError as e:
+                if problems is None or e.errno in STOPS:
+                    raise
+                problems.append(f"{entry}: {e.strerror or e}")
+        keep_dates(src, dst)
     else:
         copy_file(src, dst, progress)
+
+
+def copy_whole(src, target, progress):
+    """copy_tree to a name that is free; if it stops part-way, what it made is removed. The files left out, as sentences."""
+    problems = []
+    try:
+        copy_tree(str(src), str(target), progress, problems)
+    except BaseException:
+        clear(target)
+        raise
+    return problems
+
+
+def move_whole(src, target, progress):
+    """Move, to another disk too: the original goes only once all of it is copied. The problems, as sentences."""
+    try:
+        os.rename(src, target)                         # same disk: instant
+        progress.add(tree_size([target])[0], os.path.basename(src))
+        return []
+    except OSError as e:
+        if e.errno != errno.EXDEV:
+            raise
+    problems = copy_whole(src, target, progress)
+    if problems:
+        return problems + [f"{os.path.basename(src)} was copied without those, so the original was kept."]
+    try:
+        remove(src)
+    except OSError as e:
+        return [f"{os.path.basename(src)} was copied, but the original could not be removed: {e.strerror or e}"]
+    return []
 
 
 def transfer(op, dest, sources, emit=out):
@@ -186,20 +262,11 @@ def transfer(op, dest, sources, emit=out):
             continue                                   # already there
         target = unique(dest, s.name)
         try:
-            if op == "copy":
-                copy_tree(str(s), str(target), progress)
-            else:
-                try:
-                    os.rename(s, target)               # same disk: instant
-                    progress.add(tree_size([target])[0], s.name)
-                except OSError:
-                    copy_tree(str(s), str(target), progress)
-                    if s.is_dir() and not s.is_symlink():
-                        shutil.rmtree(s)
-                    else:
-                        s.unlink()
+            problems = (copy_whole if op == "copy" else move_whole)(s, target, progress)
             done.append(str(target))
-            pairs.append([str(s), str(target)])
+            errors += problems
+            if op == "copy" or not problems:           # an unfinished move is not one to undo
+                pairs.append([str(s), str(target)])
         except OSError as e:
             errors.append(f"{s.name}: {e.strerror or e}")
     return {"done": done, "pairs": pairs, "errors": errors}
@@ -210,10 +277,10 @@ def move_pairs(pairs):
     back, errors = [], []
     for frm, to in pairs:
         frm, to = Path(frm), Path(to)
-        target = frm if not frm.exists() else unique(frm.parent, frm.name)
+        target = frm if not frm.exists() and not frm.is_symlink() else unique(frm.parent, frm.name)
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(to), str(target))
+            errors += move_whole(to, target, Progress(0, emit=lambda _: None))
             back.append(str(target))
         except OSError as e:
             errors.append(f"{to.name}: {e.strerror or e}")
@@ -282,7 +349,8 @@ def restore(names, trash_dir=None):
     trash_dir = Path(trash_dir or TRASH)
     restored, errors = [], []
     for name in names:
-        name = check_name(name)
+        if not name or name in (".", "..") or "/" in name or "\0" in name:     # a name from the Trash, exactly as it is there
+            raise FilesError("That is not a name in the trash.")
         src, info = trash_dir / "files" / name, trash_dir / "info" / (name + ".trashinfo")
         original, _ = trash_info(info)
         if not src.exists() and not src.is_symlink():
@@ -292,8 +360,10 @@ def restore(names, trash_dir=None):
         target = unique(target.parent, target.name)
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(src), str(target))
-            info.unlink(missing_ok=True)
+            left = move_whole(src, target, Progress(0, emit=lambda _: None))
+            errors += left
+            if not left:
+                info.unlink(missing_ok=True)
             restored.append(str(target))
         except OSError as e:
             errors.append(f"{name}: {e.strerror or e}")
@@ -355,7 +425,9 @@ def rename(path, name):
     if name == path.name:
         return {"pairs": []}
     target = path.parent / name
-    if target.exists() and name.lower() != path.name.lower():
+    # On a disk that ignores case (a USB stick), Readme and README are one file: that rename is fine.
+    taken = target.exists() or target.is_symlink()
+    if taken and not (name.lower() == path.name.lower() and os.path.samestat(os.lstat(target), os.lstat(path))):
         raise FilesError(f"There is already something called {name} here.")
     os.rename(path, target)
     return {"path": str(target), "pairs": [[str(path), str(target)]]}
@@ -386,7 +458,12 @@ def bulk_rename(pattern, paths):
     temps = []
     for p in paths:
         t = p.parent / (".nexus-rename-" + os.urandom(4).hex())
-        os.rename(p, t)
+        try:
+            os.rename(p, t)
+        except OSError as e:                           # none renamed rather than some hidden
+            for original, temp in zip(paths, temps):
+                os.rename(temp, original)
+            raise FilesError(f"{p.name}: {e.strerror or e}. Nothing was renamed.")
         temps.append(t)
     for p, t, new in zip(paths, temps, new_names):
         target = unique(p.parent, new)
@@ -405,7 +482,7 @@ def duplicate(paths, emit=out):
         stem, ext = split_ext(p.name)
         target = unique(p.parent, f"{stem} (copy){ext}")
         try:
-            copy_tree(str(p), str(target), Progress(0, emit=lambda _: None))
+            errors += copy_whole(p, target, Progress(0, emit=lambda _: None))
             done.append(str(target))
         except OSError as e:
             errors.append(f"{p.name}: {e.strerror or e}")
@@ -420,34 +497,80 @@ def compress(dest, paths):
     if dest.suffix.lower() != ".zip":
         dest = dest.with_name(dest.name + ".zip")
     dest = unique(dest.parent, dest.name)
-    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in map(Path, paths):
-            if p.is_dir() and not p.is_symlink():
-                for root, _, names in os.walk(p):
-                    for n in names:
-                        full = Path(root) / n
-                        z.write(full, full.relative_to(p.parent))
-            else:
-                z.write(p, p.name)
-    return {"path": str(dest)}
+    errors = []
+
+    def add(z, full, name):
+        try:
+            if full.exists() and not full.is_file() and not full.is_dir():
+                raise OSError(errno.EINVAL, "is not a file that can be compressed (a device or a pipe)")
+            z.write(full, name)
+        except OSError as e:
+            if e.errno in STOPS:
+                raise
+            errors.append(f"{full.name}: {e.strerror or e}")
+
+    try:
+        # strict_timestamps: files dated before 1980 (a zip's first year) go in as 1980.
+        with zipfile.ZipFile(dest, "x", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
+            for p in map(Path, paths):
+                if p.is_dir() and not p.is_symlink():
+                    for root, folders, names in os.walk(p):
+                        if not folders and not names:          # empty folders are kept too
+                            add(z, Path(root), Path(root).relative_to(p.parent))
+                        for n in names + [f for f in folders if (Path(root) / f).is_symlink()]:
+                            add(z, Path(root) / n, (Path(root) / n).relative_to(p.parent))
+                else:
+                    add(z, p, p.name)
+            empty = not z.namelist()
+    except BaseException:
+        clear(dest)
+        raise
+    if empty:
+        clear(dest)
+        raise FilesError("Nothing could be compressed. " + " ".join(errors))
+    return {"path": str(dest), "errors": errors}
+
+
+def unpack(archive, target):
+    """Unpack into target. Each of these keeps everything inside it: names with .. or links leading out are refused or skipped."""
+    import tarfile
+    import zipfile
+    if zipfile.is_zipfile(archive):
+        try:
+            shutil.unpack_archive(str(archive), str(target), "zip")
+            return
+        except RuntimeError as e:
+            if not isinstance(e, NotImplementedError):          # zipfile's word for "encrypted"
+                raise FilesError(f"{archive.name} is locked with a password. Open it with Archive Manager, which asks for it.")
+        except zipfile.BadZipFile as e:
+            raise FilesError(f"{archive.name} is damaged: {e}")
+    elif tarfile.is_tarfile(archive):
+        try:
+            with tarfile.open(archive) as t:
+                t.extractall(target, filter="data")
+            return
+        except tarfile.FilterError:
+            raise FilesError("That archive tried to put files outside its folder.")
+        except (tarfile.TarError, EOFError) as e:
+            raise FilesError(f"{archive.name} is damaged: {e}")
+    # 7z, RAR, ISO and the rest. bsdtar itself refuses paths and links leading out of the folder.
+    status, _, err = run(["bsdtar", "-xf", str(archive), "-C", str(target)], input_text="")
+    if status != 0:
+        raise FilesError(f"{archive.name} could not be opened: {err.strip() or 'not an archive'}")
 
 
 def extract(archive, folder=None):
     archive = Path(archive)
     stem, _ = split_ext(archive.name)
     target = Path(folder) if folder else unique(archive.parent, stem)
+    ours = not target.exists()
     target.mkdir(parents=True, exist_ok=True)
     try:
-        shutil.unpack_archive(str(archive), str(target))
-    except (shutil.ReadError, ValueError):
-        status, _, err = run(["bsdtar", "-xf", str(archive), "-C", str(target)])
-        if status != 0:
-            raise FilesError(f"{archive.name} could not be opened: {err.strip() or 'not an archive'}")
-    # Zip-slip: nothing may land outside the target.
-    for root, dirs, names in os.walk(target):
-        for n in dirs + names:
-            if not inside(os.path.join(root, n), target):
-                raise FilesError("That archive tried to put files outside its folder.")
+        unpack(archive, target)
+    except BaseException:
+        if ours:
+            clear(target)
+        raise
     return {"path": str(target)}
 
 
@@ -649,7 +772,10 @@ def udisks(action, device, runner=run):
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
+    if argv is None:
+        argv = sys.argv[1:]
+        # Cancelled in Files: stop as at an error, so an unfinished copy is cleaned up.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
@@ -712,6 +838,9 @@ def main(argv=None):
         return 1
     except OSError as e:
         out({"error": e.strerror or str(e)})
+        return 1
+    except (ValueError, RuntimeError, EOFError, shutil.Error) as e:    # still an answer Files can show
+        out({"error": str(e) or type(e).__name__})
         return 1
     out(result)
     return 0 if not result.get("errors") else 1

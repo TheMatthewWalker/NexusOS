@@ -150,6 +150,9 @@ test("the summary shows the disk, encryption and the hardware scan's lines", () 
   assert.equal(rows.Keyboard.value, "English (UK)");
   assert.match(rows.Disk.value, /Alongside Windows .* 120 GB of free space/);
   assert.ok(!rows.Disk.danger);
+  assert.doesNotMatch(rows.Disk.value, /own start-up partition/);
+  assert.match(I.summaryRows({ ...s, ownBoot: true }, probe)[0].value, /1 GB of that space is NexusOS's own start-up partition/);
+  assert.doesNotMatch(I.summaryRows({ ...s, ownBoot: true, alongside: false }, probe)[0].value, /own start-up/);
   assert.match(rows.Encryption.value, /^On/);
   assert.equal(rows["Local AI"].value, probe.hardware.localAI);
   const erase = Object.fromEntries(I.summaryRows({ ...s, alongside: false, encrypt: false }, probe).map(r => [r.label, r]));

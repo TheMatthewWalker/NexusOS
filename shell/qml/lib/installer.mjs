@@ -41,10 +41,10 @@ export function diskChoices(d, minimumBytes) {
               : { possible: true, reason: "" };
   const a = d.alongside;
   const alongside = d.inUse || !a ? { possible: false, reason: d.inUse ? erase.reason : "", warnings: [] }
-                  : { possible: !!a.possible, reason: a.reason || "", warnings: a.warnings || [], systems: a.systems || "", esp: a.esp || "", freeBytes: a.freeBytes || 0 };
+                  : { possible: !!a.possible, reason: a.reason || "", warnings: a.warnings || [], systems: a.systems || "", esp: a.esp || "", freeBytes: a.freeBytes || 0, ownBoot: !!a.ownBoot };
   const r = d.replace;
   const replace = d.inUse || !r ? { possible: false, reason: d.inUse ? erase.reason : "", partitions: [] }
-                : { possible: !!r.possible, reason: r.reason || "", esp: r.esp || "", partitions: r.partitions || [] };
+                : { possible: !!r.possible, reason: r.reason || "", esp: r.esp || "", ownBoot: !!r.ownBoot, partitions: r.partitions || [] };
   return { erase, alongside, replace };
 }
 // A partition, as the person sees it: "Linux (ext4), ubuntu, 200 GB".
@@ -160,8 +160,10 @@ export function summaryRows(s, probe) {
     ? "Alongside " + (s.systems || "the system already there") + " on " + diskTitle(d) + ", in " + sizeLabel(s.freeBytes) +
       " of free space. Nothing else is erased; the start-up menu lists Windows too."
     : "Erase " + diskTitle(d) + ": everything on it is deleted.";
+  // The disk's start-up partition is too small for NexusOS's kernels (Windows makes it 100 MB).
+  const own = (s.partition || s.alongside) && s.ownBoot ? " 1 GB of that space is NexusOS's own start-up partition." : "";
   return [
-    { label: "Disk", value: disk, danger: !s.alongside || !!s.partition },
+    { label: "Disk", value: disk + own, danger: !s.alongside || !!s.partition },
     { label: "Encryption", value: s.encrypt ? "On: your password unlocks the disk when the computer starts" : "Off: anyone with the disk can read it" },
     { label: "You", value: (s.fullName ? s.fullName + " (" + s.login + ")" : s.login) },
     { label: "Computer", value: s.host },

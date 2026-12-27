@@ -66,7 +66,7 @@ Column {
         visible: page.p.phase === "failed"
         width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
         text: "The full log is in " + (page.p.log || "/tmp/nexus-install.log") +
-              ". You can go back and try again" + (page.app.alongside ? ": the partition it added has been removed, and the rest of the disk is as it was." : ".")
+              ". You can go back and try again" + (page.app.partition ? ": the disk's partitions are the sizes they were." : page.app.alongside ? ": what it added has been removed, and the rest of the disk is as it was." : ".")
         color: page.theme.inkSecondary; font.pixelSize: 12
     }
 }

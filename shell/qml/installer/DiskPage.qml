@@ -66,7 +66,8 @@ Column {
         }
     }
     Repeater {
-        model: page.app.disk !== "" && page.app.choices.replace.possible ? page.app.choices.replace.partitions : []
+        // Listed even when none can be replaced: each says why.
+        model: page.app.disk !== "" ? page.app.choices.replace.partitions : []
         delegate: Card {
             required property var modelData
             x: 28; width: page.width - 28

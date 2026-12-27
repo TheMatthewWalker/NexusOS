@@ -18,12 +18,13 @@ DISKS = ROOT / "tests/installer/disks"
 GiB = 1073741824
 
 
-def replace(case, disk="/dev/nvme0n1", holds=""):
+def replace(case, disk="/dev/nvme0n1", holds="", lsblk=None):
     script = ("set -euo pipefail\nfail() { echo \"$*\" >&2; exit 1; }\n" + PLAN +
               'sfdisk() { [ -f "$REC/sfdisk.json" ] || return 1; cat "$REC/sfdisk.json"; }\n'
               'lsblk() { cat "$REC/lsblk.json"; }\n'
               'esp_free_bytes() { cat "$REC/esp_free"; }\n'
               'holds_windows() { local a; a="$(tr " " "\\n" <<<"$HOLDS" | awk -F= -v p="$1" \'$1 == p { print $2 }\')"; echo "${a:-unknown}"; }\n'
+              + (f"lsblk() {{ echo '{json.dumps(lsblk)}'; }}\n" if lsblk else "") +
               f"plan_partitions {disk}\n")
     out = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
                          env={**os.environ, "REC": str(DISKS / case), "HOLDS": holds})
@@ -78,13 +79,29 @@ class ReplaceAPartition(unittest.TestCase):
 
     def test_disks_it_cannot_share_say_why(self):
         for case, disk, words in [("blank", "/dev/vda", "no partitions"), ("mbr", "/dev/sda", "GPT"),
-                                  ("two-esps", "/dev/nvme0n1", "2 EFI system partitions"),
-                                  ("esp-too-small", "/dev/nvme0n1", "needs 200 MB")]:
+                                  ("two-esps", "/dev/nvme0n1", "2 EFI system partitions")]:
             with self.subTest(case=case):
                 plan = replace(case, disk)
                 self.assertFalse(plan["possible"])
                 self.assertIn(words, plan["reason"])
                 self.assertEqual(plan["partitions"], [])
+
+    def test_a_small_efi_partition_takes_a_start_up_partition_from_the_one_replaced(self):
+        plan = replace("esp-too-small", holds="/dev/nvme0n1p3=no")
+        self.assertTrue(plan["possible"], plan)
+        self.assertTrue(plan["ownBoot"])
+        self.assertFalse(replace("windows-free-space", holds="/dev/nvme0n1p3=no")["ownBoot"])
+
+    def test_an_unlocked_partition_is_in_use_and_an_earlier_attempts_is_not(self):
+        lsblk = json.loads((DISKS / "linux-data/lsblk.json").read_text())
+        def with_open(at):
+            copy = json.loads(json.dumps(lsblk))
+            part = next(p for d in copy["blockdevices"] for p in [d, *d.get("children", [])] if p["path"] == "/dev/sdb2")
+            part.update(fstype="crypto_LUKS", mountpoints=[None],
+                        children=[{"path": "/dev/mapper/x", "fstype": "ext4", "label": None, "mountpoints": [at]}])
+            return replace("linux-data", "/dev/sdb", lsblk=copy)["by"]["/dev/sdb2"]
+        self.assertIn("in use", with_open("/home")["reason"])
+        self.assertTrue(with_open("/mnt")["possible"])
 
     def test_the_install_formats_only_that_partition_and_shares_the_efi_partition(self):
         block = SCRIPT[SCRIPT.index('elif [ -n "$partition" ]; then\n  # Only this partition'):SCRIPT.index("# Encryption: LUKS2")]

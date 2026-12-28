@@ -80,7 +80,7 @@ the owner agrees it is ready.**
 | Cloud drives: OneDrive, Google Drive, Dropbox, Nextcloud | P1 | ✅ | Settings, Accounts: a folder in the home folder and Files, rclone with a local cache (0.4) |
 | Phone integration: files, notifications, texts (KDE Connect) | P2 | ✅ | KDE Connect (0.3) |
 | Phone file transfer over USB (MTP), iPhone photos | P2 | 🟡 | Android in Files through gvfs's MTP; iPhone and iPad through usbmuxd and gvfs, ifuse in the terminal (0.18); check with real phones |
-| Backups | P1 | ✅ | Settings, Backups |
+| Backups | P1 | ✅ | Settings, Backups; checked once a month by reading part of the backup back |
 | Search | P1 | ✅ | Super+S |
 | Archives (zip, 7z, rar) | P1 | ✅ | File Roller with p7zip and unar (0.4) |
 
@@ -136,7 +136,7 @@ the owner agrees it is ready.**
 | GameMode / gamescope / MangoHud | P3 | ✅ | GameMode (0.4); gamescope and MangoHud for Steam's launch options (0.18) |
 | VRR / FreeSync / G-Sync, HDR | P3 | 🟡 | Variable refresh rate in Settings, Display: off, full-screen games (default) or always (0.10); HDR is early |
 | Anti-cheat games (some never work: tell people which) | P2 | ✅ | Nexus's check_game and the Windows program window say so before installing (0.5) |
-| Windows beside NexusOS without a boot menu | P2 | ✅ | Always starts NexusOS; Windows is an app that restarts into it once (0.5) |
+| Windows beside NexusOS without a boot menu | P2 | ✅ | Always starts NexusOS; Windows is an app that restarts into it once (0.5), on the same disk or another |
 | Guided Windows VM set-up (Office desktop, Adobe, work tools) | P2 | ✅ | Windows (in a window): ISO, TPM, UEFI, as the person, no password (0.5); not for anti-cheat games |
 | Discord with screen sharing | P2 | 🟡 | Portal |
 
@@ -147,7 +147,7 @@ the owner agrees it is ready.**
 | Open a .exe or .msi: run it with Wine (Bottles), or explain the alternative | P1 | ✅ | Says what it is, offers the app here, Bottles for the rest (0.4) |
 | Windows in a virtual machine (for apps that need it) | P2 | ✅ | Guided set-up (0.5) |
 | Program equivalents ("what do I use instead of X") | P1 | ✅ | Move in and Windows installers share one list (0.4) |
-| Dual boot with Windows, with the clocks agreeing | P1 | ✅ | |
+| Dual boot with Windows, with the clocks agreeing | P1 | ✅ | On the same disk (free space, or in place of a partition; Windows' 100 MB EFI partition is enough) or another disk |
 
 ## 9. System tools
 
@@ -163,7 +163,7 @@ the owner agrees it is ready.**
 | Users and passwords | P1 | ✅ | |
 | Parental controls, screen time, child accounts | P2 | ✅ | Screen time (hours, minutes a day) at login and each minute (0.9); adult and harmful websites blocked for the whole computer through Guardian (0.18); apps a child may not use closed each minute, with a notice (0.22) |
 | Guest session | P3 | ✅ | Settings, Accounts through Guardian: "Use as Guest" on the login screen, no password, wiped at log out and at each start (0.13) |
-| Reset / reinstall without losing files | P2 | 🟡 | Start fresh resets settings, keeps files, can be undone (0.7); earlier versions for the system |
+| Reset / reinstall without losing files | P2 | ✅ | Start fresh resets settings, keeps files, can be undone (0.7); the installer reinstalls NexusOS and keeps files, accounts and saved networks (0.30); earlier versions for the system |
 | Remote help (let a friend see the screen and help) | P2 | 🟡 | RustDesk from Flathub, in the guide (0.7); remote control on Wayland is limited |
 
 ## 10. Security and privacy

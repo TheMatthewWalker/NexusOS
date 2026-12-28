@@ -42,7 +42,27 @@ class SharedFolders(unittest.TestCase):
         f = Fake()
         r = S.add(str(self.tmp / "Music"), f)
         self.assertEqual(r["name"], "Music")
-        self.assertIn(["net", "usershare", "add", "Music", str(self.tmp / "Music"), "Shared from NexusOS", "Everyone:R", "guest_ok=y"], f.calls)
+        self.assertIn(["net", "usershare", "add", "Music", str(self.tmp / "Music"), "Shared from NexusOS", "S-1-1-0:R", "guest_ok=y"], f.calls)
+
+    def test_guests_can_reach_it_and_only_while_it_is_shared(self):
+        # Home folders are closed (0700) and Samba's guest is the user nobody.
+        work = self.tmp / "Documents" / "Work"
+        work.mkdir(parents=True)
+        f = Fake()
+        S.add(str(work), f)
+        self.assertEqual([c for c in f.calls if c[0] == "setfacl"],
+                         [["setfacl", "-R", "-P", "-m", "u:nobody:rX,d:u:nobody:rX", str(work)],
+                          ["setfacl", "-m", "u:nobody:--x", str(self.tmp), str(self.tmp / "Documents")]])
+        self.assertLess([c[0] for c in f.calls].index("setfacl"), [c[:3] for c in f.calls].index(["net", "usershare", "add"]))
+        both = f"[Work]\npath={work}\n[Music]\npath={self.tmp / 'Music'}\n"
+        f = Fake(both)
+        S.remove("Work", f)                                     # Music still needs to pass through home
+        self.assertEqual([c for c in f.calls if c[0] == "setfacl"],
+                         [["setfacl", "-R", "-P", "-x", "u:nobody,d:u:nobody", str(work)],
+                          ["setfacl", "-x", "u:nobody", str(self.tmp / "Documents")]])
+        inner = Fake(f"[Work]\npath={work}\n[Documents]\npath={work.parent}\n")
+        S.remove("Work", inner)                                 # still read through Documents
+        self.assertEqual([c for c in inner.calls if c[0] == "setfacl"], [])
 
     def test_home_itself_hidden_folders_files_and_outside_are_refused(self):
         for bad in [str(self.tmp), str(self.tmp / ".ssh"), str(self.tmp / "Music" / "song.txt"), "/etc", "/nonexistent", str(self.tmp / "Music/../.ssh")]:

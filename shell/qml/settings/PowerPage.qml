@@ -48,14 +48,13 @@ Column {
             onChose: v => PowerProfiles.profile = v
         }
     }
-    // Restart into Windows, where it is installed beside NexusOS (systemd-boot's
-    // one-time entry; allowed for the person at the screen without a password).
-    property string windowsEntry: ""
+    // Restart into Windows, where it is installed beside NexusOS (nexus-windows:
+    // on this disk or another; allowed for the person at the screen without a password).
+    property bool windowsFound: false
     property bool confirmWindows: false
-    Process { running: true; command: ["systemctl", "reboot", "--boot-loader-entry=help"]
-              stdout: StdioCollector { onStreamFinished: page.windowsEntry = P.windowsEntry(text) } }
+    Process { running: true; command: ["nexus-windows", "found"]; onExited: (code) => page.windowsFound = code === 0 }
     SettingRow {
-        visible: page.windowsEntry !== ""
+        visible: page.windowsFound
         theme: page.theme; label: "Restart into Windows"; highlighted: page.host.highlight === "windows"
         detail: page.confirmWindows ? "Save your work first. The computer starts Windows this once, and NexusOS again the time after."
                                     : "For games and programs that need Windows. The next restart after that comes back to NexusOS."
@@ -64,7 +63,7 @@ Column {
             Button { visible: page.confirmWindows; theme: page.theme; label: "Cancel"; onClicked: page.confirmWindows = false }
             Button { theme: page.theme; primary: page.confirmWindows; label: page.confirmWindows ? "Restart now" : "Restart into Windows…"
                      onClicked: { if (!page.confirmWindows) { page.confirmWindows = true; return }
-                                  Quickshell.execDetached(["systemctl", "reboot", "--boot-loader-entry=" + page.windowsEntry]) } }
+                                  Quickshell.execDetached(["nexus-windows", "now"]) } }
         }
     }
 

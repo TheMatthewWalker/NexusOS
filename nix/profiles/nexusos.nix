@@ -40,7 +40,9 @@ in
 
     boot.loader.systemd-boot.enable = lib.mkDefault true;
     boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
-    boot.loader.systemd-boot.configurationLimit = lib.mkDefault 20;
+    # Each version can bring its own kernel and initrd (about 50 MB together), and
+    # the start-up partition is 1 GB: more versions than this could fill it.
+    boot.loader.systemd-boot.configurationLimit = lib.mkDefault 15;
     hardware.enableRedistributableFirmware = lib.mkDefault true;
     hardware.graphics.enable = true;
 

@@ -105,7 +105,7 @@ For games, get Steam (most Windows games work through its Proton), and Heroic fo
 
 **Windows in a window**: for programs that need Windows (Office's desktop apps, Adobe, work tools), turn on virtual machines in Settings, Developer, then open **Windows (in a window)** from Apps. It asks for Windows' installation file (an ISO, from Microsoft's website) and you need a Windows licence; Windows then runs in a window beside your apps. Games with anti-cheat refuse virtual machines: for those, Windows beside NexusOS is the answer.
 
-**Windows beside NexusOS**: the computer always starts NexusOS, with no menu to choose from. Where Windows is installed too, **Windows** is in your apps (and in Settings, Power): it restarts into Windows once, and the next start is NexusOS again.
+**Windows beside NexusOS**: the computer always starts NexusOS, with no menu to choose from. Where Windows is installed too, on the same disk or another one, **Windows** is in your apps (and in Settings, Power): it restarts into Windows once, and the next start is NexusOS again.
 
 ## Files from your old computer
 
@@ -191,7 +191,7 @@ The desktop itself is in **English, German, Spanish, French, Arabic and Hebrew**
 
 ## Backups
 
-Plug in a USB drive or an external disk, open Settings, Backups and choose **Set up backups**. NexusOS then backs up your home folder **once a day by itself** whenever the drive is plugged in, keeping each day for a week, each week for a month and each month for a year. Each backup only adds what changed.
+Plug in a USB drive or an external disk, open Settings, Backups and choose **Set up backups**. NexusOS then backs up your home folder **once a day by itself** whenever the drive is plugged in, keeping each day for a week, each week for a month and each month for a year. Each backup only adds what changed. Once a month NexusOS also reads part of the backup back to check it, and tells you if the drive looks to be failing.
 
 The backup is **encrypted** with a backup password, so the drive is safe to lose. Write the password down somewhere other than this computer: without it, the backup cannot be opened if the computer is lost.
 

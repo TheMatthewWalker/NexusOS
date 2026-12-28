@@ -64,7 +64,7 @@ The live session is only for installing: Nexus, apps and the Welcome setup start
 1. Optional: connect to the internet with **Connect to Wi-Fi** (or a cable, or your phone's USB tethering). Online, the install can take a little less time; it does not need it.
 2. In the **Install NexusOS** window:
    - **Welcome**: it looks at the computer's disks and hardware (nothing changes yet).
-   - **Disk**: the disks, with their models and sizes (the USB stick is greyed out). Choose one, then **Install alongside Windows** (if the disk allows it, see below) or **Erase this disk**.
+   - **Disk**: the disks, with their models and sizes (the USB stick is greyed out). Choose one, then **Install alongside Windows** (if the disk allows it, see below), **Replace a partition** or **Erase this disk**.
    - **You**: your name, a login name (suggested from your name), your password twice (at least 10 characters: it logs you in, approves system changes and unlocks the disk) and the computer's name.
    - **Time zone**: the detected one is chosen; type a city to change it.
    - **Summary**: the disk and what happens to it, encryption (on unless you untick it), and what the hardware scan found (Processor, Graphics, Local AI). Press **Install**, or **Erase and install**.
@@ -81,7 +81,24 @@ sudo nexus-install --disk /dev/nvme0n1 --alongside --user ada --full-name "Ada L
 
 ### Replacing a partition
 
-On the **Disk** step, **Replace a partition** lists the chosen disk's partitions with what is on each (Windows, Linux, an earlier NexusOS, shared files) and its size. Choose one and only that partition is deleted; NexusOS goes in its place and shares the disk's start-up (EFI) partition, as when installing alongside Windows. The rest of the disk is not changed. Partitions that cannot be replaced say why: the start-up and recovery partitions, anything in use, anything under 32 GB, and Windows itself (C:). To replace Windows, erase the disk instead. An NTFS partition the installer cannot look inside, often because of Windows' Fast startup, is not offered either. In a terminal: `sudo nexus-install --partition /dev/nvme0n1p5`.
+On the **Disk** step, **Replace a partition** lists the chosen disk's partitions with what is on each (Windows, Linux, an earlier NexusOS, shared files) and its size. Choose one and only that partition is deleted; NexusOS goes in its place and shares the disk's start-up (EFI) partition, as when installing alongside Windows. The rest of the disk is not changed. Partitions that cannot be replaced say why: recovery partitions, anything in use, anything under 32 GB (33 GB when NexusOS needs a start-up partition of its own, see [The start-up partition](#the-start-up-partition)), and Windows itself (C:). To replace Windows, erase the disk instead. An NTFS partition the installer cannot look inside, often because of Windows' Fast startup, is not offered either. In a terminal: `sudo nexus-install --partition /dev/nvme0n1p5`.
+
+If an attempt fails part-way, the disk's partitions are put back to the sizes they were (what was on the replaced one is gone), and you can try again.
+
+### Reinstalling NexusOS and keeping your files
+
+If a disk already has NexusOS on it, the Disk step offers **Reinstall NexusOS and keep your files**, and chooses it for you. It replaces the system with a fresh one in place:
+
+- **Stays:** everyone's home folder, all accounts and their passwords, apps from Flathub, saved Wi-Fi networks, Bluetooth devices, printers, downloaded AI models, screen time limits, databases, and any folder you made yourself at the top of the disk.
+- **Starts fresh:** the system, and settings changed through Guardian or in `local.nix`. The old ones are put aside in `/var/old-nexusos` (its configuration is in `etc/nixos`), readable by an administrator; delete that folder when you no longer need it. Programs installed with `nix profile` need installing again.
+
+On the **You** step, use the login name you have now, and the password you type when the computer starts: it opens the disk, and becomes your login password too if that was different. A wrong password or login name stops the reinstall before anything changes. It needs 20 GB, counting what the old system frees.
+
+Back up first if you can: the files stay where they are and are not copied anywhere else. If the reinstall stops part-way, your files are still on the disk, but NexusOS does not start until you run it again with the same choices. In a terminal: `sudo nexus-install --partition /dev/nvme0n1p2 --keep-files`.
+
+### The start-up partition
+
+NexusOS's kernels need about 200 MB or more, and Windows usually makes the EFI partition only 100 MB. When there is less than 200 MB free on it, NexusOS puts only its small start-up menu there and makes a 1 GB start-up partition of its own (`nexusos-boot`) from the space you gave it: the last 1 GB of the partition it replaces, or of the free space. The EFI partition is never resized or formatted, and Windows starts as before. The Summary step says when this happens. Installing over that NexusOS later uses the same start-up partition again.
 
 ### Keyboard
 
@@ -91,13 +108,15 @@ The **Keyboard** step comes before you choose your password, with the layout gue
 
 NexusOS can go into free space on a Windows disk, keeping Windows. It never shrinks or moves a partition: make the room in Windows first.
 
-1. In Windows, back up, then open **Disk Management** (right-click Start), right-click the Windows (C:) partition, choose **Shrink volume**, and shrink it by at least 32 GB (64 GB or more is better). Leave the new space unallocated.
+1. In Windows, back up, then open **Disk Management** (right-click Start), right-click the Windows (C:) partition, choose **Shrink volume**, and shrink it by at least 33 GB (64 GB or more is better). Leave the new space unallocated.
 2. If Windows uses **BitLocker**, have your recovery key to hand (aka.ms/myrecoverykey): Windows may ask for it once after NexusOS adds its boot menu. Turning off Windows' Fast startup (Control Panel, Power Options) is a good idea too.
 3. Boot the stick and choose **Install alongside Windows** on the Disk step.
 
-The installer adds one encrypted partition in the largest free space and reuses Windows' EFI system partition without formatting it. That partition needs at least 200 MB free for NexusOS's start-up files; if it has less (Windows often makes it 100 MB), the installer says so and stops. NexusOS's start-up menu (systemd-boot) finds Windows Boot Manager by itself. The menu is hidden and the computer starts NexusOS; **Windows** is then an app that restarts into Windows once (hold Space as the computer starts to see the menu). NexusOS keeps the clock in local time, as Windows does, and keeps only three older start-up entries on the shared partition.
+The installer adds one encrypted partition in the largest free space and reuses Windows' EFI system partition without formatting it. If that partition is small, as Windows usually makes it, NexusOS adds its own (see [The start-up partition](#the-start-up-partition)). NexusOS's start-up menu (systemd-boot) finds Windows Boot Manager by itself. The menu is hidden and the computer starts NexusOS; **Windows** is then an app that restarts into Windows once (hold Space as the computer starts to see the menu). NexusOS keeps the clock in local time, as Windows does, and keeps only three start-up entries when they are on the shared partition (15 on its own).
 
-The installer refuses, and says why, when: there is no free space (or less than 32 GB), the disk uses the old MBR layout (Windows started in legacy BIOS mode), the disk has no EFI system partition or more than one, the EFI partition is too full, or the disk already has a NexusOS partition from an earlier attempt (delete it in Disk Management). If an attempt fails part-way, the partition it added is removed again.
+Windows on **another disk** works too: choose the disk for NexusOS and leave the other alone. **Windows** is in the apps the same way (the computer's firmware starts it, once), and the clocks agree.
+
+The installer refuses, and says why, when: there is no free space (or less than 32 GB, or 33 GB with a start-up partition), the disk uses the old MBR layout (Windows started in legacy BIOS mode), the disk has no EFI system partition or more than one, the EFI partition is completely full, or the disk already has a NexusOS partition (choose **Reinstall NexusOS and keep your files**, or **Replace a partition** to install over it). If an attempt fails part-way, what it added is removed again.
 
 Each start, NexusOS asks for your password twice: first on the NexusOS start-up screen, to unlock the encrypted disk (before anything else runs), then on the login screen. Press Esc on the start-up screen to see the start-up messages.
 
@@ -216,10 +235,10 @@ Windows keeps the Super (Windows) key for itself, so Super shortcuts do not reac
 
 | Step | Detail |
 |---|---|
-| Disk | Erasing: a GPT table with a 1 GiB EFI system partition (`BOOT`) and an ext4 root (`nexusos`) inside LUKS2 encryption (`nexusos-crypt`), unlocked with your password. Alongside: only that root partition, in the free space, with the existing EFI partition reused |
+| Disk | Erasing: a GPT table with a 1 GiB EFI system partition (`BOOT`) and an ext4 root (`nexusos`) inside LUKS2 encryption (`nexusos-crypt`), unlocked with your password. Alongside, or replacing a partition: only that root partition, in the free space or in the replaced partition's place, with the existing EFI partition reused, and a 1 GiB start-up partition (`nexusos-boot`) beside it when the EFI partition is small |
 | Source | The NexusOS source from the stick is copied to `/etc/nixos/nexusos` |
 | Configuration | `/etc/nixos/flake.nix` imports NexusOS. `/etc/nixos/local.nix` holds your user name, computer name and time zone. `/etc/nixos/hardware-configuration.nix` is generated for your hardware |
-| Boot loader | systemd-boot, keeping the last 20 system versions. Pick an older one at start-up if an update goes wrong |
+| Boot loader | systemd-boot, keeping the last 15 system versions. Pick an older one at start-up if an update goes wrong |
 
 ## Updates
 
@@ -243,7 +262,7 @@ Only after a confirmed restart is `/etc/nixos/flake.lock` updated, so `nixos-reb
 
 ## Not in this alpha
 
-- Choosing partitions by hand, or shrinking a partition to make room (do that in Windows).
+- Making or shaping partitions by hand, or shrinking a partition to make room (do that in Windows).
 - A settings page for system-wide software and services: those are changed in `local.nix`.
 
 ## How the installer is tested
@@ -255,3 +274,7 @@ Only after a confirmed restart is `/etc/nixos/flake.lock` updated, so `nixos-reb
 4. checks the user exists with their password set;
 5. checks the desktop, Core and Ollama are installed;
 6. checks the machine can evaluate its own configuration.
+
+`nix build .#checks.x86_64-linux.nexus-installer-partition` does the same on a disk laid out as Windows does it (a 100 MB EFI partition, a data partition and one to replace), and checks that everything else on the disk comes out unchanged, also after an attempt that fails.
+
+Both then reinstall over that NexusOS with `--keep-files`, after a wrong password, a wrong login name and an attempt that stops half-way, and check that the files, the accounts and the disk's encryption are the same.

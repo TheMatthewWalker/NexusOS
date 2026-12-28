@@ -39,6 +39,7 @@ STATE = CONFIG_DIR / "backup-state.json"
 MEDIA = Path(os.environ.get("NEXUS_MEDIA", f"/run/media/{os.environ.get('USER', '')}"))
 RESTIC = os.environ.get("NEXUS_RESTIC", "restic")
 DAY = 24 * 3600
+CHECK_AFTER = 30 * DAY           # read some of the backup back, so a failing drive is found before it is needed
 AUTO_AFTER = 20 * 3600          # "once a day", with room for the hour the computer was off
 MIN_PASSWORD = 10
 # Never backed up: caches, the trash, things that can be downloaded again.
@@ -88,6 +89,12 @@ def restic_env():
     return {"RESTIC_PASSWORD_FILE": str(PASSWORD), "RESTIC_PROGRESS_FPS": "0.2"}
 
 
+def clear_stale_lock(repo, env, runner):
+    """A drive pulled out or a computer turned off during a backup leaves restic's lock behind,
+    which would stop tidying (and then backups) for ever. unlock removes only locks nothing holds."""
+    runner([RESTIC, "-r", repo, "unlock"], env)
+
+
 def last_error_line(err):
     lines = [l for l in err.strip().splitlines() if l.strip()]
     return lines[-1] if lines else "restic failed"
@@ -117,6 +124,13 @@ def setup(dest, password, runner=run):
         raise BackupError("That drive is not plugged in.")
     if not isinstance(password, str) or len(password) < MIN_PASSWORD or "\n" in password:
         raise BackupError(f"Use a backup password of at least {MIN_PASSWORD} characters.")
+    before = PASSWORD.read_text() if PASSWORD.exists() else None
+
+    def put_back():        # backups already set up (to another drive) go on working
+        if before is None:
+            PASSWORD.unlink(missing_ok=True)
+        else:
+            save(PASSWORD, before)
     save(PASSWORD, password)
     repo = repository(dest)
     env = restic_env()
@@ -124,13 +138,15 @@ def setup(dest, password, runner=run):
         # A backup from before (this computer's, or one being set up again): the password must open it.
         status, _, err = runner([RESTIC, "-r", repo, "cat", "config"], env)
         if status != 0:
-            PASSWORD.unlink(missing_ok=True)
+            put_back()
             raise BackupError("There is already a backup on this drive, and that password does not open it.")
     else:
         status, _, err = runner([RESTIC, "-r", repo, "init"], env)
         if status != 0:
-            PASSWORD.unlink(missing_ok=True)
+            put_back()
             raise BackupError("The drive could not be set up for backups: " + last_error_line(err))
+    # What was found out about another drive's backup says nothing about this one.
+    save(STATE, {k: v for k, v in load(STATE, {}).items() if k not in ("lastCheck", "damaged")})
     save(SETTINGS, {"dest": str(dest), "repository": repo, "uuid": drive_uuid(dest, runner)})
     return {"message": "Backups go to " + dest.name + ". Keep the backup password somewhere safe too: "
                        "without it, the backup cannot be opened on another computer."}
@@ -173,6 +189,7 @@ def backup(runner=run, clock=time.time):
     command = [RESTIC, "-r", s["repository"], "backup", str(HOME), "--one-file-system", "--tag", "nexusos", "--json"]
     for pattern in EXCLUDES:
         command += ["--exclude", str(HOME / pattern)]
+    clear_stale_lock(s["repository"], env, runner)
     status, out, err = runner(command, env)
     summary = parse_summary(out)
     if status not in (0, 3):           # 3: some files could not be read; the rest is backed up
@@ -183,7 +200,14 @@ def backup(runner=run, clock=time.time):
     state.update({"state": "done", "lastBackup": int(clock()), "message": "",
                   "unreadable": status == 3, **({"added": summary.get("data_added", 0), "files": summary.get("total_files_processed", 0)}
                                                 if summary else {})})
+    if clock() - state.get("lastCheck", 0) >= CHECK_AFTER:
+        # Everything listed is there, and 1 GB of it, a different part each time, reads back as it was written.
+        checked, _, _ = runner([RESTIC, "-r", s["repository"], "check", "--read-data-subset", "1G"], env)
+        state.update({"lastCheck": int(clock()), "damaged": checked != 0})
     save(STATE, state)
+    if state.get("damaged"):
+        raise BackupError("Backed up, but the monthly check found damage in the backup on the drive. "
+                          "The drive may be failing: use another drive for backups.")
     return {"message": "Backed up." + (" Some files could not be read and were skipped." if status == 3 else ""), **state}
 
 
@@ -218,6 +242,7 @@ def auto(runner=run, clock=time.time):
 
 def snapshots(runner=run):
     s = settings()
+    clear_stale_lock(s["repository"], restic_env(), runner)
     status, out, err = runner([RESTIC, "-r", s["repository"], "snapshots", "--tag", "nexusos", "--json"], restic_env())
     if status != 0:
         raise BackupError("The backups could not be read: " + last_error_line(err))
@@ -246,6 +271,7 @@ def restore(snapshot_id, path=None, runner=run, now=None):
     command = [RESTIC, "-r", s["repository"], "restore", snapshot_id, "--target", str(target)]
     if path:
         command += ["--include", path]
+    clear_stale_lock(s["repository"], restic_env(), runner)
     status, _, err = runner(command, restic_env())
     if status != 0:
         shutil.rmtree(target, ignore_errors=True)
@@ -262,7 +288,8 @@ def status():
     dest = s.get("dest")
     return {"setUp": bool(s.get("repository")), "dest": dest, "driveName": Path(dest).name if dest else None,
             "drivePresent": bool(dest) and Path(dest).is_dir(), "state": state.get("state"), "lastBackup": state.get("lastBackup"),
-            "message": state.get("message", ""), "unreadable": state.get("unreadable", False)}
+            "message": state.get("message", ""), "unreadable": state.get("unreadable", False),
+            "lastCheck": state.get("lastCheck"), "damaged": state.get("damaged", False)}
 
 
 def main(argv=None):

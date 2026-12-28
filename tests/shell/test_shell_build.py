@@ -1199,13 +1199,13 @@ class ShellBuild(unittest.TestCase):
 
     def test_restart_into_windows_and_game_answers(self):
         power = (self.out / "settings/PowerPage.qml").read_text()
-        self.assertIn('Quickshell.execDetached(["systemctl", "reboot", "--boot-loader-entry=" + page.windowsEntry])', power)
-        self.assertIn('case "power.windows": windowsBoot.running = true;', (self.out / "ActionCards.qml").read_text())
+        self.assertIn('command: ["nexus-windows", "found"]', power)              # on this disk or another (test_windows.py)
+        self.assertIn('Quickshell.execDetached(["nexus-windows", "now"])', power)
+        self.assertIn('case "power.windows": Quickshell.execDetached(["nexus-windows", "now"]);', (self.out / "ActionCards.qml").read_text())
         self.assertIn("win.game = data.game || null", (self.out / "WindowsProgram.qml").read_text())
         everyday = (ROOT / "nix/modules/everyday.nix").read_text()
         self.assertIn("boot.loader.timeout = lib.mkDefault 0;", everyday)       # no start-up menu: Windows is an app
         self.assertIn('ExecStart = "${windows}/bin/nexus-windows entry";', everyday)
-        self.assertIn("import Quickshell.Io", (self.out / "ActionCards.qml").read_text())
         vm = (ROOT / "scripts/desktop/nexus-windows-vm.sh").read_text()
         self.assertIn("uri=qemu:///session", vm)                                # as the person, no password
         self.assertIn("--tpm backend.type=emulator,backend.version=2.0,model=tpm-crb", vm)
@@ -1225,7 +1225,7 @@ class ShellBuild(unittest.TestCase):
         import json as _j
         self.assertIn("nexusos.sharing.enable", _j.loads((ROOT / "schema/guardian-options.json").read_text())["options"])
         share = (ROOT / "scripts/desktop/nexus_share.py").read_text()
-        self.assertIn('"Everyone:R", "guest_ok=y"', share)                       # others can read, never change
+        self.assertIn('"S-1-1-0:R", "guest_ok=y"', share)                       # others can read, never change
         net = (self.out / "settings/NetworkPage.qml").read_text()
         self.assertIn("page.host.proposeSystem(Net.SHARING_PLAN)", net)
         self.assertIn("../modules/sharing.nix", (ROOT / "nix/profiles/nexusos.nix").read_text())

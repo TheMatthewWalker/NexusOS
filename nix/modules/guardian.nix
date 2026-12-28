@@ -26,7 +26,11 @@ let
     trustedKeys = if cfg.localBuilder.enable then "${builderDir}/trusted-keys" else "/etc/nexus-guardian/trusted-keys";
   });
   requireUnits = lib.concatMapStrings (unit: " --require-unit " + lib.escapeShellArg unit) cfg.staging.requiredUnits;
-  stageArgs = " --bootloader ${cfg.staging.bootloader} --esp ${lib.escapeShellArg config.boot.loader.efi.efiSysMountPoint}";
+  # Where systemd-boot's entries are: NexusOS's own start-up partition where the
+  # EFI partition was too small for kernels (nexus-install), otherwise the EFI partition.
+  bootLoader = config.boot.loader;
+  entriesAt = if bootLoader.systemd-boot.xbootldrMountPoint != null then bootLoader.systemd-boot.xbootldrMountPoint else bootLoader.efi.efiSysMountPoint;
+  stageArgs = " --bootloader ${cfg.staging.bootloader} --esp ${lib.escapeShellArg entriesAt}";
   approveHelper = "/run/current-system/sw/bin/nexus-guardian-desktop-approve";
   # auth_admin, not auth_admin_keep: every approval asks for the password again.
   # The message names the change: polkit fills in pkexec's $(command_line), the

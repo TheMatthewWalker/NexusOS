@@ -70,6 +70,12 @@ jobs:
           python3 -m unittest discover -s tests/colibri -v
           python3 -m unittest discover -s tests/release -v
 
+      - name: Desktop helpers, accounts, start-up, pictures and trying apps
+        run: |
+          for suite in desktop accounts boot images try-apps; do
+            python3 -m unittest discover -s "tests/$suite" -v
+          done
+
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4

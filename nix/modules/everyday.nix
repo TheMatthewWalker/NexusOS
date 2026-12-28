@@ -57,9 +57,34 @@ let
   };
   windows = pkgs.writeShellApplication {
     name = "nexus-windows";
-    runtimeInputs = with pkgs; [ systemd gnugrep coreutils libnotify zenity ];
+    runtimeInputs = with pkgs; [ systemd gnugrep gnused coreutils efibootmgr libnotify zenity ];
     text = builtins.readFile ../../scripts/desktop/nexus-windows.sh;
   };
+  # Windows on another disk is the firmware's to start: root sets it for the next
+  # start only, without a password for the person at the screen, as logind does
+  # for the start-up menu's entries. The helper takes no argument.
+  windowsOnce = pkgs.writeShellScriptBin "nexus-windows-once" ''
+    export PATH=${lib.makeBinPath (with pkgs; [ gnugrep gnused coreutils efibootmgr ])}
+    exec ${pkgs.runtimeShell} ${../../scripts/desktop/nexus-windows.sh} once
+  '';
+  windowsPolicy = pkgs.writeTextDir "share/polkit-1/actions/org.nexusos.windows.policy" ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+     "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+    <policyconfig>
+      <vendor>NexusOS</vendor>
+      <action id="org.nexusos.windows.once">
+        <description>Start Windows at the next restart</description>
+        <message>An administrator's password is needed to start Windows at the next restart.</message>
+        <defaults>
+          <allow_any>auth_admin</allow_any>
+          <allow_inactive>auth_admin</allow_inactive>
+          <allow_active>yes</allow_active>
+        </defaults>
+        <annotate key="org.freedesktop.policykit.exec.path">/run/current-system/sw/bin/nexus-windows-once</annotate>
+      </action>
+    </policyconfig>
+  '';
   startup = pkgs.writeShellScriptBin "nexus-startup" ''
     exec ${pkgs.python3}/bin/python3 -I ${../../scripts/desktop/nexus_startup.py} "$@"
   '';
@@ -106,7 +131,7 @@ in
                                    pkgs.cliphist pkgs.wtype pkgs.wl-clipboard
                                    pkgs.networkmanagerapplet pkgs.zenity pkgs.wireguard-tools
                                    pkgs.p7zip pkgs.unar pkgs.adw-gtk3 pkgs.adwaita-qt pkgs.adwaita-qt6 pkgs.dconf
-                                   record startup permissions windows ocr resetSettings autorotate pkgs.wvkbd pkgs.libva-utils pkgs.git-credential-manager ];
+                                   record startup permissions windows windowsOnce windowsPolicy ocr resetSettings autorotate pkgs.wvkbd pkgs.libva-utils pkgs.git-credential-manager ];
 
     # The computer starts NexusOS straight away: no start-up menu (holding
     # Space while it starts shows it, for an earlier NexusOS version). Windows,

@@ -3,7 +3,7 @@
 #
 # nexusos.secureBoot.enable (off by default; turned on through Guardian from
 # Settings, About) makes keys on this computer with sbctl (/var/lib/sbctl, root
-# only) and signs systemd-boot and every kernel on the EFI partition each time
+# only) and signs systemd-boot and every kernel in the start-up menu each time
 # the start-up menu is written. The menu's editor is off, so the kernel's
 # command line cannot be changed at start-up. As with other distributions'
 # Secure Boot, the initrd is not signed; the disk's encryption protects what is
@@ -18,6 +18,9 @@ let
   cfg = config.nexusos.secureBoot;
   sbctl = pkgs.sbctl;
   esp = config.boot.loader.efi.efiSysMountPoint;
+  # Kernels are on NexusOS's own start-up partition where the EFI partition was too small for them.
+  own = config.boot.loader.systemd-boot.xbootldrMountPoint;
+  kernels = if own != null then own else esp;
   helper = ../../scripts/boot/nexus_secure_boot.py;
   env = ''
     export NEXUS_SECURE_BOOT_PREPARED=${if cfg.enable then "1" else "0"}
@@ -55,15 +58,15 @@ let
       </action>
     </policyconfig>
   '';
-  # Run after systemd-boot writes the menu: every loader and kernel on the EFI
-  # partition signed. A failure stops the switch, so a signed machine never gets
+  # Run after systemd-boot writes the menu: every loader and kernel
+  # signed. A failure stops the switch, so a signed machine never gets
   # an unsigned kernel.
   sign = ''
     (
     set -eu
     sbctl=${sbctl}/bin/sbctl
     [ -d /var/lib/sbctl/keys ] || "$sbctl" create-keys
-    for f in "${esp}"/EFI/systemd/systemd-boot*.efi "${esp}"/EFI/BOOT/BOOT*.EFI "${esp}"/EFI/nixos/*-bzImage.efi; do
+    for f in "${esp}"/EFI/systemd/systemd-boot*.efi "${esp}"/EFI/BOOT/BOOT*.EFI "${kernels}"/EFI/nixos/*-bzImage.efi; do
       # Skipped by sbctl when it is already signed with these keys.
       if [ -f "$f" ]; then "$sbctl" sign "$f"; fi
     done

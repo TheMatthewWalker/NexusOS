@@ -37,6 +37,8 @@ NexusWindow {
     property bool alongside: false
     // A partition to replace (its path), instead of the whole disk or its free space.
     property string partition: ""
+    // Reinstall the NexusOS on that partition and keep the files on it (nexus-install --keep-files).
+    property bool keep: false
     property bool encrypt: true
     property string fullName: ""
     property string login: ""
@@ -63,9 +65,11 @@ NexusWindow {
     function runProbe() { probing = true; probeError = ""; probeProc.running = true }
     function chooseDisk(path) {
         disk = path;
-        // Alongside first when it is possible: it keeps what is there.
-        alongside = choices.alongside.possible;
-        partition = "";
+        // What keeps the most is chosen first: an earlier NexusOS's files, then alongside what is there.
+        const earlier = choices.replace.partitions.find(p => p.possible && p.keep);
+        keep = !!earlier;
+        partition = earlier ? earlier.path : "";
+        alongside = !earlier && choices.alongside.possible;
     }
     // The password typed next must be the one that unlocks the disk at start-up, with the same layout.
     function setKeyboard(id) {
@@ -77,16 +81,20 @@ NexusWindow {
         if (!loginEdited) login = I.suggestLogin(text);
     }
     function summaryState() {
-        return { disk: disk, diskInfo: diskInfo, alongside: alongside, partition: partition,
+        return { disk: disk, diskInfo: diskInfo, alongside: alongside, partition: partition, keep: keep,
                  partitionInfo: choices.replace.partitions.find(p => p.path === partition) || null, systems: choices.alongside.systems,
-                 freeBytes: choices.alongside.freeBytes, encrypt: encrypt, fullName: fullName, login: login,
+                 freeBytes: choices.alongside.freeBytes, ownBoot: partition ? choices.replace.ownBoot : choices.alongside.ownBoot, encrypt: encrypt, fullName: fullName, login: login,
                  host: host, timezone: timezone, keyboard: keyboard };
     }
+    function diskReady() {
+        return disk !== "" && (partition !== "" ? choices.replace.partitions.some(p => p.path === partition && p.possible && (!keep || p.keep))
+                               : alongside ? choices.alongside.possible : choices.erase.possible);
+    }
     function canNext() {
+        if (probing) return false;
         switch (step) {
             case "welcome": return !!probe;
-            case "disk": return disk !== "" && (partition !== "" ? choices.replace.partitions.some(p => p.path === partition && p.possible)
-                                                : alongside ? choices.alongside.possible : choices.erase.possible);
+            case "disk": case "summary": return diskReady();
             case "keyboard": return keyboard !== "";
             case "you": return I.youReady({ fullName: fullName, login: login, password: password, again: again, host: host });
             case "time": return timezone !== "";
@@ -94,8 +102,8 @@ NexusWindow {
         }
     }
     function next() {
-        if (step === "summary") { startInstall(); return }
         if (!canNext()) return;
+        if (step === "summary") { startInstall(); return }
         step = I.STEPS[stepIndex + 1];
     }
     function back() { if (stepIndex > 0 && step !== "install" && step !== "done") step = I.STEPS[stepIndex - 1] }
@@ -123,8 +131,9 @@ NexusWindow {
             const found = events.find(e => e.event === "probe");
             const error = events.find(e => e.event === "error");
             if (found) {
+                const first = !win.probe;
                 win.probe = found;
-                if (found.timezone) win.timezone = found.timezone;
+                if (first && found.timezone) win.timezone = found.timezone;
                 if (found.keyboard && !win.keyboard) win.keyboard = found.keyboard;
                 const usable = found.disks.filter(d => !d.inUse);
                 if (usable.length === 1 && win.disk === "") win.chooseDisk(usable[0].path);
@@ -161,6 +170,8 @@ NexusWindow {
             if (win.progress.phase === "done") { win.step = "done"; win.password = ""; win.again = ""; return }
             if (win.progress.phase !== "failed")
                 win.progress = I.applyEvent(win.progress, { event: "error", message: I.exitProblem(code, installErr.lastLine), log: "/tmp/nexus-install.log" });
+            // What is on the disks now, for Try again and the Disk step (an attempt may have changed it).
+            win.runProbe();
         }
     }
 
@@ -221,7 +232,7 @@ NexusWindow {
                 Text {
                     width: parent.width; wrapMode: Text.Wrap; color: win.theme.inkSecondary; font.pixelSize: 15; lineHeight: 1.3
                     text: "This puts NexusOS on this computer's disk. You choose the disk next: NexusOS can use a whole disk, " +
-                          "or go alongside Windows in free space you have made in Windows. Nothing changes until you press Install on the summary.\n\n" +
+                          "take the place of one partition, or go alongside Windows in free space you have made in Windows. Nothing changes until you press Install on the summary.\n\n" +
                           "No internet connection is needed: everything is on the USB stick."
                 }
                 Text {
@@ -274,15 +285,16 @@ NexusWindow {
             spacing: 10
             Button {
                 visible: win.step === "install" && win.progress.phase === "failed"
+                enabled: !win.probing
                 theme: win.theme; primary: true; label: "Try again"
                 onClicked: win.startInstall()
             }
             Button {
                 visible: win.step !== "install" && win.step !== "done"
-                enabled: win.step === "summary" || win.canNext()
+                enabled: win.canNext()
                 theme: win.theme; primary: true
-                danger: win.step === "summary" && (!win.alongside || win.partition !== "")
-                label: win.step === "summary" ? (win.partition ? "Replace and install" : win.alongside ? "Install" : "Erase and install") : "Next"
+                danger: win.step === "summary" && !win.keep && (!win.alongside || win.partition !== "")
+                label: win.step === "summary" ? (win.keep ? "Reinstall" : win.partition ? "Replace and install" : win.alongside ? "Install" : "Erase and install") : "Next"
                 onClicked: win.next()
             }
             Button {

@@ -190,7 +190,10 @@ def remove(name, runner=run):
 
 def start_all(runner=run):
     for d in listing():
-        (home() / d["name"]).mkdir(exist_ok=True)
+        try:
+            (home() / d["name"]).mkdir(exist_ok=True)
+        except OSError:      # what is left of a mount that died: the others still start, and this one says why
+            pass
         runner(["systemctl", "--user", "start", "--no-block", UNIT.format(d["name"])])
     return {"message": "Started."}
 

@@ -18,6 +18,8 @@ test("the status line says what to do", () => {
   assert.equal(B.statusLine({ setUp: true, drivePresent: true, lastBackup: last }, now), "Last backup today at 09:05.");
   assert.match(B.statusLine({ setUp: true, drivePresent: false, driveName: "USB", lastBackup: last }, now), /Plug in USB/);
   assert.match(B.statusLine({ setUp: true, state: "failed", message: "drive full" }, now), /did not finish: drive full/);
+  assert.match(B.statusLine({ setUp: true, drivePresent: true, lastBackup: last, lastCheck: last - 5 * 86400 }, now), /at 09:05\. Checked 5 days ago\.$/);
+  assert.match(B.statusLine({ setUp: true, drivePresent: true, lastBackup: last, damaged: true }, now), /found damage .* use another drive/);
   assert.equal(B.overdue({ setUp: true, lastBackup: last }, now), false);
   assert.equal(B.overdue({ setUp: true }, now), true);
   assert.equal(B.overdue({ setUp: false }, now), false);

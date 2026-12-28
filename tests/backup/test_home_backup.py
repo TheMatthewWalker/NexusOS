@@ -60,6 +60,42 @@ class Home(unittest.TestCase):
         self.assertFalse(B.PASSWORD.exists())
         self.assertFalse(B.SETTINGS.exists())
 
+    def test_a_wrong_password_for_another_drive_keeps_the_backups_already_set_up(self):
+        B.save(B.PASSWORD, "the password in use")
+        with self.assertRaises(B.BackupError):
+            B.setup(self.media / "USB DRIVE", "a different password", lambda c, e=None: (1, "", "Fatal: no\n"))
+        self.assertEqual(B.PASSWORD.read_text(), "the password in use")
+
+    def test_a_lock_left_by_an_unplugged_drive_is_cleared_first(self):
+        B.save(B.SETTINGS, {"dest": str(self.media / "USB DRIVE"), "repository": "r"})
+        B.save(B.PASSWORD, "a long enough password")
+        ran = []
+        def runner(command, env=None):
+            ran.append(command[3])
+            return 0, "[]" if command[3] == "snapshots" else "", ""
+        B.backup(runner)
+        self.assertEqual(ran, ["unlock", "backup", "forget", "check"])
+        del ran[:]
+        B.snapshots(runner)
+        self.assertEqual(ran, ["unlock", "snapshots"])
+
+    def test_a_backup_is_checked_monthly_and_damage_is_said(self):
+        B.save(B.SETTINGS, {"dest": str(self.media / "USB DRIVE"), "repository": "r"})
+        B.save(B.PASSWORD, "a long enough password")
+        ran, broken = [], []
+        def runner(command, env=None):
+            ran.append(command[3])
+            return (1 if command[3] == "check" and broken else 0), "", ""
+        day = 24 * 3600
+        B.backup(runner, lambda: 100 * day)
+        B.backup(runner, lambda: 101 * day)
+        self.assertEqual(ran.count("check"), 1)
+        broken.append(True)
+        with self.assertRaisesRegex(B.BackupError, "found damage"):
+            B.backup(runner, lambda: 131 * day)
+        self.assertTrue(B.status()["damaged"])
+        self.assertEqual(B.status()["lastBackup"], 131 * day)       # the backup itself was made
+
     def test_the_automatic_backup_runs_once_a_day_when_the_drive_is_there(self):
         day = 24 * 3600
         self.assertTrue(B.due({}, True, True, 10 * day))

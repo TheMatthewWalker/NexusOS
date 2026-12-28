@@ -51,6 +51,24 @@ class Storage(unittest.TestCase):
         self.assertTrue((S.CACHE / "nexusos" / "model.part").exists())
         self.assertTrue((self.home / "Documents" / "big").exists())
 
+    def test_read_only_folders_go_too(self):
+        # Go's module cache is read-only, folders and all. (Root would not notice, so check the mode it is given.)
+        deep = S.CACHE / "go-mod" / "pkg"
+        deep.mkdir(parents=True)
+        (deep / "f").write_bytes(b"g" * 20_000)
+        deep.chmod(0o500)
+        self.assertGreater(S.clear_cache()["freedBytes"], 20_000)
+        self.assertFalse((S.CACHE / "go-mod").exists())
+
+    def test_folders_with_the_languages_own_names(self):
+        dirs = self.home / "user-dirs.dirs"
+        dirs.write_text('# comment\nXDG_DOCUMENTS_DIR="$HOME/Dokumente"\nXDG_MUSIC_DIR="$HOME/"\nXDG_VIDEOS_DIR="/data/Videos"\n')
+        self.assertEqual(S.user_folder("DOCUMENTS", "Documents", dirs), self.home / "Dokumente")
+        self.assertEqual(S.user_folder("VIDEOS", "Videos", dirs), Path("/data/Videos"))
+        self.assertEqual(S.user_folder("MUSIC", "Music", dirs), self.home / "Music")        # turned off
+        self.assertEqual(S.user_folder("PICTURES", "Pictures", dirs), self.home / "Pictures")
+        self.assertEqual(S.user_folder("PICTURES", "Pictures", self.home / "none"), self.home / "Pictures")
+
     def test_old_system_versions_go_but_the_last_three_stay(self):
         profiles = self.tmp / "profiles"
         profiles.mkdir()

@@ -28,11 +28,27 @@ jobs:
         uses: DeterminateSystems/determinate-nix-action@v3
       - name: Graphics detection (recorded lspci output)
         run: python3 -m unittest discover -s tests/installer -v
+      - name: Partitioning a Windows-like disk (a real partition table on a loop device)
+        run: |
+          sudo apt-get install -y --no-install-recommends parted dosfstools jq
+          sudo NEXUS_DISK_TESTS=1 python3 -m unittest tests/installer/test_on_disk.py -v
       - name: Installer script passes shellcheck
         run: nix build .#nexus-install --no-update-lock-file --print-build-logs
       - name: The image evaluates
         run: nix eval --no-update-lock-file .#packages.x86_64-linux.iso.drvPath
       - name: The image can join Wi-Fi (NetworkManager has wpa_supplicant)
         run: test "$(nix eval --no-update-lock-file .#nixosConfigurations.installer.config.networking.wireless.enable)" = true
-      - name: Install to a blank UEFI disk, then boot it (VM)
+      - name: Install to a blank UEFI disk, reinstall keeping files, then boot it (VM)
         run: nix build .#checks.x86_64-linux.nexus-installer --no-update-lock-file --print-build-logs
+  partition:
+    name: Install to one partition beside Windows, and reinstall (VM)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Free runner disk for VM images
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+      - uses: actions/checkout@v4
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+      - name: Replace a partition on a Windows-like disk, then boot it (VM)
+        run: nix build .#checks.x86_64-linux.nexus-installer-partition --no-update-lock-file --print-build-logs

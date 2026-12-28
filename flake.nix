@@ -153,7 +153,15 @@
         try-apps = ./nix/modules/try-apps.nix;
       };
 
-      checks.${system} = {
+      checks.${system} = let
+        installerTest = {
+          inherit pkgs referenceInitrdInputs nexusRelease;
+          nexusSource = self;
+          nixpkgsSource = nixpkgs.outPath;
+          referenceSystem = self.nixosConfigurations.nexus-reference.config.system.build.toplevel;
+          nexusInstall = self.packages.${system}.nexus-install;
+        };
+      in {
         nexus-guardian = self.packages.${system}.nexus-guardian;
         guardian-broker = import ./nix/tests/guardian-broker.nix {
           inherit pkgs;
@@ -250,13 +258,8 @@
           inherit pkgs;
           desktopModule = self.nixosModules.desktop;
         };
-        nexus-installer = import ./nix/tests/nexus-installer.nix {
-          inherit pkgs referenceInitrdInputs nexusRelease;
-          nexusSource = self;
-          nixpkgsSource = nixpkgs.outPath;
-          referenceSystem = self.nixosConfigurations.nexus-reference.config.system.build.toplevel;
-          nexusInstall = self.packages.${system}.nexus-install;
-        };
+        nexus-installer = import ./nix/tests/nexus-installer.nix installerTest;
+        nexus-installer-partition = import ./nix/tests/nexus-installer.nix (installerTest // { onPartition = true; });
         guardian-trial-boot = import ./nix/tests/guardian-trial-boot.nix {
           inherit pkgs;
           guardianModule = self.nixosModules.guardian;

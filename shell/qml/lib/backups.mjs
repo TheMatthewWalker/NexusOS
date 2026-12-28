@@ -41,8 +41,10 @@ export function statusLine(s, now) {
   if (s.state === "running") return "Backing up now…";
   const last = s.lastBackup ? "Last backup " + whenLabel(new Date(s.lastBackup * 1000), now) + "." : "No backup yet.";
   if (s.state === "failed") return "The last backup did not finish: " + (s.message || "it stopped") + " " + last;
+  if (s.damaged) return "The monthly check found damage in the backup on the drive. The drive may be failing: use another drive for backups. " + last;
   const where = s.drivePresent ? "" : " Plug in " + (s.driveName || "the backup drive") + " to back up; it then happens by itself.";
-  return last + (s.unreadable ? " Some files could not be read." : "") + where;
+  const checked = s.lastCheck ? " Checked " + whenLabel(new Date(s.lastCheck * 1000), now) + "." : "";
+  return last + checked + (s.unreadable ? " Some files could not be read." : "") + where;
 }
 
 // Whether backups are overdue (more than 3 days, or never).

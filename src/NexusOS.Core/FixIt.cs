@@ -195,7 +195,7 @@ public static class HealthTemplates
     private static readonly Regex Word = Exact(@"[a-z][a-z -]{0,30}");
     private static readonly Regex Unit = Exact(@"[A-Za-z0-9][A-Za-z0-9@_.:\-]{0,120}\.(service|socket|timer|target|mount|scope|path)");
     private static readonly Regex Blocks = Exact("[0-9]{1,15}");
-    private static readonly string[] Mounts = ["/", "/home", "/nix", "/nix/store", "/var", "/boot"];
+    private static readonly string[] Mounts = ["/", "/home", "/nix", "/nix/store", "/var", "/boot", "/efi"];
 
     private static Regex Exact(string pattern) =>
         new("^(?:" + pattern + ")$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);

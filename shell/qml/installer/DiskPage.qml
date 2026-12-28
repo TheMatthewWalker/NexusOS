@@ -38,6 +38,20 @@ Column {
 
     Item { width: 1; height: 8; visible: page.app.disk !== "" }
     Text { visible: page.app.disk !== ""; text: "What to do with it"; color: page.theme.ink; font.pixelSize: 16; font.weight: 600 }
+    // An earlier NexusOS: a fresh system, with the files on it kept.
+    Repeater {
+        model: page.app.disk !== "" ? page.app.choices.replace.partitions.filter(p => p.possible && p.keep) : []
+        delegate: Card {
+            required property var modelData
+            width: page.width
+            theme: page.theme
+            title: "Reinstall NexusOS and keep your files"
+            detail: "NexusOS on " + modelData.path + " (" + I.sizeLabel(modelData.size) + ") is replaced with a fresh one. Your files, accounts, apps from Flathub and saved Wi-Fi networks stay; system settings start fresh."
+            note: "Back up first if you can: the files are not copied anywhere else."
+            selected: page.app.partition === modelData.path && page.app.keep
+            onChosen: { page.app.alongside = false; page.app.partition = modelData.path; page.app.keep = true }
+        }
+    }
     Card {
         visible: page.app.disk !== ""
         theme: page.theme
@@ -48,7 +62,7 @@ Column {
         note: (page.app.choices.alongside.warnings || []).join("\n")
         enabled: page.app.choices.alongside.possible
         selected: page.app.alongside && page.app.partition === ""
-        onChosen: { page.app.alongside = true; page.app.partition = "" }
+        onChosen: { page.app.keep = false; page.app.alongside = true; page.app.partition = "" }
     }
     Card {
         visible: page.app.disk !== ""
@@ -59,14 +73,15 @@ Column {
             ? "Choose one partition below: only it is deleted, and NexusOS goes in its place. The rest of the disk is not changed."
             : (page.app.choices.replace.reason || "No partition on this disk can be replaced.")
         enabled: page.app.choices.replace.possible
-        selected: page.app.partition !== ""
+        selected: page.app.partition !== "" && !page.app.keep
         onChosen: {
             const first = page.app.choices.replace.partitions.find(p => p.possible);
-            if (first) { page.app.alongside = false; page.app.partition = first.path }
+            if (first) { page.app.keep = false; page.app.alongside = false; page.app.partition = first.path }
         }
     }
     Repeater {
-        model: page.app.disk !== "" && page.app.choices.replace.possible ? page.app.choices.replace.partitions : []
+        // Listed even when none can be replaced: each says why.
+        model: page.app.disk !== "" ? page.app.choices.replace.partitions : []
         delegate: Card {
             required property var modelData
             x: 28; width: page.width - 28
@@ -75,8 +90,8 @@ Column {
             title: modelData.path + ": " + I.partitionTitle(modelData)
             detail: modelData.possible ? (modelData.warning || "") : modelData.reason
             enabled: modelData.possible
-            selected: page.app.partition === modelData.path
-            onChosen: { page.app.alongside = false; page.app.partition = modelData.path }
+            selected: page.app.partition === modelData.path && !page.app.keep
+            onChosen: { page.app.keep = false; page.app.alongside = false; page.app.partition = modelData.path }
         }
     }
     Card {
@@ -89,6 +104,6 @@ Column {
             : page.app.choices.erase.reason
         enabled: page.app.choices.erase.possible
         selected: !page.app.alongside && page.app.partition === "" && page.app.choices.erase.possible
-        onChosen: { page.app.alongside = false; page.app.partition = "" }
+        onChosen: { page.app.keep = false; page.app.alongside = false; page.app.partition = "" }
     }
 }

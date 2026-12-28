@@ -67,7 +67,7 @@ FILES = ("home", "host", "host-os", "host-etc")
 def state(ctx, portal):
     files = [f.split(":")[0] for f in ctx.get("filesystems", [])]
     return {"network": "network" in ctx.get("shared", []),
-            "files": any(f in FILES or f.startswith("~") or f.startswith("/home") for f in files),
+            "files": any(whole_home(f) for f in files),
             "devices": "all" in ctx.get("devices", []),
             "camera": portal.get(("devices", "camera"), "yes") != "no",
             "location": portal.get(("location", "location"), "EXACT").upper() != "NONE",
@@ -100,10 +100,19 @@ def show(app, runner=run):
                                          "asked": wants[k] if k in ("network", "files", "devices") else True} for k in KINDS]}
 
 
+FOLDERS = ("xdg-download", "xdg-documents")
+
+
+def whole_home(f):
+    """Is it what the Files switch is about: your home folder, a folder in it by name, or all files?"""
+    return f in FILES or f.startswith("~") or f.startswith("/home")
+
+
 def files_asked(app, runner):
+    """The files the app's makers asked for, that Files switches: (off and on give exactly these back)."""
     meta = runner(["flatpak", "info", "--show-metadata", app])
-    asked = [f for f in parse_context(meta.stdout).get("filesystems", []) if f.split(":")[0] in FILES or f.startswith("~")]
-    return asked or ["home"]
+    return [f for f in parse_context(meta.stdout).get("filesystems", []) if not f.startswith("!")
+            and (whole_home(f.split(":")[0]) or f.split(":")[0] in FOLDERS)]
 
 
 def set_permission(app, kind, on, runner=run):
@@ -116,10 +125,14 @@ def set_permission(app, kind, on, runner=run):
     elif kind == "devices":
         cmd = ["flatpak", "override", "--user", ("--device" if on else "--nodevice") + "=all", app]
     elif kind == "files":
+        asked = files_asked(app, runner)
         if on:
-            cmd = ["flatpak", "override", "--user"] + ["--filesystem=" + f for f in files_asked(app, runner)] + [app]
+            give = asked if any(whole_home(f.split(":")[0]) for f in asked) else ["home"] + asked
+            cmd = ["flatpak", "override", "--user"] + ["--filesystem=" + f for f in give] + [app]
         else:
-            cmd = ["flatpak", "override", "--user"] + ["--nofilesystem=" + f for f in FILES + ("xdg-download", "xdg-documents")] + [app]
+            named = [f.split(":")[0] for f in asked]
+            take = FILES + FOLDERS + tuple(f for f in dict.fromkeys(named) if f not in FILES + FOLDERS)
+            cmd = ["flatpak", "override", "--user"] + ["--nofilesystem=" + f for f in take] + [app]
     elif kind == "location":
         # The location portal keeps an accuracy: EXACT, or NONE for never.
         cmd = ["flatpak", "permission-set", "location", "location", app, "EXACT" if on else "NONE"]

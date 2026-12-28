@@ -12,6 +12,7 @@
 """
 import json
 import os
+import re
 import time
 from pathlib import Path
 import shutil
@@ -24,9 +25,24 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache"))
 TRASH = DATA / "Trash"
 PROFILES = Path("/nix/var/nix/profiles")
 KEEP_CACHE = {"nexusos"}        # Nexus's own (models being downloaded): not "cache" to the person
+
+
+def user_folder(key, name, dirs=None):
+    """Documents and the rest have the language's own names (xdg-user-dirs: Dokumente), kept in user-dirs.dirs."""
+    dirs = dirs or Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "user-dirs.dirs"
+    try:
+        m = re.search(rf'^XDG_{key}_DIR="(.*)"$', dirs.read_text(errors="replace"), re.M)
+    except OSError:
+        m = None
+    path = Path(m.group(1).replace("$HOME", str(HOME), 1)) if m else HOME / name
+    # One that was turned off points at the home folder itself.
+    return path if path.is_absolute() and path != HOME else HOME / name
+
+
 FOLDERS = [
-    ("Documents", HOME / "Documents"), ("Downloads", HOME / "Downloads"), ("Pictures", HOME / "Pictures"),
-    ("Videos", HOME / "Videos"), ("Music", HOME / "Music"), ("Desktop", HOME / "Desktop"),
+    ("Documents", user_folder("DOCUMENTS", "Documents")), ("Downloads", user_folder("DOWNLOAD", "Downloads")),
+    ("Pictures", user_folder("PICTURES", "Pictures")), ("Videos", user_folder("VIDEOS", "Videos")),
+    ("Music", user_folder("MUSIC", "Music")), ("Desktop", user_folder("DESKTOP", "Desktop")),
     ("Apps from Flathub", DATA / "flatpak"), ("Trash", TRASH), ("Caches", CACHE),
     ("Local AI models", DATA / "nexusos"),
 ]
@@ -79,23 +95,24 @@ def report(runner=run):
     return {"volumes": volumes, "kinds": [k for k in kinds if k["bytes"] > 0], "systemVersions": len(generations())}
 
 
+def used(entry):
+    """The space a file or folder takes, counting what can be read (a folder that cannot must not stop its removal)."""
+    total = 0
+    if entry.is_symlink() or not entry.is_dir():
+        return entry.lstat().st_blocks * 512
+    for root, _, names in os.walk(entry):
+        for n in names:
+            try:
+                total += os.lstat(os.path.join(root, n)).st_blocks * 512
+            except OSError:
+                pass
+    return total
+
+
 def empty_dir(path, keep=()):
-    freed = 0
     if not Path(path).is_dir():
         return 0
-    for entry in Path(path).iterdir():
-        if entry.name in keep:
-            continue
-        try:
-            if entry.is_dir() and not entry.is_symlink():
-                freed += sum(f.stat().st_blocks * 512 for f in entry.rglob("*") if f.is_file() and not f.is_symlink())
-                shutil.rmtree(entry, ignore_errors=True)
-            else:
-                freed += entry.lstat().st_blocks * 512
-                entry.unlink()
-        except OSError:
-            continue
-    return freed
+    return sum(remove(entry) for entry in Path(path).iterdir() if entry.name not in keep)
 
 
 def empty_trash():
@@ -107,13 +124,20 @@ TIDY_DAYS = 30
 
 
 def remove(entry):
-    """Delete a file or folder, returning the space it used."""
+    """Delete a file or folder, returning the space it freed."""
     try:
+        freed = used(entry)
         if entry.is_dir() and not entry.is_symlink():
-            freed = sum(f.stat().st_blocks * 512 for f in entry.rglob("*") if f.is_file() and not f.is_symlink())
+            # Read-only folders inside (Go's module cache, for one) are the person's too: open them, then delete.
+            for root, folders, _ in os.walk(entry):
+                for d in [root] + [os.path.join(root, f) for f in folders]:
+                    try:
+                        if not os.path.islink(d):
+                            os.chmod(d, 0o700)
+                    except OSError:
+                        pass
             shutil.rmtree(entry, ignore_errors=True)
-            return freed
-        freed = entry.lstat().st_blocks * 512
+            return max(0, freed - used(entry)) if entry.exists() else freed
         entry.unlink()
         return freed
     except OSError:
@@ -148,6 +172,8 @@ def tidy_trash(days=TIDY_DAYS, now=None, trash=None):
             if "/" in name or name in ("", ".", ".."):
                 continue
             freed += remove(target) if target.exists() or target.is_symlink() else 0
+            if target.exists():        # it could not be deleted: it stays in the trash, with its record
+                continue
             freed += remove(info)
             count += 1
     return {"message": f"{count} item{'s' if count != 1 else ''} older than {days} days removed from the trash.",

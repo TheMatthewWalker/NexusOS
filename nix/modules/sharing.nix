@@ -8,7 +8,7 @@
 { config, lib, pkgs, ... }:
 let
   share = pkgs.writeShellScriptBin "nexus-share" ''
-    export PATH=${lib.makeBinPath [ config.services.samba.package ]}:$PATH
+    export PATH=${lib.makeBinPath [ config.services.samba.package pkgs.acl ]}:$PATH
     exec ${pkgs.python3}/bin/python3 -I ${../../scripts/desktop/nexus_share.py} "$@"
   '';
 in

@@ -18,13 +18,13 @@ DISKS = ROOT / "tests/installer/disks"
 GiB = 1073741824
 
 
-def replace(case, disk="/dev/nvme0n1", holds="", lsblk=None):
+def replace(case, disk="/dev/nvme0n1", holds="", lsblk=None, more=""):
     script = ("set -euo pipefail\nfail() { echo \"$*\" >&2; exit 1; }\n" + PLAN +
               'sfdisk() { [ -f "$REC/sfdisk.json" ] || return 1; cat "$REC/sfdisk.json"; }\n'
-              'lsblk() { cat "$REC/lsblk.json"; }\n'
+              'lsblk() { cat "$REC/lsblk.json"; }\nesp_ours_bytes() { echo "${OURS:-0}"; }\n'
               'esp_free_bytes() { cat "$REC/esp_free"; }\n'
               'holds_windows() { local a; a="$(tr " " "\\n" <<<"$HOLDS" | awk -F= -v p="$1" \'$1 == p { print $2 }\')"; echo "${a:-unknown}"; }\n'
-              + (f"lsblk() {{ echo '{json.dumps(lsblk)}'; }}\n" if lsblk else "") +
+              + (f"lsblk() {{ echo '{json.dumps(lsblk)}'; }}\n" if lsblk else "") + more +
               f"plan_partitions {disk}\n")
     out = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
                          env={**os.environ, "REC": str(DISKS / case), "HOLDS": holds})
@@ -64,6 +64,17 @@ class ReplaceAPartition(unittest.TestCase):
         p4 = plan["by"]["/dev/nvme0n1p4"]
         self.assertTrue(p4["possible"], p4["reason"])
         self.assertEqual(p4["what"], "NexusOS, from an earlier install")
+        self.assertTrue(p4["keep"])                       # and reinstalled with its files kept
+        self.assertFalse(plan["by"]["/dev/nvme0n1p3"]["keep"])
+
+    def test_the_old_kernels_count_as_free_when_that_nexusos_is_replaced(self):
+        more = "esp_free_bytes() { echo $((50 * 1048576)); }\n"
+        plan = replace("earlier-nexusos", more=more)
+        self.assertTrue(plan["ownBoot"])
+        self.assertFalse(plan["by"]["/dev/nvme0n1p4"]["keep"])          # keeping files never shrinks the partition
+        plan = replace("earlier-nexusos", more=more + "esp_ours_bytes() { echo $((300 * 1048576)); }\n")
+        self.assertFalse(plan["ownBoot"])
+        self.assertTrue(plan["by"]["/dev/nvme0n1p4"]["keep"])
 
     def test_a_linux_disk_offers_its_big_partitions_but_not_swap_or_what_is_mounted(self):
         plan = replace("linux-data", "/dev/sdb")

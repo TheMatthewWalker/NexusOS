@@ -9,9 +9,12 @@
 # partition, a data partition, and one to give NexusOS): NexusOS replaces that
 # one partition, with its kernels on a start-up partition of its own, and
 # everything else on the disk must come out unchanged.
+#
+# Both then reinstall over that NexusOS with --keep-files, and boot the result.
 { pkgs, onPartition ? false, nexusSource, nixpkgsSource, referenceSystem, nexusInstall, referenceInitrdInputs ? [ ], nexusRelease ? null }:
 let
   target = if onPartition then "--partition /dev/vda4" else "--disk /dev/vda";
+  root = if onPartition then "/dev/vda4" else "/dev/vda2";
   esp = if onPartition then "/efi" else "/boot";
   common = {
     # The smallest partition the installer accepts is 32 GB (docs/INSTALL.md);
@@ -161,11 +164,31 @@ pkgs.testers.runNixOSTest {
       boot.kernelParams = [ "console=ttyS0,115200" "plymouth.enable=0" ];
     }
     EOF""")
-        installer.succeed(
-            "nexus-install ${target} --user alice --full-name 'Alice Test'"
-            " --password-file /tmp/pw --hostname nexus-test --timezone Europe/London --keyboard gb"
-            " --extra-module /tmp/test.nix --model nexus-test:tiny --yes >&2",
-            timeout=7200)
+        options = (" --user alice --full-name 'Alice Test' --hostname nexus-test --timezone Europe/London --keyboard gb"
+                   " --extra-module /tmp/test.nix --model nexus-test:tiny --yes")
+        installer.succeed("nexus-install ${target} --password-file /tmp/pw" + options + " >&2", timeout=7200)
+
+    with subtest("NexusOS is reinstalled over it, and the files and accounts stay"):
+        installer.succeed("nixos-enter --root /mnt -c 'useradd -m bob && echo bob:bobs-password | chpasswd' >&2")
+        installer.succeed("echo dear > /mnt/home/alice/letter; echo b > /mnt/home/bob/note")
+        installer.succeed("mkdir -p /mnt/etc/NetworkManager/system-connections; echo '[connection]' > /mnt/etc/NetworkManager/system-connections/Test.nmconnection")
+        installer.succeed("grep '^bob:' /mnt/etc/shadow > /tmp/bob; echo broken > /mnt/etc/nixos/broken; umount -R /mnt; cryptsetup close nexusos-root")
+        luks = installer.succeed("cryptsetup luksUUID ${root}")
+        assert '"keep":true' in installer.succeed("nexus-install --probe-json")
+        installer.succeed("echo 'not-the-password' > /tmp/wrong")
+        out = installer.fail("nexus-install --partition ${root} --keep-files --password-file /tmp/wrong" + options + " 2>&1")
+        assert "does not unlock this NexusOS" in out, out
+        out = installer.fail("nexus-install --partition ${root} --keep-files --password-file /tmp/pw" + options.replace("alice", "bob") + " 2>&1")
+        assert "Use alice as the login name" in out, out
+        # An attempt that stops half-way: the files are there, and trying again works.
+        out = installer.fail("nexus-install --partition ${root} --keep-files --password-file /tmp/pw"
+                             + options.replace("/tmp/test.nix", "/tmp/broken.nix") + " 2>&1", timeout=1800)
+        assert "Your files are still on ${root}" in out, out
+        installer.succeed("grep -qx dear /mnt/home/alice/letter")
+        installer.succeed("nexus-install --partition ${root} --keep-files --password-file /tmp/pw" + options + " >&2", timeout=7200)
+        assert installer.succeed("cryptsetup luksUUID ${root}") == luks
+        installer.succeed("test ! -e /mnt/etc/nixos/broken && test -e /mnt/var/old-nexusos/etc/nixos/broken && test ! -e /mnt/.nexus-reinstall")
+        installer.succeed("grep '^bob:' /mnt/etc/shadow | diff - /tmp/bob")
         installer.succeed("test -f /mnt/etc/nixos/flake.lock && test -f /mnt/etc/nixos/nexusos/flake.nix")
         installer.succeed("grep -q 'nexusos.user = \"alice\"' /mnt/etc/nixos/local.nix")
         # A UK keyboard, everywhere: it also types the password at start-up (the
@@ -226,6 +249,11 @@ pkgs.testers.runNixOSTest {
     with subtest("alice exists, with her password set and sudo through wheel"):
         target.succeed("id alice | grep -q wheel")
         target.succeed("grep -q '^alice:\\$' /etc/shadow")
+        # What was there before the reinstall, still theirs.
+        target.succeed("test \"$(su - alice -c 'cat ~/letter')\" = dear")
+        target.succeed("test \"$(su - bob -c 'cat ~/note')\" = b")
+        target.succeed("test \"$(stat -c %U /home/alice /home/bob | paste -sd' ')\" = 'alice bob'")
+        target.succeed("test -e /etc/NetworkManager/system-connections/Test.nmconnection")
 
     with subtest("the desktop, Core and local inference are installed"):
         target.wait_for_unit("greetd.service")

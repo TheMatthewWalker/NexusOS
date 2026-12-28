@@ -106,8 +106,9 @@ export function installArgs(s) {
   if (s.keyboard) args.push("--keyboard", s.keyboard);
   if (s.fullName) args.push("--full-name", s.fullName);
   if (s.partition) args.push("--partition", s.partition);
-  else if (s.alongside) args.push("--alongside");
-  if (!s.encrypt) args.push("--no-encrypt");
+  if (s.partition && s.keep) args.push("--keep-files");
+  if (!s.partition && s.alongside) args.push("--alongside");
+  if (!s.encrypt && !s.keep) args.push("--no-encrypt");
   return args;
 }
 
@@ -153,7 +154,10 @@ export function summaryRows(s, probe) {
   const d = s.diskInfo || { path: s.disk, size: 0 };
   const hw = (probe && probe.hardware) || {};
   const part = s.partition ? (s.partitionInfo || { path: s.partition, size: 0, what: "" }) : null;
-  const disk = part
+  const disk = part && s.keep
+    ? "Reinstall NexusOS on " + part.path + ", on " + diskTitle(d) + ": your files, accounts and saved networks stay; the system and its settings are replaced. " +
+      "The rest of the disk is not changed."
+    : part
     ? "Replace " + part.path + " (" + partitionTitle(part) + ") on " + diskTitle(d) + ": everything on that partition is deleted; " +
       "the rest of the disk is not changed, and its start-up menu is shared."
     : s.alongside
@@ -161,10 +165,10 @@ export function summaryRows(s, probe) {
       " of free space. Nothing else is erased; the start-up menu lists Windows too."
     : "Erase " + diskTitle(d) + ": everything on it is deleted.";
   // The disk's start-up partition is too small for NexusOS's kernels (Windows makes it 100 MB).
-  const own = (s.partition || s.alongside) && s.ownBoot ? " 1 GB of that space is NexusOS's own start-up partition." : "";
+  const own = !s.keep && (s.partition || s.alongside) && s.ownBoot ? " 1 GB of that space is NexusOS's own start-up partition." : "";
   return [
-    { label: "Disk", value: disk + own, danger: !s.alongside || !!s.partition },
-    { label: "Encryption", value: s.encrypt ? "On: your password unlocks the disk when the computer starts" : "Off: anyone with the disk can read it" },
+    { label: "Disk", value: disk + own, danger: !s.keep && (!s.alongside || !!s.partition) },
+    { label: "Encryption", value: s.keep ? "Stays as it is on this disk" : s.encrypt ? "On: your password unlocks the disk when the computer starts" : "Off: anyone with the disk can read it" },
     { label: "You", value: (s.fullName ? s.fullName + " (" + s.login + ")" : s.login) },
     { label: "Computer", value: s.host },
     { label: "Time zone", value: zoneLabel(s.timezone) },

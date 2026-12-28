@@ -59,6 +59,7 @@ class OnDisk(unittest.TestCase):
         self.disk = self.run_ok("losetup", "-fP", "--show", str(image)).strip()
 
     def tearDown(self):
+        subprocess.run(["umount", str(self.tmp / "mnt")], capture_output=True)
         subprocess.run(["losetup", "-d", self.disk], capture_output=True)
         shutil.rmtree(self.tmp)
 
@@ -81,7 +82,7 @@ class OnDisk(unittest.TestCase):
     def table(self):
         return json.loads(self.run_ok("sfdisk", "-J", self.disk))["partitiontable"]["partitions"]
 
-    def install(self, free_mib, alongside=False, partition="", then=""):
+    def install(self, free_mib, alongside=False, partition="", then="", keep=False):
         """Plan and partition, as nexus-install does; free_mib is the EFI partition's free space."""
         plan = 'plan_alongside "$disk"\n[ "$plan_ok" -eq 1 ] || fail "$plan_reason"\n' if alongside else (
             'plan="$(plan_partitions "$disk")"\n'
@@ -89,14 +90,36 @@ class OnDisk(unittest.TestCase):
             'part_esp="$(jq -r .esp <<<"$plan")"\n'
             'plan_boot "$(sfdisk -J "$disk" | jq -r \'.partitiontable.partitions[] | [.node, (.type | ascii_downcase), (.name // "")] | @tsv\')"'
             ' "$part_esp" "$(esp_free_bytes "$part_esp")"\n')
-        script = (f'set -euo pipefail\ndisk={self.disk} partition="{partition}" alongside={int(alongside)} json=0 reported=0 log="" last_cmd=""\n'
+        script = (f'set -euo pipefail\ndisk={self.disk} partition="{partition}" keep={int(keep)} keep_started=0 encrypt=0 user=ada password=x part_ours=0 alongside={int(alongside)} json=0 reported=0 log="" last_cmd=""\n'
                   'emit() { :; }\nlog_tail() { echo "[]"; }\nfail() { echo "$*" >&2; exit 1; }\n' + PROGRESS + PLAN +
                   f"esp_free_bytes() {{ echo $(({free_mib} * 1048576)); }}\n"
                   # No udev in a test container (lsblk asks it for file systems, so blkid answers
                   # instead), and /mnt is the test machine's own.
-                  + LSBLK + "udevadm() { :; }\numount() { :; }\ncryptsetup() { :; }\n" + plan + PARTITIONING +
+                  + LSBLK + "udevadm() { :; }\numount() { :; }\ncryptsetup() { :; }\n" + plan + PARTITIONING.replace("/mnt", str(self.tmp / "mnt")) +
                   'echo "root=$root_part boot=$boot_part own=$own_boot_part"\n' + then)
         return subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=120)
+
+    def test_reinstalling_keeps_the_files_and_formats_nothing(self):
+        self.windows(1024, 40960)
+        self.assertEqual(self.install(70, partition=self.disk + "p4").returncode, 0)
+        root, mnt = self.disk + "p4", self.tmp / "mnt"
+        mnt.mkdir()
+        self.run_ok("mkfs.ext4", "-q", "-F", "-L", "nexusos", root)
+        self.run_ok("mount", root, str(mnt))
+        self.addCleanup(subprocess.run, ["umount", str(mnt)], capture_output=True)
+        for path, text in (("home/ada/letter", "dear"), ("nix/store/old", "x"), ("etc/passwd", "ada:x:1000:"), ("var/lib/nixos/uid-map", "{}")):
+            (mnt / path).parent.mkdir(parents=True, exist_ok=True)
+            (mnt / path).write_text(text)
+        self.run_ok("umount", str(mnt))
+        before, uuid = self.table(), self.run_ok("blkid", "-p", "-o", "value", "-s", "UUID", root)
+        r = self.install(70, partition=root, keep=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.table(), before)
+        self.assertEqual(self.run_ok("blkid", "-p", "-o", "value", "-s", "UUID", root), uuid)     # the same file system
+        self.assertEqual((mnt / "home/ada/letter").read_text(), "dear")
+        self.assertEqual((mnt / "etc/passwd").read_text(), "ada:x:1000:")
+        self.assertFalse((mnt / "nix").exists())
+        self.assertIn(f"own={self.disk}p5", r.stdout)
 
     def label(self, node):
         return self.run_ok("blkid", "-p", "-o", "value", "-s", "LABEL", node).strip()

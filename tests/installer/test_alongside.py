@@ -33,7 +33,7 @@ def plan(case, disk="/dev/nvme0n1", esp_free=None, more=""):
               # The recordings stand in for the real commands (after the block, so they win).
               'sfdisk() { [ -f "$REC/sfdisk.json" ] || return 1; cat "$REC/sfdisk.json"; }\n'
               'parted() { cat "$REC/parted.txt"; }\n'
-              'lsblk() { cat "$REC/lsblk.json"; }\n'
+              'lsblk() { cat "$REC/lsblk.json"; }\nesp_ours_bytes() { echo "${OURS:-0}"; }\n'
               + (f"esp_free_bytes() {{ echo {esp_free}; }}\n" if esp_free is not None else 'esp_free_bytes() { cat "$REC/esp_free"; }\n') + more +
               f"plan_alongside {disk}\n"
               + "".join('printf "%%s\\x1f" "$%s"\n' % n for n in NAMES) +

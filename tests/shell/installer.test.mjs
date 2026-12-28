@@ -100,6 +100,20 @@ test("a partition can be replaced, only where nexus-install's plan says so", () 
   assert.ok(rows.Disk.danger);
 });
 
+test("an earlier NexusOS is reinstalled with its files kept", () => {
+  const p = { path: "/dev/sdb4", size: 200 * GiB, what: "NexusOS, from an earlier install", label: "nexusos", possible: true, keep: true };
+  const s = { disk: "/dev/sdb", login: "ada", host: "nexus", timezone: "Europe/London", alongside: false, encrypt: false, keep: true,
+              partition: p.path, partitionInfo: p, diskInfo: disk(), ownBoot: true };
+  const args = I.installArgs(s);
+  assert.ok(args.includes("--keep-files") && args.includes("/dev/sdb4") && !args.includes("--no-encrypt"));
+  assert.ok(!I.installArgs({ ...s, keep: false }).includes("--keep-files"));
+  assert.ok(!I.installArgs({ ...s, partition: "" }).includes("--keep-files"));
+  const row = I.summaryRows(s, { hardware: {} })[0];
+  assert.match(row.value, /^Reinstall NexusOS on \/dev\/sdb4.*your files, accounts and saved networks stay/);
+  assert.doesNotMatch(row.value, /deleted|own start-up/);
+  assert.ok(!row.danger);
+});
+
 test("the flags drive nexus-install, with the password on standard input", () => {
   const s = { disk: "/dev/nvme0n1", login: "ada", fullName: "Ada Lovelace", host: "nexus", timezone: "Europe/London", alongside: true, encrypt: true };
   const args = I.installArgs(s);

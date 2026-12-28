@@ -85,6 +85,17 @@ On the **Disk** step, **Replace a partition** lists the chosen disk's partitions
 
 If an attempt fails part-way, the disk's partitions are put back to the sizes they were (what was on the replaced one is gone), and you can try again.
 
+### Reinstalling NexusOS and keeping your files
+
+If a disk already has NexusOS on it, the Disk step offers **Reinstall NexusOS and keep your files**, and chooses it for you. It replaces the system with a fresh one in place:
+
+- **Stays:** everyone's home folder, all accounts and their passwords, apps from Flathub, saved Wi-Fi networks, Bluetooth devices, printers, downloaded AI models, screen time limits, databases, and any folder you made yourself at the top of the disk.
+- **Starts fresh:** the system, and settings changed through Guardian or in `local.nix`. The old ones are put aside in `/var/old-nexusos` (its configuration is in `etc/nixos`), readable by an administrator; delete that folder when you no longer need it. Programs installed with `nix profile` need installing again.
+
+On the **You** step, use the login name you have now, and the password you type when the computer starts: it opens the disk, and becomes your login password too if that was different. A wrong password or login name stops the reinstall before anything changes. It needs 20 GB, counting what the old system frees.
+
+Back up first if you can: the files stay where they are and are not copied anywhere else. If the reinstall stops part-way, your files are still on the disk, but NexusOS does not start until you run it again with the same choices. In a terminal: `sudo nexus-install --partition /dev/nvme0n1p2 --keep-files`.
+
 ### The start-up partition
 
 NexusOS's kernels need about 200 MB or more, and Windows usually makes the EFI partition only 100 MB. When there is less than 200 MB free on it, NexusOS puts only its small start-up menu there and makes a 1 GB start-up partition of its own (`nexusos-boot`) from the space you gave it: the last 1 GB of the partition it replaces, or of the free space. The EFI partition is never resized or formatted, and Windows starts as before. The Summary step says when this happens. Installing over that NexusOS later uses the same start-up partition again.
@@ -105,7 +116,7 @@ The installer adds one encrypted partition in the largest free space and reuses 
 
 Windows on **another disk** works too: choose the disk for NexusOS and leave the other alone. **Windows** is in the apps the same way (the computer's firmware starts it, once), and the clocks agree.
 
-The installer refuses, and says why, when: there is no free space (or less than 32 GB, or 33 GB with a start-up partition), the disk uses the old MBR layout (Windows started in legacy BIOS mode), the disk has no EFI system partition or more than one, the EFI partition is completely full, or the disk already has a NexusOS partition (choose **Replace a partition** to install over it). If an attempt fails part-way, what it added is removed again.
+The installer refuses, and says why, when: there is no free space (or less than 32 GB, or 33 GB with a start-up partition), the disk uses the old MBR layout (Windows started in legacy BIOS mode), the disk has no EFI system partition or more than one, the EFI partition is completely full, or the disk already has a NexusOS partition (choose **Reinstall NexusOS and keep your files**, or **Replace a partition** to install over it). If an attempt fails part-way, what it added is removed again.
 
 Each start, NexusOS asks for your password twice: first on the NexusOS start-up screen, to unlock the encrypted disk (before anything else runs), then on the login screen. Press Esc on the start-up screen to see the start-up messages.
 
@@ -265,3 +276,5 @@ Only after a confirmed restart is `/etc/nixos/flake.lock` updated, so `nixos-reb
 6. checks the machine can evaluate its own configuration.
 
 `nix build .#checks.x86_64-linux.nexus-installer-partition` does the same on a disk laid out as Windows does it (a 100 MB EFI partition, a data partition and one to replace), and checks that everything else on the disk comes out unchanged, also after an attempt that fails.
+
+Both then reinstall over that NexusOS with `--keep-files`, after a wrong password, a wrong login name and an attempt that stops half-way, and check that the files, the accounts and the disk's encryption are the same.

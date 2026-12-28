@@ -37,6 +37,8 @@ NexusWindow {
     property bool alongside: false
     // A partition to replace (its path), instead of the whole disk or its free space.
     property string partition: ""
+    // Reinstall the NexusOS on that partition and keep the files on it (nexus-install --keep-files).
+    property bool keep: false
     property bool encrypt: true
     property string fullName: ""
     property string login: ""
@@ -63,9 +65,11 @@ NexusWindow {
     function runProbe() { probing = true; probeError = ""; probeProc.running = true }
     function chooseDisk(path) {
         disk = path;
-        // Alongside first when it is possible: it keeps what is there.
-        alongside = choices.alongside.possible;
-        partition = "";
+        // What keeps the most is chosen first: an earlier NexusOS's files, then alongside what is there.
+        const earlier = choices.replace.partitions.find(p => p.possible && p.keep);
+        keep = !!earlier;
+        partition = earlier ? earlier.path : "";
+        alongside = !earlier && choices.alongside.possible;
     }
     // The password typed next must be the one that unlocks the disk at start-up, with the same layout.
     function setKeyboard(id) {
@@ -77,13 +81,13 @@ NexusWindow {
         if (!loginEdited) login = I.suggestLogin(text);
     }
     function summaryState() {
-        return { disk: disk, diskInfo: diskInfo, alongside: alongside, partition: partition,
+        return { disk: disk, diskInfo: diskInfo, alongside: alongside, partition: partition, keep: keep,
                  partitionInfo: choices.replace.partitions.find(p => p.path === partition) || null, systems: choices.alongside.systems,
                  freeBytes: choices.alongside.freeBytes, ownBoot: partition ? choices.replace.ownBoot : choices.alongside.ownBoot, encrypt: encrypt, fullName: fullName, login: login,
                  host: host, timezone: timezone, keyboard: keyboard };
     }
     function diskReady() {
-        return disk !== "" && (partition !== "" ? choices.replace.partitions.some(p => p.path === partition && p.possible)
+        return disk !== "" && (partition !== "" ? choices.replace.partitions.some(p => p.path === partition && p.possible && (!keep || p.keep))
                                : alongside ? choices.alongside.possible : choices.erase.possible);
     }
     function canNext() {
@@ -289,8 +293,8 @@ NexusWindow {
                 visible: win.step !== "install" && win.step !== "done"
                 enabled: win.canNext()
                 theme: win.theme; primary: true
-                danger: win.step === "summary" && (!win.alongside || win.partition !== "")
-                label: win.step === "summary" ? (win.partition ? "Replace and install" : win.alongside ? "Install" : "Erase and install") : "Next"
+                danger: win.step === "summary" && !win.keep && (!win.alongside || win.partition !== "")
+                label: win.step === "summary" ? (win.keep ? "Reinstall" : win.partition ? "Replace and install" : win.alongside ? "Install" : "Erase and install") : "Next"
                 onClicked: win.next()
             }
             Button {

@@ -12,13 +12,15 @@
 # disk's free space, and reuses the EFI partition already there (Windows').
 # When that EFI partition is too small for kernels (Windows makes it 100 MB),
 # NexusOS adds a start-up partition of its own beside its root (XBOOTLDR).
+# With --keep-files on an earlier NexusOS's partition it formats nothing: the
+# system is replaced, and people's files, accounts and saved networks stay.
 # The jq and awk programs below are in single quotes on purpose: their $names are theirs.
 # shellcheck disable=SC2016
 set -euo pipefail
 
 source_dir=/etc/nexusos
 disk="" user="" full_name="" password_file="" host="nexus" timezone="" keyboard="" assume_yes=0 extra_module="" nvidia=auto model="" encrypt=1
-alongside=0 partition="" progress=0 probe=0 log=""
+alongside=0 partition="" keep=0 progress=0 probe=0 log=""
 
 usage() {
   cat <<'EOF'
@@ -28,6 +30,9 @@ Usage: nexus-install [options]
                         reusing its EFI system partition (dual boot with Windows)
   --partition PART      replace one partition (for example /dev/nvme0n1p5): only it
                         is erased; the disk's EFI system partition is shared
+  --keep-files          with --partition on an earlier NexusOS: reinstall the system and
+                        keep the files, accounts and saved networks. The password is the
+                        one that unlocks the disk now, and --user the name used until now
   --user NAME           your login name (lower case letters, digits, - and _)
   --full-name "NAME"    shown on the login screen
   --password-file FILE  read the password from FILE (- reads it from standard input)
@@ -84,6 +89,7 @@ while [ $# -gt 0 ]; do
     --disk) disk="$2"; shift 2 ;;
     --alongside) alongside=1; shift ;;
     --partition) partition="$2"; shift 2 ;;
+    --keep-files) keep=1; shift ;;
     --user) user="$2"; shift 2 ;;
     --full-name) full_name="$2"; shift 2 ;;
     --password-file) password_file="$2"; shift 2 ;;
@@ -107,6 +113,7 @@ done
 # Combinations that would leave a question unanswered, or mean two things.
 if [ "$probe" -eq 1 ] && [ "$progress" -eq 1 ]; then usage_fail "--probe-json and --progress-json do not go together"; fi
 if [ -n "$partition" ] && [ "$alongside" -eq 1 ]; then usage_fail "--partition and --alongside do not go together: replace a partition, or use free space"; fi
+if [ "$keep" -eq 1 ] && [ -z "$partition" ]; then usage_fail "--keep-files needs --partition: say which NexusOS partition to reinstall"; fi
 if [ "$alongside" -eq 1 ] && [ -z "$disk" ]; then usage_fail "--alongside needs --disk: say which disk to install beside"; fi
 if [ "$progress" -eq 1 ]; then
   [ -n "$disk$partition" ] || usage_fail "--progress-json needs --disk or --partition, --user and --password-file (it asks no questions)"
@@ -149,7 +156,7 @@ step() {  # step ID TITLE
 # Installing alongside, a failed attempt also removes the partitions it added,
 # so the disk is as it was and trying again finds the same free space. Replacing
 # a partition, one that was shortened to fit a start-up partition is made full size again.
-added_parts=() shortened=""
+added_parts=() shortened="" keep_started=0
 on_exit() {
   local rc=$?
   [ "$rc" -ne 0 ] || return 0
@@ -167,6 +174,7 @@ on_exit() {
     [ -z "$shortened" ] || echo ", ${shortened#* }" | sfdisk --no-reread --no-tell-kernel --wipe never -N "${shortened% *}" "$disk" > /dev/null 2>&1 || true
     partx -u "$disk" 2>/dev/null || true
   fi
+  [ "$keep_started" -eq 0 ] || echo "Your files are still on $partition. NexusOS does not start until the reinstall has finished: try again with the same choices."
   [ "$json" -eq 1 ] && [ "$reported" -eq 0 ] || return 0
   reported=1
   emit --arg m "Installing stopped: \`${last_cmd:-a step}\` failed (exit $rc)." --arg log "$log" --argjson tail "$(log_tail)" \
@@ -311,6 +319,18 @@ esp_free_bytes() {  # free bytes on a FAT partition, mounted read-only to look i
   echo "$free"
 }
 
+# What an earlier NexusOS's kernels take on the EFI partition: replacing that NexusOS frees it.
+esp_ours_bytes() {
+  local dir bytes=0
+  dir="$(mktemp -d)"
+  if mount -t vfat -o ro "$1" "$dir" 2>/dev/null; then
+    [ ! -d "$dir/EFI/nixos" ] || bytes="$(du -sB1 "$dir/EFI/nixos" | cut -f1)"
+    umount "$dir"
+  fi
+  rmdir "$dir"
+  echo "$bytes"
+}
+
 # plan_boot PARTS ESP ESP_FREE decides where kernels go. PARTS has a line per
 # partition starting node, type GUID, name. Sets own_boot: "" (on the EFI
 # partition), "new" (a start-up partition is added) or the partition an earlier
@@ -421,12 +441,13 @@ holds_windows() {
 
 # plan_partitions DISK prints, as JSON, whether NexusOS can replace one of the
 # disk's partitions ({possible, reason, esp, partitions: [{path, size, fstype,
-# label, what, possible, reason, warning}]}). Only that partition is formatted;
+# label, what, possible, reason, warning, keep}]}); keep: an earlier NexusOS that
+# can be reinstalled with its files kept. Only that partition is formatted;
 # the disk's EFI system partition is shared, as alongside. Refused: the EFI
 # and Microsoft reserved partitions, Windows' recovery partition, anything in
 # use, anything under 32 GB, and Windows itself (erase the disk to remove it).
 plan_partitions() {
-  local d="$1" table label sector parts esps esp esp_free rows="" node type name fs size plabel mounted what ok why warn need
+  local d="$1" table label sector parts esps esp esp_free rows="" node type name fs size plabel mounted what ok why warn need keepable
   local no='{"possible": false, "esp": "", "partitions": []}'
   if ! table="$(sfdisk -J "$d" 2>/dev/null)" || [ -z "$table" ] || [ "$(jq '.partitiontable.partitions // [] | length' <<<"$table")" -eq 0 ]; then
     jq -c --arg r "This disk has no partitions to replace. Erase it instead." '. + {reason: $r}' <<<"$no"; return 0
@@ -452,13 +473,16 @@ plan_partitions() {
     jq -c --arg r "The EFI system partition ($esp) is not FAT formatted." '. + {reason: $r}' <<<"$no"; return 0
   fi
   esp_free="$(esp_free_bytes "$esp")"
+  if [ "$esp_free" -ge 0 ] && awk -F'\t' '$3 == "nexusos" { found = 1 } END { exit !found }' <<<"$parts"; then
+    esp_free=$((esp_free + $(esp_ours_bytes "$esp")))
+  fi
   plan_boot "$parts" "$esp" "$esp_free"
   if [ -n "$boot_problem" ]; then jq -c --arg r "$boot_problem" '. + {reason: $r}' <<<"$no"; return 0; fi
   need=$((min_root_bytes + $(own_boot_needs)))
   # Read with a separator that is not white space, so an empty field (a partition with no name) stays a field.
   while IFS=$'\037' read -r node type name size fs plabel mounted; do
     [ "$type" != "$esp_type" ] && [ "$type" != "$msr_type" ] && [ "$node" != "$own_boot" ] || continue
-    ok=1 why="" warn=""
+    ok=1 why="" warn="" keepable=0
     case "$fs" in
       ntfs) what="Windows (NTFS)" ;; BitLocker) what="Windows, encrypted with BitLocker" ;;
       ext4|ext3|ext2|btrfs|xfs|f2fs) what="Linux ($fs)" ;; crypto_LUKS) what="Linux, encrypted" ;;
@@ -478,10 +502,11 @@ plan_partitions() {
       ok=0 why="It is encrypted with BitLocker, so the installer cannot check it is not Windows itself. Remove it in Windows (Disk Management, Delete volume) to install in its space alongside Windows."
     else
       warn="Everything on it is deleted."
+      if [ "$name" = nexusos ] && [ "$own_boot" != new ]; then case "$fs" in crypto_LUKS|ext4) keepable=1 ;; esac; fi
     fi
     rows+="$(jq -cn --arg path "$node" --argjson size "$size" --arg fstype "$fs" --arg label "${plabel:-$name}" --arg what "$what" \
-      --argjson ok "$ok" --arg why "$why" --arg warn "$warn" \
-      '{path: $path, size: $size, fstype: $fstype, label: $label, what: $what, possible: ($ok == 1), reason: $why, warning: $warn}')"$'\n'
+      --argjson ok "$ok" --arg why "$why" --arg warn "$warn" --argjson keep "$keepable" \
+      '{path: $path, size: $size, fstype: $fstype, label: $label, what: $what, possible: ($ok == 1), reason: $why, warning: $warn, keep: ($keep == 1)}')"$'\n'
   done < <(tr '\t' '\037' <<<"$parts")
   jq -sc --arg esp "$esp" --arg boot "$own_boot" '{possible: (map(select(.possible)) | length > 0), esp: $esp, ownBoot: ($boot != ""), partitions: .,
     reason: (if map(select(.possible)) | length > 0 then "" else "No partition on this disk can be replaced." end)}' <<<"$rows"
@@ -555,7 +580,9 @@ if [ "$probe" -eq 1 ]; then
 fi
 
 say "NexusOS installer"
-if [ -n "$partition" ]; then
+if [ "$keep" -eq 1 ]; then
+  echo "This reinstalls NexusOS on its partition and keeps the files, accounts and saved networks on it."
+elif [ -n "$partition" ]; then
   echo "This replaces one partition with NexusOS. The rest of its disk is not changed."
 elif [ "$alongside" -eq 1 ]; then
   echo "This installs NexusOS in the free space of one disk, beside what is on it. Nothing is erased."
@@ -610,7 +637,7 @@ if [ "$alongside" -eq 1 ]; then
   [ -z "$plan_warnings" ] || printf '\nNote: %s\n' "$plan_warnings"
 fi
 # Replacing one partition: only if the plan allows that one.
-part_esp="" part_what=""
+part_esp="" part_what="" part_ours=0
 if [ -n "$partition" ]; then
   replace="$(plan_partitions "$disk")"
   [ "$(jq -r '.possible' <<<"$replace")" = true ] || fail "cannot replace a partition on $disk: $(jq -r '.reason' <<<"$replace")"
@@ -618,8 +645,18 @@ if [ -n "$partition" ]; then
   [ -n "$this" ] || fail "$partition cannot be replaced (it is the EFI system or Microsoft reserved partition)"
   [ "$(jq -r '.possible' <<<"$this")" = true ] || fail "cannot replace $partition: $(jq -r '.reason' <<<"$this")"
   part_esp="$(jq -r '.esp' <<<"$replace")" part_what="$(jq -r '.what' <<<"$this")"
+  part_ours=0; [ "$part_what" != "NexusOS, from an earlier install" ] || part_ours=1
+  if [ "$keep" -eq 0 ] && [ "$assume_yes" -eq 0 ] && [ "$(jq -r '.keep' <<<"$this")" = true ]; then
+    read -rp "This is an earlier NexusOS. Keep the files and accounts on it? [Y/n] " answer
+    case "$answer" in [nN]*) ;; *) keep=1 ;; esac
+  fi
+  if [ "$keep" -eq 1 ]; then
+    [ "$(jq -r '.keep' <<<"$this")" = true ] || fail "$partition cannot be reinstalled with its files kept: it is not an earlier NexusOS, or the EFI system partition has too little space"
+    if [ "$(jq -r '.fstype' <<<"$this")" = crypto_LUKS ]; then encrypt=1; else encrypt=0; fi
+  fi
   plan_alongside "$disk"      # for plan_systems: what else is on the disk
   plan_esp_free="$(esp_free_bytes "$part_esp")"
+  [ "$part_ours" -eq 0 ] || plan_esp_free=$((plan_esp_free + $(esp_ours_bytes "$part_esp")))
   plan_boot "$(sfdisk -J "$disk" | jq -r '.partitiontable.partitions[] | [.node, (.type | ascii_downcase), (.name // "")] | @tsv')" "$part_esp" "$plan_esp_free"
 fi
 
@@ -656,6 +693,7 @@ if [ -n "$password_file" ]; then
   # "-" is standard input, where the graphical installer writes it.
   password="$(head -n1 -- "$password_file")"
 else
+  [ "$keep" -eq 0 ] || echo "Use the password that unlocks this NexusOS now."
   while true; do
     read -rsp "Password: " password; echo
     read -rsp "Password again: " again; echo
@@ -670,7 +708,10 @@ fi
 
 # --- Confirm ----------------------------------------------------------------
 say "Ready to install"
-if [ -n "$partition" ]; then
+if [ "$keep" -eq 1 ]; then
+  echo "  Partition: $partition ($(lsblk -dno SIZE "$partition" | tr -d ' ')) — NexusOS is reinstalled; files, accounts and saved networks stay"
+  echo "  Start-up:  the EFI partition $part_esp is shared, not formatted"
+elif [ -n "$partition" ]; then
   echo "  Partition: $partition ($(lsblk -dno SIZE "$partition" | tr -d ' '), $part_what) — erased and replaced; the rest of $disk is not changed"
   echo "  Start-up:  the EFI partition $part_esp is shared, not formatted"
 elif [ "$alongside" -eq 1 ]; then
@@ -695,7 +736,10 @@ echo "  Local AI:  $ai_line"
 [ -z "$own_boot" ] || echo "  Kernels:   on a 1 GB start-up partition of NexusOS's own (the EFI partition is too small for them)"
 if [ "$assume_yes" -ne 1 ]; then
   echo
-  if [ -n "$partition" ]; then
+  if [ "$keep" -eq 1 ]; then
+    read -rp "Type the partition name ($partition) to reinstall NexusOS on it: " answer
+    [ "$answer" = "$partition" ] && answer="$disk"
+  elif [ -n "$partition" ]; then
     read -rp "Type the partition name ($partition) to erase it and install: " answer
     [ "$answer" = "$partition" ] && answer="$disk"
   elif [ "$alongside" -eq 1 ]; then
@@ -713,6 +757,65 @@ emit --arg disk "$disk" --argjson alongside "$alongside" --arg partition "$parti
 step prepare "Preparing $disk"
 umount -R /mnt 2>/dev/null || true
 cryptsetup close nexusos-root 2>/dev/null || true
+# --- Keeping files
+# Everything on an earlier NexusOS is either kept where it is, or put aside.
+# On the root file system only the folders a system makes again are deleted;
+# anything else (home, and folders people made) is not touched. The old /etc
+# and /var/lib go to /var/old-nexusos, and what people would miss from them
+# comes back. Each part can be done again after an attempt that stopped.
+keep_system="nix boot efi bin sbin usr lib lib64 tmp run var/cache var/tmp"
+keep_etc="passwd shadow group gshadow subuid subgid machine-id NetworkManager/system-connections ssh/ssh_host_ed25519_key ssh/ssh_host_ed25519_key.pub ssh/ssh_host_rsa_key ssh/ssh_host_rsa_key.pub"
+keep_state="nixos nexus nexus-images nexus-voice nexus-large-model private/ollama ollama flatpak bluetooth NetworkManager AccountsService cups fprint sbctl libvirt mysql postgresql"
+keep_room=$((20 * 1073741824))          # NexusOS, its AI model, and some to spare
+
+# keep_check ROOT USER: can it be done? Changes nothing.
+keep_check() {
+  local root="$1" name="$2" old="" conf room
+  [ -d "$root/home" ] && [ ! -L "$root/home" ] && [ "$(stat -c %d "$root/home")" = "$(stat -c %d "$root")" ] ||
+    fail "there are no home folders on $partition to keep. Replace the partition instead"
+  for conf in "$root/var/old-nexusos/etc/nixos/local.nix" "$root/etc/nixos/local.nix"; do
+    # An attempt that stopped has already put the old configuration aside.
+    if [ "$conf" = "$root/var/old-nexusos/etc/nixos/local.nix" ] && [ ! -e "$root/.nexus-reinstall" ]; then continue; fi
+    [ -r "$conf" ] || continue
+    old="$(sed -nE 's/^ *nexusos\.user = "([a-z_][a-z0-9_-]*)";.*/\1/p' "$conf" | head -n1)"
+    [ -z "$old" ] || break
+  done
+  [ -z "$old" ] || [ "$old" = "$name" ] || fail "this NexusOS was installed for the login name $old. Use $old as the login name, so the files stay yours"
+  if [ ! -d "$root/home/$name" ]; then
+    fail "there is no home folder for $name on this NexusOS (there are: $(find "$root/home" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | paste -sd' '))"
+  fi
+  room="$(df -B1 --output=avail "$root" | tail -n1)"
+  [ ! -d "$root/nix" ] || [ "$room" -ge "$keep_room" ] || room=$((room + $(du -sxB1 "$root/nix" | cut -f1)))
+  [ "$room" -ge "$keep_room" ] ||
+    fail "there is too little space on this NexusOS to reinstall it: $(gb "$room") without the old system, and it needs $(gb "$keep_room"). Start it and make room first"
+}
+keep_files() {  # ROOT: put the old system aside, then away
+  local root="${1:?}" old="$1/var/old-nexusos" item
+  if [ ! -e "$root/.nexus-reinstall" ]; then
+    rm -rf --one-file-system "$old"
+    mkdir -p "$old"
+    chmod 700 "$old"
+    sync -f "$root"
+    touch "$root/.nexus-reinstall"
+  fi
+  if [ ! -e "$old/etc" ]; then mv "$root/etc" "$old/etc"; else rm -rf --one-file-system "${root:?}/etc"; fi
+  mkdir -p "$root/etc"
+  for item in $keep_etc; do
+    [ -e "$old/etc/$item" ] && [ ! -L "$old/etc/$item" ] || continue
+    mkdir -p "$root/etc/$(dirname "$item")"
+    cp -a "$old/etc/$item" "$root/etc/$item"
+  done
+  if [ ! -e "$old/lib" ]; then mv "$root/var/lib" "$old/lib"; fi
+  mkdir -p "$root/var/lib"
+  for item in $keep_state; do
+    { [ -e "$old/lib/$item" ] || [ -L "$old/lib/$item" ]; } && [ ! -e "$root/var/lib/$item" ] && [ ! -L "$root/var/lib/$item" ] || continue
+    [ "$item" = "${item#private/}" ] || install -d -m 700 "$root/var/lib/private"
+    mv "$old/lib/$item" "$root/var/lib/$item"
+  done
+  rm -f "$root/var/lib/nexus/hibernate.swap"
+  for item in $keep_system; do rm -rf --one-file-system "${root:?}/$item"; done
+}
+# --- end of keeping files
 sector_size="$(blockdev --getss "$disk")"
 # The kernel's node for the partition starting at a sector, once it is there (and of the size the table says).
 part_at() {
@@ -747,6 +850,21 @@ if [ "$alongside" -eq 1 ]; then
   fi
   boot_part="$plan_esp"
   wipefs -af "$root_part" > /dev/null
+elif [ "$keep" -eq 1 ]; then
+  # Nothing is formatted but NexusOS's own start-up partition, below, once the files are safe.
+  root_part="$partition" boot_part="$part_esp" root_fs="$partition"
+  if [ "$encrypt" -eq 1 ]; then
+    printf '%s' "$password" | cryptsetup open --key-file=- --allow-discards "$root_part" nexusos-root ||
+      fail "that password does not unlock this NexusOS. Use the one you type when the computer starts. Nothing was changed"
+    root_fs=/dev/mapper/nexusos-root
+  fi
+  checked=0
+  e2fsck -p "$root_fs" || checked=$?
+  [ "$checked" -lt 4 ] || fail "the files on $partition have errors that need a person to look at (e2fsck). Nothing was changed; copy your files off first"
+  mount -t ext4 "$root_fs" /mnt
+  keep_check /mnt "$user"
+  keep_started=1
+  keep_files /mnt
 elif [ -n "$partition" ]; then
   # Only this partition: wiped, marked as Linux and named; the rest of the disk stays as it is.
   root_part="$partition" boot_part="$part_esp"
@@ -800,18 +918,23 @@ fi
 # password before anything else starts. Without the password, a lost or
 # stolen disk shows nothing: not the files, not Guardian's builder key.
 # nixos-generate-config finds the encrypted partition and has the initrd ask.
-step format "$([ "$encrypt" -eq 1 ] && echo "Encrypting and formatting" || echo "Formatting") the NexusOS partition"
-root_fs="$root_part"
-if [ "$encrypt" -eq 1 ]; then
-  printf '%s' "$password" | cryptsetup luksFormat --type luks2 --batch-mode --label nexusos-crypt --key-file=- "$root_part"
-  printf '%s' "$password" | cryptsetup open --key-file=- --allow-discards "$root_part" nexusos-root
-  root_fs=/dev/mapper/nexusos-root
+if [ "$keep" -eq 1 ]; then format_title="Keeping your files"
+elif [ "$encrypt" -eq 1 ]; then format_title="Encrypting and formatting the NexusOS partition"
+else format_title="Formatting the NexusOS partition"; fi
+step format "$format_title"
+if [ "$keep" -eq 0 ]; then
+  root_fs="$root_part"
+  if [ "$encrypt" -eq 1 ]; then
+    printf '%s' "$password" | cryptsetup luksFormat --type luks2 --batch-mode --label nexusos-crypt --key-file=- "$root_part"
+    printf '%s' "$password" | cryptsetup open --key-file=- --allow-discards "$root_part" nexusos-root
+    root_fs=/dev/mapper/nexusos-root
+  fi
+  mkfs.ext4 -q -F -L nexusos "$root_fs"
+  udevadm settle
 fi
-mkfs.ext4 -q -F -L nexusos "$root_fs"
-udevadm settle
 [ "$(blkid -p -o value -s TYPE "$boot_part")" = vfat ] || fail "$boot_part did not format as FAT"
 [ "$(blkid -p -o value -s TYPE "$root_fs")" = ext4 ] || fail "$root_fs did not format as ext4"
-mount -t ext4 "$root_fs" /mnt
+[ "$keep" -eq 1 ] || mount -t ext4 "$root_fs" /mnt
 if [ -n "$own_boot_part" ]; then
   # Kernels on NexusOS's own start-up partition, and the shared EFI partition at /efi.
   mkdir -p /mnt/boot /mnt/efi
@@ -820,6 +943,11 @@ if [ -n "$own_boot_part" ]; then
 else
   mkdir -p /mnt/boot
   mount -t vfat -o umask=0077 "$boot_part" /mnt/boot
+fi
+if [ "$part_ours" -eq 1 ]; then
+  # The replaced NexusOS's kernels and menu entries on the shared EFI partition.
+  esp_at=/mnt/boot; [ -z "$own_boot_part" ] || esp_at=/mnt/efi
+  rm -rf "$esp_at/EFI/nixos" "$esp_at"/loader/entries/nixos-*.conf
 fi
 
 # --- Configuration ----------------------------------------------------------
@@ -891,7 +1019,7 @@ sed -i '$d' /mnt/etc/nixos/local.nix
       echo "  # NexusOS's kernels are on its own start-up partition, /boot."
       echo "  boot.loader.efi.efiSysMountPoint = \"/efi\";"
       echo "  boot.loader.systemd-boot.xbootldrMountPoint = \"/boot\";"
-    else
+    elif [ "$(blockdev --getsize64 "$boot_part")" -lt $((900 * 1048576)) ]; then
       echo "  # Installed alongside $plan_systems: the EFI partition is shared ($(mb "$plan_esp_free") free when"
       echo "  # installed), so keep only a few start-up entries there."
       echo "  boot.loader.systemd-boot.configurationLimit = 3;"
@@ -1003,8 +1131,10 @@ step password "Setting your password"
 printf '%s:%s\n' "$user" "$password" | nixos-enter --root /mnt -c 'chpasswd'
 
 [ -z "$log" ] || { mkdir -p /mnt/var/log && cp "$log" /mnt/var/log/nexus-install.log; }
+rm -f /mnt/.nexus-reinstall
 sync
-added_parts=()
+added_parts=() keep_started=0
 say "NexusOS is installed"
+[ "$keep" -eq 0 ] || echo "Your files are where they were. The old system's settings are in /var/old-nexusos (its configuration in etc/nixos)."
 echo "Remove the installer USB stick, then restart the computer."
 emit '{event: "done"}'

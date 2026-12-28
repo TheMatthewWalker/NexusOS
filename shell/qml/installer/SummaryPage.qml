@@ -13,7 +13,7 @@ Column {
     Text { text: "Ready to install"; color: page.theme.ink; font.pixelSize: 24; font.weight: 600 }
     Text {
         width: parent.width; wrapMode: Text.Wrap; color: page.theme.inkSecondary; font.pixelSize: 13
-        text: "Nothing has changed yet. Check these, then press " + (page.app.partition ? "Replace and install." : page.app.alongside ? "Install." : "Erase and install.")
+        text: "Nothing has changed yet. Check these, then press " + (page.app.keep ? "Reinstall." : page.app.partition ? "Replace and install." : page.app.alongside ? "Install." : "Erase and install.")
     }
     Repeater {
         model: I.summaryRows(page.app.summaryState(), page.app.probe)
@@ -33,6 +33,7 @@ Column {
     Item { width: 1; height: 6 }
     Card {
         theme: page.theme
+        visible: !page.app.keep          // it stays as it is
         check: true
         title: "Encrypt the disk"
         detail: "Recommended. A lost or stolen computer shows nothing without your password; you type it once when the computer starts."

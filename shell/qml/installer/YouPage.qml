@@ -11,6 +11,11 @@ Column {
     function focusFirst() { fullName.focusInput() }
 
     Text { text: "Who will use this computer?"; color: page.theme.ink; font.pixelSize: 24; font.weight: 600 }
+    Text {
+        visible: page.app.keep
+        width: parent.width; wrapMode: Text.Wrap; color: page.theme.ink; font.pixelSize: 13
+        text: "To keep your files, use the login name you have on this NexusOS, and the password you type when the computer starts. It stays your password."
+    }
     Field {
         id: fullName
         theme: page.theme; label: "Your name"; placeholder: "Ada Lovelace"

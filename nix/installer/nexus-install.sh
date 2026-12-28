@@ -491,7 +491,8 @@ plan_partitions() {
     [ "$name" != nexusos ] || what="NexusOS, from an earlier install"
     if [ "$mounted" = 1 ]; then ok=0 why="It is in use (the installer runs from it, or it is mounted)."
     elif [ "$type" = de94bba4-06d1-4d40-a16a-bfd50179d6ac ]; then ok=0 why="This is Windows' recovery partition."
-    elif [ "$size" -lt "$need" ]; then ok=0 why="It is $(gb "$size"); NexusOS needs at least $(gb "$need")."
+    # A NexusOS that has the whole of the smallest disk (32 GB) is a start-up partition smaller than that.
+    elif [ "$size" -lt "$need" ] && { [ "$name" != nexusos ] || [ "$own_boot" = new ] || [ "$size" -lt $((need - 2 * 1073741824)) ]; }; then ok=0 why="It is $(gb "$size"); NexusOS needs at least $(gb "$need")."
     elif [ "$fs" = ntfs ]; then
       case "$(holds_windows "$node")" in
         yes) ok=0 why="This is Windows itself (C:). To replace Windows, erase the whole disk instead." ;;

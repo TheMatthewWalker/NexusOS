@@ -174,7 +174,8 @@ pkgs.testers.runNixOSTest {
         installer.succeed("mkdir -p /mnt/etc/NetworkManager/system-connections; echo '[connection]' > /mnt/etc/NetworkManager/system-connections/Test.nmconnection")
         installer.succeed("grep '^bob:' /mnt/etc/shadow > /tmp/bob; echo broken > /mnt/etc/nixos/broken; umount -R /mnt; cryptsetup close nexusos-root")
         luks = installer.succeed("cryptsetup luksUUID ${root}")
-        assert '"keep":true' in installer.succeed("nexus-install --probe-json")
+        out = installer.succeed("nexus-install --probe-json")
+        assert '"keep":true' in out, out
         installer.succeed("echo 'not-the-password' > /tmp/wrong")
         out = installer.fail("nexus-install --partition ${root} --keep-files --password-file /tmp/wrong" + options + " 2>&1")
         assert "does not unlock this NexusOS" in out, out

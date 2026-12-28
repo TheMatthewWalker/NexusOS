@@ -67,6 +67,15 @@ class ReplaceAPartition(unittest.TestCase):
         self.assertTrue(p4["keep"])                       # and reinstalled with its files kept
         self.assertFalse(plan["by"]["/dev/nvme0n1p3"]["keep"])
 
+    def test_nexusos_on_the_smallest_disk_can_be_reinstalled(self):
+        # A 32 GB disk: 1 GB of it is the start-up partition.
+        def sized(gib):
+            return ('eval "$(declare -f sfdisk | sed "1s/sfdisk/recorded/")"\nsfdisk() { recorded "$@" | jq \'(.partitiontable.partitions[] '
+                    f'| select(.name == "nexusos") | .size) = {gib * GiB // 512}\'; }}\n')
+        self.assertTrue(replace("earlier-nexusos", more=sized(31))["by"]["/dev/nvme0n1p4"]["keep"])
+        small = replace("earlier-nexusos", more=sized(20))["by"]["/dev/nvme0n1p4"]
+        self.assertFalse(small["possible"] or small["keep"])
+
     def test_the_old_kernels_count_as_free_when_that_nexusos_is_replaced(self):
         more = "esp_free_bytes() { echo $((50 * 1048576)); }\n"
         plan = replace("earlier-nexusos", more=more)
